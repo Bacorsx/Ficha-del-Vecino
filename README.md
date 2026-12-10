@@ -19,7 +19,7 @@ Diseño previo a la codificación de **Ficha del Vecino**, un sistema municipal 
 ## Cómo verlo
 
 - **En el computador:** descarga el repositorio y abre `index.html` en el navegador. Desde ahí hay enlaces al prototipo y a cada proceso BPMN.
-- **En GitHub Pages:** en *Settings → Pages*, elige la rama `main` y la carpeta raíz (`/`). El documento queda en `https://<usuario>.github.io/Ficha-del-Vecino/` y el prototipo en `.../prototipo/`.
+- **En GitHub Pages:** en *Settings → Pages*, elige la rama `main` y la carpeta raíz (`/`). El documento queda en `https://bacorsx.github.io/Ficha-del-Vecino/` y el prototipo en `.../prototipo/`.
 
 ## Cómo revisar
 
