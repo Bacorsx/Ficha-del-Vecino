@@ -1,0 +1,101 @@
+@startuml
+title Ficha del Vecino - Casos de Uso v3
+left to right direction
+skinparam packageStyle rectangle
+actor Vecino
+actor "Dirigente JJVV" as Dirigente
+actor "Público" as Publico
+actor "Funcionario mesón OIRS" as Meson
+actor Inspector
+actor "Central de turno" as Central
+actor Supervisor
+actor "Unidad municipal" as Unidad
+actor "Empresa contratista" as Contratista
+actor Directivo
+actor Administrador
+Dirigente --|> Vecino
+rectangle "Ficha del Vecino" {
+  usecase "CU01 Registrarse con RUT" as CU01
+  usecase "CU02 Iniciar sesión" as CU02
+  usecase "CU03 Reportar problema (1 a 3 fotos)" as CU03
+  usecase "CU04 Consultar mis casos y próximo paso" as CU04
+  usecase "CU05 Sumarse a un caso cercano" as CU05
+  usecase "CU06 Confirmar o reabrir" as CU06
+  usecase "CU07 Informe de su unidad vecinal" as CU07
+  usecase "CU08 Ver mapa público (puntos y cifras)" as CU08
+  usecase "CU18 Responder encuesta" as CU18
+  usecase "CU19 Ejercer derechos sobre sus datos" as CU19
+  usecase "CU20 Ingresar caso presencial o telefónico" as CU20
+  usecase "Validar identidad (SMS)" as VAL
+  usecase "Capturar evidencias (foto, video, audio + GPS + hora)" as CAP
+  usecase "Buscar casos cercanos" as DUP
+  usecase "Revisar límites de uso" as LIM
+  usecase "Enviar notificación" as NOT
+  usecase "Avisar riesgo para personas (132 / 133 / 131)" as EMR
+  usecase "CU09 Atender caso asignado" as CU09
+  usecase "CU10 Verificar en terreno (con o sin conexión)" as CU10
+  usecase "CU11 Crear caso de oficio" as CU11
+  usecase "CU21 Atender alerta urgente" as CU21
+  usecase "CU12 Asignar y derivar" as CU12
+  usecase "CU13 Auditar casos" as CU13
+  usecase "CU22 Ejecutar orden de trabajo" as CU22
+  usecase "CU23 Validar evidencia de ejecución" as CU23
+  usecase "CU24 Aprobar fotos públicas" as CU24
+  usecase "CU14 Ver panel e indicadores" as CU14
+  usecase "CU15 Exportar datos" as CU15
+  usecase "CU16 Usuarios, roles y empresas" as CU16
+  usecase "CU17 Configurar catálogos, diccionario y reglas" as CU17
+  usecase "CU25 Resolver solicitudes de derechos" as CU25
+  usecase "CU26 Recibir o devolver caso derivado" as CU26
+  usecase "CU27 Registrar revisita (reabrir o vincular)" as CU27
+  usecase "CU28 Informar impedimento" as CU28
+  usecase "Registrar motivo en historial y bitácora" as HIS
+  usecase "Guardar con advertencia de GPS" as GPS
+}
+Vecino --> CU01
+Vecino --> CU02
+Vecino --> CU03
+Vecino --> CU04
+Vecino --> CU05
+Vecino --> CU06
+Vecino --> CU18
+Vecino --> CU19
+Dirigente --> CU07
+Publico --> CU08
+Meson --> CU20
+CU01 ..> VAL : <<include>>
+CU03 ..> CAP : <<include>>
+CU03 ..> DUP : <<include>>
+CU03 ..> LIM : <<include>>
+CU20 ..> DUP : <<include>>
+EMR ..> CU03 : <<extend>>
+CU05 ..> CU03 : <<extend>>
+CU10 ..> CAP : <<include>>
+CU11 ..> CAP : <<include>>
+CU22 ..> CAP : <<include>>
+CU12 ..> NOT : <<include>>
+CU21 ..> NOT : <<include>>
+CU26 ..> HIS : <<include>>
+CU23 ..> HIS : <<include>>
+CU27 ..> HIS : <<include>>
+CU28 ..> HIS : <<include>>
+GPS ..> CU10 : <<extend>>
+CU27 ..> CAP : <<include>>
+CU09 <-- Inspector
+CU10 <-- Inspector
+CU11 <-- Inspector
+CU21 <-- Central
+CU12 <-- Supervisor
+CU13 <-- Supervisor
+CU24 <-- Supervisor
+CU22 <-- Contratista
+CU23 <-- Unidad
+CU26 <-- Unidad
+CU27 <-- Inspector
+CU28 <-- Contratista
+CU14 <-- Directivo
+CU15 <-- Directivo
+CU16 <-- Administrador
+CU17 <-- Administrador
+CU25 <-- Administrador
+@enduml

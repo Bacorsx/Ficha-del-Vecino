@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dirigente: casos de la unidad vecinal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{isCasos}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 6px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #5A6772; font-weight: 600">Dirigente · Junta de Vecinos Villa El Sol</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 27px; line-height: 1.1">Unidad vecinal 12</h1>
+<span style="align-self: flex-start; margin-top: 4px; font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; background: #E3F4EA; color: #1E6B3E">Directiva verificada · vigente hasta mar 2028</span>
+</div>
+<div style="padding: 12px 20px 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">14</div>
+<div style="font-size: 12.5px; color: #5A6772">casos abiertos</div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; color: #B42318">3</div>
+<div style="font-size: 12.5px; color: #5A6772">fuera de plazo</div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">21</div>
+<div style="font-size: 12.5px; color: #5A6772">resueltos en 30 días</div>
+</div>
+</div>
+<div style="padding: 14px 20px 6px; display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px">Casos del sector</h2>
+<span style="font-size: 13px; color: #5A6772">Más apoyados primero</span>
+</div>
+<div style="padding: 0 20px 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto; flex: 1; min-height: 0">
+<sc-for list="{{cases}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.open}}" style="border: 1px solid #E2E6EA; background: #fff; border-radius: 14px; padding: 13px 16px; text-align: left; display: flex; flex-direction: column; gap: 6px; color: #14202B">
+<span style="display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="font-weight: 600; font-size: 15.5px">{{c.title}}</span>
+<span style="{{c.chip}}">{{c.status}}</span>
+</span>
+<span style="font-size: 13px; color: #5A6772">{{c.place}} · {{c.age}}</span>
+<span style="{{c.supStyle}}">{{c.supLabel}}</span>
+</button>
+</sc-for>
+</div>
+<div style="padding: 0 20px 12px">
+<button onClick="{{toResumen}}" style="width: 100%; min-height: 50px; border: 1px solid #0B5FA5; border-radius: 14px; background: #fff; color: #0B5FA5; font-size: 15px; font-weight: 700">Resumen para la asamblea</button>
+</div>
+<nav style="display: flex; border-top: 1px solid #E2E6EA; background: #fff; padding: 6px 8px 14px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="3"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{isRep}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #5A6772; font-weight: 600">Dirigente · Junta de Vecinos Villa El Sol</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Reportar un problema</h1>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 8px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+<a href="Main.dc.html" style="text-decoration: none; border-radius: 18px; background: #C2410C; color: #fff; padding: 22px 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 19px; font-weight: 700">Abrir la cámara</span>
+<span style="font-size: 13.5px; opacity: 0.92">Igual que cualquier vecino: foto en el momento, con ubicación y hora</span>
+</a>
+<button onClick="{{toggleAsJunta}}" role="switch" aria-checked="{{asJuntaAria}}" style="border: 1px solid #E2E6EA; background: #fff; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; color: #14202B">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Reportar a nombre de la junta</span><span style="font-size: 12.5px; color: #5A6772">El caso parte con el apoyo de la junta y aparece en el resumen de la asamblea</span></span>
+<span style="{{ajTrack}}"><span style="{{ajKnob}}"></span></span>
+</button>
+<div style="background: #FFF7E6; border: 1px solid #F3D9A4; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; color: #6B4A00">Antes de reportar, revisa la lista del sector: si el problema ya existe, apóyalo para que suba en la prioridad en vez de duplicarlo.</div>
+<button onClick="{{home}}" style="min-height: 48px; border: 1px solid #0B5FA5; border-radius: 12px; background: #fff; color: #0B5FA5; font-weight: 700">Ver casos del sector</button>
+</div>
+<nav style="display: flex; border-top: 1px solid #E2E6EA; background: #fff; padding: 6px 8px 14px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="3"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{isJunta}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #5A6772; font-weight: 600">Personalidad jurídica vigente · Ley 19.418</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Mi junta</h1>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 8px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<b style="font-size: 16px">Junta de Vecinos Villa El Sol</b>
+<span style="font-size: 13.5px; color: #5A6772">Unidad vecinal 12 · Sector Norte</span>
+<span style="align-self: flex-start; font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; background: #E3F4EA; color: #1E6B3E">Directiva verificada · vigente hasta mar 2028</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">312</div><div style="font-size: 12.5px; color: #5A6772">vecinos de la UV en la app</div></div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">19</div><div style="font-size: 12.5px; color: #5A6772">casos apoyados por la junta</div></div>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 16px">Directiva</h2>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 4px 16px; display: flex; flex-direction: column">
+<div style="padding: 10px 0; border-bottom: 1px solid #EEF1F4; display: flex; justify-content: space-between"><span>Presidencia</span><b>Tú</b></div>
+<div style="padding: 10px 0; border-bottom: 1px solid #EEF1F4; display: flex; justify-content: space-between"><span>Secretaría</span><b>R. Muñoz</b></div>
+<div style="padding: 10px 0; display: flex; justify-content: space-between"><span>Tesorería</span><b>L. Contreras</b></div>
+</div>
+<button onClick="{{renew}}" style="{{renewBtn}}">{{renewLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">Al cambiar la directiva, el municipio revisa el certificado de vigencia antes de dar los permisos de dirigente a la nueva persona.</span>
+<a href="Acceso.dc.html" style="align-self: flex-start; font-weight: 600; padding: 8px 0">Cerrar sesión</a>
+</div>
+<nav style="display: flex; border-top: 1px solid #E2E6EA; background: #fff; padding: 6px 8px 14px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="3"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Casos del sector</button>
+</div>
+<div style="padding: 4px 20px 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="{{sel.chip}}; align-self: flex-start">{{sel.status}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 25px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 13px; color: #5A6772">{{sel.place}} · {{sel.folio}}</span>
+</div>
+<div style="margin: 0 20px; height: 120px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del reporte · {{sel.when}}</div>
+<div style="margin: 14px 20px 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #5A6772">Etapa actual</span><b>{{sel.stage}}</b></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #5A6772">Unidad a cargo</span><b>{{sel.unit}}</b></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #5A6772">Plazo</span><b style="{{sel.dueStyle}}">{{sel.due}}</b></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #5A6772">Vecinos que lo apoyan</span><b>{{sel.supCount}}</b></div>
+</div>
+<p style="margin: 12px 20px 0; font-size: 13px; color: #5A6772">No se muestra quién lo reportó: sus datos están protegidos por la Ley 21.719.</p>
+<div style="flex: 1"></div>
+<div style="padding: 14px 20px 24px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{support}}" style="{{supBtn}}">{{supBtnLabel}}</button>
+<span style="font-size: 13px; color: #5A6772; text-align: center">El apoyo de la junta sube la prioridad del caso para el supervisor.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRes}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Casos del sector</button>
+</div>
+<div style="padding: 4px 20px 10px">
+<div style="font-size: 13px; color: #5A6772; font-weight: 600">Unidad vecinal 12 · noviembre 2026</div>
+<h2 style="margin: 2px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 25px; line-height: 1.15">Resumen para la asamblea</h2>
+</div>
+<div style="margin: 0 20px; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px">
+<div style="font-size: 14px; font-weight: 700; margin-bottom: 10px">Casos por tipo de problema</div>
+<div style="display: flex; gap: 14px; font-size: 12.5px; color: #5A6772; margin-bottom: 10px">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1E7A45"></span>Resueltos</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #C9D1D8"></span>Abiertos</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{b.name}}</span><span style="color: #5A6772">{{b.label}}</span></div>
+<div style="display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: #F0F2F4">
+<span style="{{b.ok}}"></span><span style="{{b.open}}"></span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="margin: 12px 20px 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Tiempo medio de solución</span><b>6,2 días</b></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Promedio comunal</span><b>7,9 días</b></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Casos reabiertos por vecinos</span><b>2</b></div>
+</div>
+<div style="flex: 1"></div>
+<div style="padding: 14px 20px 24px; display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{download}}" style="width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 16px; font-weight: 700">{{dlLabel}}</button>
+<span style="font-size: 13px; color: #5A6772; text-align: center">Nivel público: cifras por sector, sin datos de personas.</span>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'casos', sel: 'a', supported: { b: true }, dl: false, asJunta: true, renew: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const chips = {
+      'Ingresado': 'background: #EEF2F6; color: #3D4852',
+      'Verificado': 'background: #E6F0FA; color: #0B4F8A',
+      'En ejecución': 'background: #FFF1E6; color: #9A3412',
+      'Fuera de plazo': 'background: #FDE8E7; color: #9B1C14'
+    };
+    const DATA = [
+      { id: 'a', title: 'Microbasural en sitio eriazo', place: 'Av. Central con Pasaje 9', age: 'hace 9 días', folio: 'FV-2026-00437', status: 'Fuera de plazo',
+        sup: 23, stage: 'Derivado', unit: 'Aseo y Ornato', due: 'Vencido hace 2 días', late: true, when: '28 nov, 08:40' },
+      { id: 'b', title: 'Ratas en la plaza', place: 'Plaza Los Aromos', age: 'hace 5 días', folio: 'FV-2026-00481', status: 'En ejecución',
+        sup: 17, stage: 'En ejecución', unit: 'Medio Ambiente', due: '9 dic', late: false, when: '2 dic, 09:14' },
+      { id: 'c', title: 'Vereda levantada', place: 'Los Robles 1020', age: 'hace 3 días', folio: 'FV-2026-00496', status: 'Verificado',
+        sup: 8, stage: 'Verificado', unit: 'Obras', due: '15 dic', late: false, when: '4 dic, 17:22' },
+      { id: 'd', title: 'Luminaria apagada', place: 'Pasaje 4, Villa El Sol', age: 'hoy', folio: 'FV-2026-00509', status: 'Ingresado',
+        sup: 2, stage: 'Esperando inspector', unit: 'Alumbrado', due: '9 dic', late: false, when: 'Hoy, 07:55' }
+    ];
+    const count = (c) => c.sup + (s.supported[c.id] ? 1 : 0);
+    const cases = DATA.map((c) => ({
+      ...c,
+      chip: chipBase + chips[c.status],
+      supLabel: count(c) + ' vecinos lo apoyan' + (s.supported[c.id] ? ' · incluida la junta' : ''),
+      supStyle: 'font-size: 12.5px; font-weight: 600; color: ' + (s.supported[c.id] ? '#1E6B3E' : '#5A6772'),
+      open: () => this.setState({ screen: 'detalle', sel: c.id })
+    }));
+    const c = DATA.find((x) => x.id === s.sel);
+    const on = !!s.supported[c.id];
+    const sel = { ...c, chip: chipBase + chips[c.status], supCount: count(c),
+      dueStyle: c.late ? 'color: #B42318' : '' };
+    const BARS = [['Basura y microbasurales', 9, 4], ['Plagas', 6, 2], ['Alumbrado', 7, 1], ['Veredas y calles', 3, 4], ['Áreas verdes', 2, 3]];
+    const max = 13;
+    const bars = BARS.map(([name, ok, open]) => ({
+      name, label: ok + ' resueltos · ' + open + ' abiertos',
+      ok: 'width: ' + (ok / max * 100) + '%; background: #1E7A45',
+      open: 'width: ' + (open / max * 100) + '%; background: #C9D1D8'
+    }));
+    const NAVS = [['casos', 'Casos del sector'], ['reportar', 'Reportar'], ['junta', 'Mi junta']];
+    const nav = NAVS.map(([k, label]) => ({ label, cur: s.screen === k ? 'page' : 'false', go: () => this.setState({ screen: k }),
+      style: 'flex: 1; border: 0; background: none; padding: 10px; min-height: 44px; font-size: 12.5px; ' + (s.screen === k ? 'font-weight: 700; color: #0B5FA5' : 'color: #5A6772') }));
+    return {
+      nav, isRep: s.screen === 'reportar', isJunta: s.screen === 'junta',
+      toggleAsJunta: () => this.setState({ asJunta: !s.asJunta }), asJuntaAria: s.asJunta ? 'true' : 'false',
+      ajTrack: 'flex: none; width: 46px; height: 28px; border-radius: 14px; position: relative; background: ' + (s.asJunta ? '#1E7A45' : '#C9D1D8'),
+      ajKnob: 'position: absolute; top: 3px; left: ' + (s.asJunta ? '21px' : '3px') + '; width: 22px; height: 22px; border-radius: 50%; background: #fff',
+      renew: () => this.setState({ renew: true }),
+      renewLabel: s.renew ? 'Certificado enviado · en revisión municipal' : 'Informar cambio de directiva',
+      renewBtn: 'min-height: 48px; border-radius: 12px; font-weight: 700; ' + (s.renew ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #fff; color: #0B5FA5; border: 1px solid #0B5FA5'),
+      isCasos: s.screen === 'casos', isDet: s.screen === 'detalle', isRes: s.screen === 'resumen',
+      home: () => this.setState({ screen: 'casos' }),
+      toResumen: () => this.setState({ screen: 'resumen', dl: false }),
+      cases, sel, bars,
+      support: () => this.setState({ supported: { ...s.supported, [c.id]: !on } }),
+      supBtn: 'width: 100%; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700; ' +
+        (on ? 'background: #fff; border: 1px solid #1E7A45; color: #1E6B3E' : 'background: #C2410C; border: 0; color: #fff'),
+      supBtnLabel: on ? 'La junta apoya este caso · Quitar apoyo' : 'Apoyar como junta de vecinos',
+      download: () => this.setState({ dl: true }),
+      dlLabel: s.dl ? 'Informe descargado (PDF)' : 'Descargar informe en PDF'
+    };
+  }
+}
+</script>
+</body>
+</html>

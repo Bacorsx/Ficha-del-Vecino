@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diccionario de problemas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}
+th{text-align:left;font-size:12.5px;color:#5A6772;font-weight:600;padding:8px 10px;border-bottom:1px solid #E2E6EA}
+td{padding:10px;border-bottom:1px solid #EEF1F4;vertical-align:top}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Diccionario de problemas</span></span>
+<span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Lo edita el Administrador · versión 1 · dic 2026</span>
+</div>
+</div>
+<div style="max-width: 1360px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 900px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; line-height: 1.1">Diccionario de problemas, palabras y consejos</h1>
+<span style="color: #3D4852">Es la base del buscador del vecino: con las palabras de cada fila se sugiere la categoría, con el subtipo se escribe la descripción y el consejo aparece antes de enviar. Lo que no se encuentra va a “Otro” y se revisa cada mes.</span>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Prueba el buscador</h2>
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+<label for="prueba" style="font-size: 14px; font-weight: 600">Escribe como lo diría un vecino</label>
+<input id="prueba" value="{{q}}" onInput="{{onQ}}" placeholder="Ej.: hoyo, guarén, foco, me robaron" style="flex: 1 1 320px; min-height: 46px; border: 1px solid #9AA6B1; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px">
+<sc-for list="{{tries}}" as="t" hint-placeholder-count="4"><button onClick="{{t.go}}" style="border: 1px solid #C9D1D8; background: #fff; border-radius: 20px; padding: 6px 12px; font-size: 13.5px; min-height: 36px">{{t.w}}</button></sc-for>
+</div>
+<span role="status" style="font-size: 14px; color: #3D4852">{{result}}</span>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap"><h2 style="margin: 0; font-size: 17px">Categorías que atiende el municipio · {{nCats}}</h2><span style="font-size: 13px; color: #5A6772">Las 6 marcadas como “frecuente” se muestran primero al vecino</span></div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 13.5px">
+<thead><tr><th style="width: 15%">Categoría</th><th style="width: 22%">Palabras que la activan</th><th style="width: 18%">Subtipos</th><th style="width: 13%">Autollenado</th><th style="width: 22%">Consejo al vecino</th><th style="width: 10%">Unidad · plazo</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="12">
+<tr style="{{r.bg}}"><td><b>{{r.name}}</b><br><span style="{{r.topStyle}}">{{r.top}}</span></td><td style="color: #3D4852">{{r.words}}</td><td>{{r.subs}}</td><td style="color: #3D4852">“{{r.fill}} en [lugar]”</td><td>{{r.tip}}</td><td>{{r.unit}}<br><span style="color: #5A6772">{{r.plazo}}</span></td></tr>
+</sc-for>
+<tr><td><b>Otro problema</b></td><td style="color: #3D4852">Cuando nada coincide</td><td>Texto libre, mínimo 10 letras</td><td style="color: #3D4852">Lo escribe el vecino</td><td>Un funcionario lo clasifica en 2 días hábiles</td><td>Mesa de entrada<br><span style="color: #5A6772">2 días hábiles</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="' + CARD + '">
+<h2 style="margin: 0; font-size: 17px">Avisos urgentes (riesgo para personas)</h2>
+<span style="font-size: 13px; color: #5A6772">Primero se muestra a quién llamar. Si el vecino igual avisa al municipio, el caso entra con prioridad crítica: alerta inmediata a la central municipal de turno y al supervisor, sin esperar la fila de verificación; meta de llegada 2 horas.</span>
+<table style="border-collapse: collapse; width: 100%; font-size: 13.5px">
+<thead><tr><th>Situación</th><th>Palabras</th><th>Qué le decimos primero</th><th>Si avisa igual</th></tr></thead>
+<tbody>
+<sc-for list="{{emergs}}" as="e" hint-placeholder-count="3"><tr><td><b>{{e.name}}</b></td><td style="color: #3D4852">{{e.words}}</td><td>{{e.go}}</td><td>{{e.as}}</td></tr></sc-for>
+</tbody>
+</table>
+<span style="font-size: 13px; color: #3D4852">También se marcan urgentes los subtipos: Cables cortados o caídos, Tapa de cámara faltante, Árbol a punto de caer.</span>
+</div>
+
+<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">No se reporta aquí: se deriva</h2>
+<span style="font-size: 13px; color: #5A6772">Si el vecino escribe estas palabras, la app no crea un caso y le dice a quién llamar.</span>
+<table style="border-collapse: collapse; width: 100%; font-size: 13.5px">
+<thead><tr><th>Situación</th><th>Palabras</th><th>Qué le decimos</th></tr></thead>
+<tbody>
+<sc-for list="{{outs}}" as="o" hint-placeholder-count="5"><tr><td><b>{{o.name}}</b></td><td style="color: #3D4852">{{o.words}}</td><td>{{o.go}}</td></tr></sc-for>
+</tbody>
+</table>
+</div>
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Reglas de uso</h2>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<li><b>Duplicados:</b> antes de enviar se muestran los casos de la misma categoría a menos de 30 m (más la imprecisión del GPS, hasta 50 m), abiertos y de los últimos 30 días. Sumarse no gasta el límite.</li>
+<li><b>Límite diario:</b> 3 reportes por RUT al día. Sumarse a un caso existente no cuenta.</li>
+<li><b>Aviso amistoso:</b> con 3 reportes que no proceden en 30 días, la app explica por qué y cómo reportar mejor.</li>
+<li><b>Revisión previa:</b> con 5, durante 30 días un funcionario revisa cada reporte antes de abrir el caso. El vecino puede seguir reportando y puede pedir revisión.</li>
+<li><b>Repetidos:</b> el mismo problema a menos de 50 m de un caso que no procedió no abre caso por 30 días; se ofrece pedir revisión de ese caso.</li>
+<li><b>Mal uso deliberado</b> (fotos ajenas, insultos, datos falsos): la jefatura puede suspender la cuenta, con motivo escrito y registro en la bitácora. Nunca hay eliminación automática.</li>
+</ol>
+<span style="font-size: 13px; color: #5A6772">Valores iniciales sugeridos. El Administrador los ajusta en “Reglas de uso”.</span>
+</div>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Fuentes usadas como base</h2>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<li>Ley 18.695, Orgánica Constitucional de Municipalidades: funciones de aseo y ornato, tránsito y obras (bcn.cl/leychile).</li>
+<li>Ley 21.020 de tenencia responsable de mascotas: base para “Animales en la calle”.</li>
+<li>Testeo de usabilidad del Gestor de Solicitudes Vecinales, Peñalolén (dic 2024, Alianza para el Gobierno Abierto): los vecinos no encontraban su temática y pidieron la opción “Otro”; recomienda revisar las temáticas cada cierto tiempo.</li>
+<li>Catálogos de servicios 311 y estándar Open311 GeoReport v2 (Chicago, Austin): tipos de solicitud más usados (luminaria, bache, rayado, roedores, auto abandonado, poda).</li>
+<li>FixMyStreet (mySociety): cada municipio define sus categorías; las reglas de uso permiten suspender cuentas por mal uso.</li>
+<li>Reclamos públicos de vecinos en Chile (reclamos.cl): palabras reales que usan para luminarias, veredas, poda y basura.</li>
+</ul>
+<span style="font-size: 13px; color: #5A6772">Textos, plazos y unidades son de ejemplo: deben validarse con la unidad municipal y sus ordenanzas.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '' };
+  }
+  renderVals() {
+    const s = this.state;
+    const DIC = [{"k": "basura", "name": "Basura o microbasural", "unit": "Aseo y Ornato", "plazo": "3 días hábiles", "top": true, "words": "basura microbasural escombro escombros cachureo cachureos colchón mueble bolsa bolsas desecho desechos vertedero cajas", "subs": ["Microbasural", "Escombros", "Muebles o colchones", "Contenedor lleno o roto"], "tip": "Si los muebles o escombros son tuyos, pide un retiro de voluminosos: no es un reporte.", "fill": "Basura acumulada"}, {"k": "luz", "name": "Alumbrado público", "unit": "Alumbrado Público", "plazo": "5 días hábiles", "top": true, "words": "luz luces foco focos poste postes luminaria luminarias ampolleta oscuro apagado apagada farol", "subs": ["Apagada", "Prende y apaga", "Encendida de día", "Poste dañado", "Cables cortados o caídos"], "tip": "Si ves cables cortados o chispas, aléjate y llama a la empresa eléctrica. Si falta luz dentro de tu casa, no es alumbrado público.", "fill": "Luminaria con falla"}, {"k": "calle", "name": "Veredas y calles", "unit": "Obras Municipales", "plazo": "10 días hábiles", "top": true, "words": "hoyo hoyos bache baches eventual vereda veredas pavimento calle tapa cámara solera cuneta asfalto", "subs": ["Hoyo o bache", "Vereda rota", "Tapa de cámara faltante", "Solera dañada"], "tip": "Una tapa de cámara faltante es peligrosa: elígela así y el caso pasa a prioridad alta.", "fill": "Daño en la vía"}, {"k": "verde", "name": "Árboles y áreas verdes", "unit": "Áreas Verdes", "plazo": "7 días hábiles", "top": true, "words": "árbol árboles rama ramas poda podar pasto plaza plazas juego juegos riego parque maleza", "subs": ["Rama caída", "Poda", "Pasto alto", "Juego infantil dañado", "Árbol a punto de caer"], "tip": "Si una rama está sobre cables eléctricos, no la toques ni intentes moverla.", "fill": "Problema en área verde"}, {"k": "plagas", "name": "Plagas o roedores", "unit": "Medio Ambiente", "plazo": "5 días hábiles", "top": true, "words": "rata ratas ratón ratones guarén guarenes laucha plaga plagas paloma palomas zancudo zancudos cucaracha cucarachas avispa avispas", "subs": ["Ratas o ratones", "Palomas", "Zancudos", "Avispas"], "tip": "No toques nidos de avispas ni cebos para ratas. Indica si hay niños cerca.", "fill": "Presencia de plagas"}, {"k": "animal", "name": "Animales en la calle", "unit": "Tenencia Responsable", "plazo": "5 días hábiles", "top": true, "words": "perro perros gato gatos jauría animal animales abandonado suelto muerto mordida", "subs": ["Perro suelto o jauría", "Animal abandonado", "Animal muerto"], "tip": "Si un animal te mordió, ve al centro de salud más cercano. Este reporte sirve para el animal en la calle.", "fill": "Animal en la vía pública"}, {"k": "senal", "name": "Señales y semáforos", "unit": "Tránsito", "plazo": "3 días hábiles", "top": false, "words": "semáforo semáforos señal señales letrero pare ceda demarcación paso cebra lomo toro", "subs": ["Semáforo apagado", "Señal caída o tapada", "Demarcación borrada"], "tip": "Si un semáforo está apagado en un cruce con mucho tráfico, avisa también a Carabineros al 133.", "fill": "Problema de señalización"}, {"k": "rayado", "name": "Rayados y grafitis", "unit": "Aseo y Ornato", "plazo": "10 días hábiles", "top": false, "words": "rayado rayados grafiti grafitis graffiti pintura muro muralla tag", "subs": ["En espacio público", "Con mensajes ofensivos"], "tip": "Los rayados con mensajes ofensivos o amenazas se atienden primero.", "fill": "Rayado en espacio público"}, {"k": "auto", "name": "Auto abandonado", "unit": "Inspección Municipal", "plazo": "10 días hábiles", "top": false, "words": "auto autos abandonado chatarra vehículo vehículos camioneta carro", "subs": ["Sin patente", "Con patente", "Desarmado o quemado"], "tip": "Se considera abandonado si lleva varios días sin moverse y está deteriorado. Si puedes, anota la patente en el comentario.", "fill": "Vehículo abandonado"}, {"k": "agua", "name": "Agua y sumideros", "unit": "Operaciones", "plazo": "3 días hábiles", "top": false, "words": "agua fuga sumidero sumideros alcantarilla inundación aniego anegado charco grifo", "subs": ["Sumidero tapado", "Calle inundada", "Fuga de agua en la calle"], "tip": "Las fugas de agua potable las repara la empresa sanitaria: el municipio le deriva el caso.", "fill": "Problema de agua en la vía"}, {"k": "ruido", "name": "Ruidos, olores o humo", "unit": "Inspección Municipal", "plazo": "5 días hábiles", "top": false, "words": "ruido ruidos olor olores humo quema hedor música parlante taller fiesta", "subs": ["Ruido de local o taller", "Olores", "Quema o humo"], "tip": "Si hay una fiesta o pelea en este momento, llama a Seguridad Municipal o a Carabineros 133.", "fill": "Molestia por ruido, olor o humo"}, {"k": "espacio", "name": "Uso indebido de la vía", "unit": "Inspección Municipal", "plazo": "7 días hábiles", "top": false, "words": "comercio ambulante vereda tapada autos vereda construcción obra cierre reja estacionado", "subs": ["Vereda bloqueada", "Obra sin cierre", "Comercio en la vereda"], "tip": "Indica si la vereda bloqueada obliga a caminar por la calle.", "fill": "Vía pública ocupada"}];
+    const OUT = [{"words": "robo robaron asalto delito droga drogas balazo disparo pelea amenaza", "name": "Delito o persona en peligro", "go": "Llama a Carabineros al 133 o a la PDI al 134."}, {"words": "incendio fuego llamas", "name": "Incendio", "go": "Llama a Bomberos al 132."}, {"words": "herido herida accidente choque desmayo", "name": "Persona herida o accidente", "go": "Llama al SAMU al 131."}, {"words": "gas balón cañería", "name": "Olor o fuga de gas", "go": "Sal del lugar, no enciendas luces ni fósforos. Llama a Bomberos al 132 y a tu distribuidora de gas."}, {"words": "corte medidor boleta casa", "name": "Corte de luz o agua en tu casa", "go": "Avisa a tu empresa eléctrica o sanitaria: el teléfono está en tu boleta."}, {"words": "vecino vecina vecinos deslinde pandereta conflicto", "name": "Conflicto entre vecinos", "go": "Pide hora en mediación vecinal del municipio. La app no atiende problemas entre particulares."}];
+    const EMERG = [{"words": "cable cables cortado cortados energizado chispa chispas tendido", "cat": "luz", "sub": "Cables cortados o caídos", "name": "Cables cortados o caídos", "go": "Aléjate al menos 10 metros y no los toques. Llama a la emergencia de tu empresa eléctrica (está en tu boleta) o a Bomberos al 132."}, {"words": "caer cayendo inclinado derrumbe muro", "cat": "verde", "sub": "Árbol a punto de caer", "name": "Árbol o muro a punto de caer", "go": "Si puede caer sobre personas o autos, aleja a la gente y llama a Bomberos al 132."}, {"words": "socavón socavon hundimiento profundo", "cat": "calle", "sub": "Tapa de cámara faltante", "name": "Hoyo profundo o socavón", "go": "Si alguien puede caer, señalízalo como puedas y llama a Carabineros al 133."}];
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const qn = norm(s.q.trim());
+    const hit = (words) => { if (qn.length < 2) return false; const ws = norm(words).split(' '); return qn.split(/\s+/).some((w) => w.length >= 3 && ws.some((x) => x.startsWith(w) || (w.length >= 4 && w.startsWith(x)))); };
+    const found = DIC.filter((d) => hit(d.words + ' ' + d.name));
+    const outs = OUT.filter((o) => hit(o.words));
+    let result = 'Escribe una palabra para ver qué categoría sugiere la app.';
+    if (qn.length >= 2) {
+      if (outs.length) result = 'No se reporta aquí: ' + outs[0].name + '. ' + outs[0].go;
+      else if (found.length) result = 'La app sugiere: ' + found.map((d) => d.name).join(', ') + '. Las filas quedan marcadas abajo.';
+      else result = 'Sin coincidencias: el vecino verá “Otro problema” y lo escribirá con sus palabras.';
+    }
+    const fk = found.map((d) => d.k);
+    return {
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }), result, nCats: DIC.length,
+      tries: ['hoyo', 'guarén', 'foco', 'me robaron'].map((w) => ({ w, go: () => this.setState({ q: w }) })),
+      rows: DIC.map((d) => ({ ...d, words: d.words.split(' ').join(', '), subs: d.subs.join(' · '),
+        top: d.top ? 'Frecuente' : 'En “ver todos”',
+        topStyle: 'font-size: 12px; font-weight: 600; color: ' + (d.top ? '#1E6B3E' : '#5A6772'),
+        bg: fk.includes(d.k) ? 'background: #E6F0FA' : '' })),
+      emergs: EMERG.map((e) => ({ ...e, words: e.words.split(' ').join(', '), as: 'Caso crítico en ' + ({ luz: 'Alumbrado Público', verde: 'Áreas Verdes', calle: 'Obras Municipales' })[e.cat] })),
+      outs: OUT.map((o) => ({ ...o, words: o.words.split(' ').join(', ') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

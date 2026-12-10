@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administrador en el celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+<sc-if value="{{isMain}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 10px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Administrador · Informática municipal</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.1">Administración</h1>
+<button onClick="{{toExp}}" style="flex: none; border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700; font-size: 14px; padding: 8px 14px; min-height: 42px">Exportar</button>
+</div>
+</div>
+<div style="margin: 0 20px 12px; display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="tablist">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button>
+</sc-for>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 10px">
+
+<sc-if value="{{isUsers}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{users}}" as="u" hint-placeholder-count="6">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<b style="font-size: 14.5px">{{u.name}}</b>
+<span style="font-size: 12.5px; color: #5A6772">{{u.role}} · {{u.scope}}</span>
+<span style="{{u.mfaStyle}}">{{u.mfa}}</span>
+</span>
+<button onClick="{{u.toggle}}" style="{{u.btn}}">{{u.action}}</button>
+</div>
+</sc-for>
+<span style="font-size: 12.5px; color: #5A6772">Los usuarios se desactivan, no se borran. Crear usuarios se hace en el escritorio.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isJuntas}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{juntas}}" as="j" hint-placeholder-count="3">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 14.5px">{{j.org}}</b><span style="{{j.chip}}">{{j.state}}</span></div>
+<span style="font-size: 13px; color: #5A6772">{{j.who}} · {{j.uv}}</span>
+<span style="font-size: 13px">Certificado {{j.cert}}</span>
+<sc-if value="{{j.pending}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px">
+<button onClick="{{j.ok}}" style="flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: #1E7A45; color: #fff; font-weight: 700">Aprobar</button>
+<button onClick="{{j.no}}" style="flex: 1; min-height: 44px; border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700">Rechazar</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isCats}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="display: flex; flex-direction: column; min-width: 0"><b style="font-size: 14.5px">{{c.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{c.unit}} · verificar en</span></span>
+<span style="display: inline-flex; gap: 6px; align-items: center; flex: none">
+<button onClick="{{c.minus}}" aria-label="Menos horas" style="width: 40px; height: 40px; border: 1px solid #C9D1D8; border-radius: 10px; background: #fff">−</button>
+<b style="min-width: 46px; text-align: center">{{c.hours}} h</b>
+<button onClick="{{c.plus}}" aria-label="Más horas" style="width: 40px; height: 40px; border: 1px solid #C9D1D8; border-radius: 10px; background: #fff">+</button>
+</span>
+</div>
+</sc-for>
+<sc-if value="{{changed}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{saveCats}}" style="min-height: 50px; border: 0; border-radius: 12px; background: #0B5FA5; color: #fff; font-weight: 700">Guardar plazos (queda en la bitácora)</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Administración</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Administrador · Informática municipal</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">Exportar la configuración</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Qué incluir</span>
+<sc-for list="{{incl}}" as="i" hint-placeholder-count="4">
+<button onClick="{{i.toggle}}" aria-pressed="{{i.on}}" style="{{i.style}}">
+<span style="{{i.box}}">{{i.mark}}</span>
+<span style="display: flex; flex-direction: column; text-align: left"><b style="font-size: 14.5px">{{i.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{i.desc}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Formato</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{fmts}}" as="f" hint-placeholder-count="3">
+<button onClick="{{f.pick}}" style="{{f.style}}"><b style="font-size: 14px">{{f.name}}</b><span style="{{f.subStyle}}">{{f.sub}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="background: #F0F4F8; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3D4852; display: flex; flex-direction: column; gap: 4px">
+<b style="color: #14202B">Nunca incluye</b>
+<span>Claves, códigos de segundo factor, datos de vecinos ni la bitácora. La bitácora la exporta el auditor.</span>
+<span>El JSON sirve como respaldo: se puede volver a cargar para restaurar la configuración.</span>
+</div>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{download}}" style="{{dlStyle}}">{{dlLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">{{dlNote}}</span>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'users', off: { u6: true }, juntas: {}, hours: {}, saved: true, screen: 'main', inc: { users: true, juntas: true, cats: true, sec: false }, fmt: 'xlsx', dl: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const tabs = [['users', 'Usuarios'], ['juntas', 'Juntas'], ['cats', 'Plazos']].map(([k, name]) => ({ name,
+      style: 'flex: 1; border: 0; border-radius: 9px; padding: 8px; min-height: 42px; font-size: 14px; font-weight: 600; ' +
+        (s.tab === k ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772'),
+      pick: () => this.setState({ tab: k }) }));
+    const U = [['u1', 'C. Fuentes', 'Supervisor', 'Sector Norte', 1], ['u2', 'R. Tapia', 'Supervisor', 'Sector Sur', 1], ['u3', 'J. Muñoz', 'Inspector', 'Sector Norte', 1],
+      ['u4', 'P. Rojas', 'Funcionaria', 'Aseo y Ornato', 1], ['u5', 'M. Lagos', 'Directivo', 'Comuna', 1], ['u6', 'S. Vera', 'Inspector', 'Sector Sur', 0]];
+    const users = U.map(([id, name, role, scope, mfa]) => {
+      const off = !!s.off[id];
+      return { name, role, scope, mfa: mfa ? 'Segundo factor activo' : 'Segundo factor pendiente',
+        mfaStyle: 'font-size: 12.5px; font-weight: 600; color: ' + (mfa ? '#1E6B3E' : '#9A3412'),
+        action: off ? 'Reactivar' : 'Desactivar',
+        btn: 'flex: none; border-radius: 10px; padding: 8px 12px; min-height: 42px; font-weight: 600; font-size: 13.5px; ' +
+          (off ? 'background: #0B5FA5; color: #fff; border: 0' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+        toggle: () => this.setState({ off: { ...s.off, [id]: !off } }) };
+    });
+    const J = [['j1', 'JV Villa El Sol', 'Ana Morales', 'UV 12', 'vigente hasta mar 2028'], ['j2', 'JV Población Esperanza', 'Luis Araya', 'UV 4', 'vigente hasta ago 2027'], ['j3', 'JV Los Castaños', 'Rosa Díaz', 'UV 17', 'vencido en oct 2026']];
+    const juntas = J.map(([id, org, who, uv, cert]) => {
+      const st = s.juntas[id];
+      return { org, who, uv, cert, pending: !st,
+        state: st === 'ok' ? 'Aprobado' : st === 'no' ? 'Rechazado' : 'Por validar',
+        chip: chipBase + (st === 'ok' ? 'background: #E3F4EA; color: #1E6B3E' : st === 'no' ? 'background: #FDE8E7; color: #9B1C14' : 'background: #FFF1E6; color: #9A3412'),
+        ok: () => this.setState({ juntas: { ...s.juntas, [id]: 'ok' } }), no: () => this.setState({ juntas: { ...s.juntas, [id]: 'no' } }) };
+    });
+    const C = [['plagas', 'Plagas y roedores', 'Medio Ambiente', 48], ['basura', 'Basura', 'Aseo y Ornato', 48], ['luz', 'Alumbrado', 'Alumbrado Público', 72],
+      ['verde', 'Áreas verdes', 'Aseo y Ornato', 96], ['calle', 'Veredas y calles', 'Obras', 96], ['otro', 'Otro problema', 'Por definir', 72]];
+    const cats = C.map(([k, name, unit, h]) => {
+      const hours = s.hours[k] != null ? s.hours[k] : h;
+      return { name, unit, hours,
+        minus: () => this.setState({ hours: { ...s.hours, [k]: Math.max(12, hours - 12) }, saved: false }),
+        plus: () => this.setState({ hours: { ...s.hours, [k]: hours + 12 }, saved: false }) };
+    });
+    return {
+      tabs, users, juntas, cats,
+      isMain: s.screen === 'main', isExp: s.screen === 'exp',
+      toExp: () => this.setState({ screen: 'exp', dl: false }),
+      home: () => this.setState({ screen: 'main' }),
+      incl: [['users', 'Usuarios y roles', 'Nombre, correo, rol, alcance, estado y último ingreso'], ['juntas', 'Juntas de vecinos', 'Directiva validada, unidad vecinal y vigencia del certificado'], ['cats', 'Categorías y plazos', 'Unidad responsable, plazos y revisitas'], ['sec', 'Sectores y unidades', 'Unidades vecinales, supervisores y jefaturas']].map(([k, name, desc]) => {
+        const on = !!s.inc[k];
+        return { name, desc, on: on ? 'true' : 'false', mark: on ? '✓' : '',
+          style: 'display: flex; gap: 12px; align-items: center; border-radius: 12px; padding: 10px 12px; min-height: 56px; color: #14202B; ' + (on ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+          box: 'width: 22px; height: 22px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0B5FA5; color: #fff' : 'background: #fff; border: 2px solid #9AA5AF'),
+          toggle: () => this.setState({ inc: { ...s.inc, [k]: !on }, dl: false }) };
+      }),
+      fmts: [['xlsx', 'Excel', 'para revisar'], ['csv', 'CSV', 'por tabla'], ['json', 'JSON', 'respaldo']].map(([k, name, sub]) => {
+        const on = s.fmt === k;
+        return { name, sub, subStyle: 'font-size: 12.5px; color: ' + (on ? '#DCE9F7' : '#5A6772'),
+          style: 'border-radius: 12px; padding: 8px 4px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; ' + (on ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+          pick: () => this.setState({ fmt: k, dl: false }) };
+      }),
+      download: () => { if (Object.values(s.inc).some(Boolean)) this.setState({ dl: true }); },
+      dlStyle: 'min-height: 50px; border: 0; border-radius: 12px; color: #fff; font-weight: 700; font-size: 15px; background: ' + (!Object.values(s.inc).some(Boolean) ? '#6B7782' : s.dl ? '#1E7A45' : '#0B5FA5'),
+      dlLabel: !Object.values(s.inc).some(Boolean) ? 'Elige qué incluir' : s.dl ? 'Descargado' : 'Descargar configuracion_2026-12-07.' + s.fmt,
+      dlNote: s.dl ? 'Registrado en la bitácora: el auditor ve quién exportó la configuración y cuándo.' : 'La descarga queda registrada en la bitácora.',
+      isUsers: s.tab === 'users', isJuntas: s.tab === 'juntas', isCats: s.tab === 'cats',
+      changed: !s.saved, saveCats: () => this.setState({ saved: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

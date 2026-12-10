@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--ink:#14202B;--mut:#56636E;--line:#DCE1E6;--bg:#F3F5F7;--card:#fff;--acc:#0B5FA5}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:290px 1fr;grid-template-rows:auto 1fr}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:var(--ink);color:#fff}
+header h1{font-size:18px;margin:0;font-weight:700}
+header .sub{font-size:13px;color:#C5CED6}
+header .sp{flex:1}
+header button{font:inherit;font-size:14px;color:#fff;background:transparent;border:1px solid #5C6B78;border-radius:8px;padding:7px 12px;min-height:38px;cursor:pointer}
+header button:hover,header button:focus-visible{border-color:#fff;outline:none}
+nav{overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:10px 10px 30px}
+nav h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 8px 6px}
+nav button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;min-height:40px}
+nav button small{font-size:12px;color:var(--mut)}
+nav button:hover{background:#EEF2F5}
+nav button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+nav button[aria-current="true"]{background:#E3EEF8;color:#0B4F8A;font-weight:600}
+nav .all{font-weight:700}
+main{overflow:auto;min-width:0}
+.wrap{padding:22px 26px 60px;max-width:1600px;margin:0 auto}
+.page h2{font-size:22px;margin:28px 0 4px}
+.page p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0}
+.card:hover,.card:focus-visible{border-color:var(--acc);outline:none;box-shadow:0 0 0 2px #0B5FA533}
+.thumb{height:280px;overflow:hidden;position:relative;background:#E9EDF1;display:flex;justify-content:center}
+.thumb iframe{border:0;transform-origin:0 0;pointer-events:none;position:absolute;top:0}
+.card .cap{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.card .cap b{font-size:14px}
+.card .cap span{font-size:12.5px;color:var(--mut)}
+.note{background:#FFF7DB;border:1px solid #EBD98A;border-radius:10px;padding:10px 14px;font-size:14px;margin:6px 0 4px;max-width:90ch}
+.viewbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.viewbar h2{margin:0;font-size:20px}
+.viewbar span{font-size:13px;color:var(--mut)}
+.viewbar .sp{flex:1}
+.viewbar button{font:inherit;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;min-height:38px;cursor:pointer;color:var(--ink)}
+.viewbar button:focus-visible{outline:3px solid var(--acc)}
+.stage{display:flex;justify-content:center}
+.frame{position:relative;background:#fff;box-shadow:0 2px 14px #14202B22;border-radius:6px;overflow:hidden}
+.frame.phone{border-radius:28px;border:8px solid #1B2630}
+.frame iframe{border:0;display:block;transform-origin:0 0;position:absolute;top:0;left:0}
+.hint{font-size:13px;color:var(--mut);margin-top:12px;text-align:center}
+@media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}nav{max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}}
+@media print{nav,header button,.viewbar button{display:none}body{display:block}}
+</style>
+</head>
+<body>
+<header>
+<h1>__TITLE__</h1>
+<span class="sub" id="count"></span>
+<span class="sp"></span>
+<button type="button" id="prev" aria-label="Vista anterior">‹ Anterior</button>
+<button type="button" id="next" aria-label="Vista siguiente">Siguiente ›</button>
+</header>
+<nav id="nav" aria-label="Vistas del prototipo"></nav>
+<main id="main"></main>
+<script>
+var DATA = /*__DATA__*/null;
+(function(){
+var V = DATA.views, nav = document.getElementById('nav'), main = document.getElementById('main');
+var byFile = {}; V.forEach(function(v, i){ v.i = i; byFile[v.file] = v; });
+document.getElementById('count').textContent = V.length + ' vistas · funciona sin conexión (las fuentes se cargan si hay internet)';
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function kind(v){ return v.fill ? 'Escritorio · ' + v.w + ' px' : 'Smartphone · ' + v.w + '×' + v.h; }
+function doc(v){
+  var data = JSON.stringify({tree: v.tree, defaults: v.defaults}).replace(/<\//g, '<\\/');
+  var sc = function(t){ return '<scr' + 'ipt>' + t.replace(/<\/script/gi, '<\\/script') + '</scr' + 'ipt>'; };
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8">' + v.helmet + '</head><body><div id="dc-root"></div>' +
+    sc('window.__DC=' + data + ';' + DATA.runtime.split('//__SPLIT__')[0]) + sc(v.script) + sc(DATA.runtime.split('//__SPLIT__')[1]) + '</body></html>';
+}
+// navegación lateral
+var h = '<button type="button" class="all" data-go="">Todas las vistas</button>';
+DATA.pages.forEach(function(p){
+  var vs = V.filter(function(v){ return v.page === p.id; });
+  if (!vs.length) return;
+  h += '<h2>' + esc(p.name) + '</h2>';
+  vs.forEach(function(v){ h += '<button type="button" data-go="' + esc(v.file) + '">' + esc(v.title) + '<small>' + kind(v) + '</small></button>'; });
+});
+nav.innerHTML = h;
+nav.addEventListener('click', function(e){ var b = e.target.closest('button[data-go]'); if (b) go(b.getAttribute('data-go')); });
+function go(f){ location.hash = f ? 'v=' + encodeURIComponent(f) : ''; if (!f) route(); }
+window.addEventListener('hashchange', route);
+window.addEventListener('message', function(e){ if (e.data && e.data.dcOpen && byFile[e.data.dcOpen]) go(e.data.dcOpen); });
+document.getElementById('prev').onclick = function(){ step(-1); };
+document.getElementById('next').onclick = function(){ step(1); };
+function cur(){ var m = /v=([^&]+)/.exec(location.hash); return m ? byFile[decodeURIComponent(m[1])] : null; }
+function step(d){ var c = cur(), i = c ? c.i + d : (d > 0 ? 0 : V.length - 1); if (i < 0) i = V.length - 1; if (i >= V.length) i = 0; go(V[i].file); }
+var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+  es.forEach(function(e){ if (e.isIntersecting){ load(e.target); io.unobserve(e.target); } });
+}, {rootMargin: '300px'}) : null;
+function load(box){
+  var v = byFile[box.getAttribute('data-f')], fr = document.createElement('iframe');
+  var W = v.fill ? 1440 : v.w, H = v.fill ? Math.min(v.h, 1400) : v.h;
+  var s = box.clientHeight / (v.fill ? 1000 : H);
+  if (v.fill) s = Math.min(box.clientWidth / W, s);
+  fr.width = W; fr.height = v.fill ? Math.ceil(box.clientHeight / s) : H;
+  fr.style.transform = 'scale(' + s + ')'; fr.style.left = Math.max(0, (box.clientWidth - W * s) / 2) + 'px';
+  fr.setAttribute('tabindex', '-1'); fr.setAttribute('aria-hidden', 'true'); fr.title = v.title;
+  fr.srcdoc = doc(v); box.appendChild(fr);
+}
+function overview(){
+  var h = '<div class="wrap">';
+  DATA.notes.forEach(function(n){ h += '<div class="note">' + esc(n.text) + '</div>'; });
+  DATA.pages.forEach(function(p){
+    var vs = V.filter(function(v){ return v.page === p.id; });
+    if (!vs.length) return;
+    h += '<section class="page"><h2>' + esc(p.name) + '</h2><p>' + vs.length + (vs.length === 1 ? ' vista' : ' vistas') + '</p><div class="grid">';
+    vs.forEach(function(v){
+      h += '<button type="button" class="card" data-go="' + esc(v.file) + '"><div class="thumb" data-f="' + esc(v.file) + '"></div><div class="cap"><b>' + esc(v.title) + '</b><span>' + kind(v) + '</span></div></button>';
+    });
+    h += '</div></section>';
+  });
+  main.innerHTML = h + '</div>';
+  main.querySelectorAll('.thumb').forEach(function(b){ io ? io.observe(b) : load(b); });
+  main.querySelectorAll('.card').forEach(function(c){ c.onclick = function(){ go(c.getAttribute('data-go')); }; });
+}
+function single(v){
+  main.innerHTML = '<div class="wrap"><div class="viewbar"><h2>' + esc(v.title) + '</h2><span>' + kind(v) + ' · ' + (v.i + 1) + ' de ' + V.length + '</span><span class="sp"></span>' +
+    '<button type="button" id="reset">Reiniciar la vista</button><button type="button" id="back">Todas las vistas</button></div><div class="stage"><div class="frame' + (v.fill ? '' : ' phone') + '" id="fr"></div></div>' +
+    '<p class="hint">' + (v.fill ? 'Página de escritorio: se adapta al ancho disponible.' : 'Pantalla de celular a tamaño real. Los botones funcionan como en el prototipo.') + '</p></div>';
+  document.getElementById('back').onclick = function(){ go(''); };
+  document.getElementById('reset').onclick = function(){ single(v); };
+  var box = document.getElementById('fr'), fr = document.createElement('iframe');
+  fr.title = v.title;
+  box.appendChild(fr);
+  function size(){
+    var avail = main.clientWidth - 52;
+    if (v.fill){
+      var W = Math.max(1100, Math.min(avail, 1600)), s = Math.min(1, avail / W), H = v.h;
+      try { H = Math.max(v.h, fr.contentDocument.documentElement.scrollHeight); } catch (e) {}
+      fr.width = W; fr.height = H; fr.style.transform = 'scale(' + s + ')';
+      box.style.width = W * s + 'px'; box.style.height = H * s + 'px';
+    } else {
+      var s2 = Math.min(1, (avail - 16) / v.w);
+      fr.width = v.w; fr.height = v.h; fr.style.transform = 'scale(' + s2 + ')';
+      box.style.width = v.w * s2 + 16 + 'px'; box.style.height = v.h * s2 + 16 + 'px';
+    }
+  }
+  size();
+  fr.onload = function(){ size(); try { new ResizeObserver(size).observe(fr.contentDocument.body); } catch (e) { setInterval(size, 800); } };
+  fr.srcdoc = doc(v);
+  window.onresize = size;
+  main.scrollTop = 0;
+}
+function route(){
+  var v = cur();
+  nav.querySelectorAll('button[data-go]').forEach(function(b){ b.setAttribute('aria-current', String((b.getAttribute('data-go') || '') === (v ? v.file : ''))); });
+  if (v) single(v); else { window.onresize = null; overview(); }
+}
+route();
+})();
+</script>
+</body>
+</html>

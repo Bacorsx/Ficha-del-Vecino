@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vecino: registro con RUT</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}a:hover{color:#084a80}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; padding: 28px 22px 26px; gap: 14px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Ficha del Vecino</span>
+<span style="font-size: 13px; color: #5A6772">Paso {{stepN}} de 3</span>
+</div>
+<div style="height: 6px; background: #E2E6EA; border-radius: 4px; overflow: hidden"><div style="height: 6px; background: #0B5FA5; width: {{progress}}"></div></div>
+
+<sc-if value="{{isRut}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1">Crea tu cuenta</h1>
+<p style="margin: 0; color: #5A6772">Con tu RUT, cada vecino tiene una sola cuenta. Tu RUT no se muestra a nadie.</p>
+<label for="rut" style="font-weight: 600; font-size: 14px; margin-top: 6px">RUT</label>
+<input id="rut" value="{{rut}}" onInput="{{onRut}}" placeholder="11.111.111-1" inputmode="text" autocomplete="off" style="border: {{rutBorder}}; border-radius: 12px; padding: 13px 14px; font-size: 16px; background: #fff">
+<span style="font-size: 13px; margin-top: -6px; color: {{rutColor}}">{{rutMsg}}</span>
+<sc-if value="{{taken}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FDE8E7; border: 1px solid #F5C2BE; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: #7A1A13">
+<b style="font-size: 14.5px">Este RUT ya tiene una cuenta</b>
+<span>Cada RUT puede tener una sola cuenta. Por seguridad no mostramos a quién pertenece.</span>
+<span style="display: flex; gap: 14px; flex-wrap: wrap"><a href="Acceso.dc.html" style="color: #A12A20; font-weight: 700">Es mía: ingresar</a><a href="Acceso.dc.html" style="color: #A12A20; font-weight: 700">Recuperar el acceso</a></span>
+<span style="font-size: 12.5px">¿No creaste esa cuenta? Acércate a la oficina de atención con tu cédula: la revisamos y, si corresponde, la bloqueamos.</span>
+</div>
+</sc-if>
+<label for="nom" style="font-weight: 600; font-size: 14px">Nombre</label>
+<input id="nom" placeholder="Nombre y apellido" autocomplete="name" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 13px 14px; font-size: 16px; background: #fff">
+<label for="cel" style="font-weight: 600; font-size: 14px">Celular</label>
+<input id="cel" placeholder="+56 9 1234 5678" inputmode="tel" autocomplete="tel" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 13px 14px; font-size: 16px; background: #fff">
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; margin-top: 4px">
+<input type="checkbox" checked="{{terms}}" onChange="{{toggleTerms}}" style="width: 22px; height: 22px; margin: 0; flex: none">
+<span>Acepto los términos y que mis datos se usen solo para gestionar mis reportes. <button onClick="{{toDatos}}" style="border: 0; background: none; padding: 0; color: #0B5FA5; text-decoration: underline; font: inherit">Cómo se usan tus datos</button></span>
+</label>
+<div style="flex: 1"></div>
+<button onClick="{{toCode}}" style="min-height: 54px; border: 0; border-radius: 14px; background: {{nextBg}}; color: #fff; font-size: 17px; font-weight: 700">Enviar código por SMS</button>
+<span style="font-size: 13px; color: #5A6772; text-align: center">En una próxima etapa también podrás entrar con ClaveÚnica.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isDatos}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px">
+<button onClick="{{back}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Volver al registro</button>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Cómo usamos tus datos</h1>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Quién es responsable</b><span style="font-size: 14px; color: #3D4852">La Municipalidad. Puedes escribir a su encargado de datos personales desde esta pantalla o en la oficina de atención.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Qué datos guardamos</b><span style="font-size: 14px; color: #3D4852">Tu RUT, nombre y celular. De cada reporte: la foto, la ubicación y la hora en que la tomaste, y lo que comentes.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Para qué</b><span style="font-size: 14px; color: #3D4852">Solo para recibir, verificar y resolver tus reportes, y avisarte cómo van. Con los totales, sin nombres, el municipio mide su trabajo y publica estadísticas.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Quién los ve</b><span style="font-size: 14px; color: #3D4852">Tu nombre y teléfono solo los ve quien gestiona tu caso, y cada vez que alguien los mira queda registrado. Dirigentes y público ven el caso sin tus datos y con las fotos difuminadas.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Cuánto tiempo</b><span style="font-size: 14px; color: #3D4852">Tu cuenta, mientras la uses; tras 2 años sin uso te avisamos y la eliminamos. Las fotos originales, 2 años desde que se cierra el caso; después queda solo la versión difuminada. El registro de quién hizo qué, 5 años, por control interno.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Tus derechos</b><span style="font-size: 14px; color: #3D4852">Pedir una copia de tus datos, corregirlos, eliminarlos, oponerte a un uso o pedir que se bloqueen (Ley 21.719). Respondemos en 30 días como máximo. Si no quedas conforme, puedes reclamar ante la Agencia de Protección de Datos Personales.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Tu consentimiento</b><span style="font-size: 14px; color: #3D4852">Al crear la cuenta aceptas este uso. Puedes retirarlo cuando quieras eliminando tu cuenta; los casos que reportaste siguen, sin tu nombre.</span></div>
+<div style="background: #FFF7E6; border: 1px solid #F3D9A4; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #6B4A00">Texto de ejemplo para el prototipo: la versión final la redacta y aprueba el área jurídica del municipio.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCode}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1">Revisa tus mensajes</h1>
+<p style="margin: 0; color: #5A6772">Enviamos un código de 6 dígitos al <b style="color: #14202B">+56 9 •••• 4821</b>.</p>
+<label for="cod" style="font-weight: 600; font-size: 14px; margin-top: 10px">Código</label>
+<input id="cod" value="{{code}}" onInput="{{onCode}}" placeholder="000000" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 14px; font-size: 28px; letter-spacing: 12px; text-align: center; background: #fff; font-family: 'Space Grotesk', sans-serif">
+<div style="display: flex; justify-content: space-between; font-size: 13.5px; color: #5A6772">
+<span>Vence en 9:41</span>
+<button onClick="{{resend}}" style="border: 0; background: none; padding: 0; color: #0B5FA5; text-decoration: underline; font: inherit; min-height: 32px">{{resendLabel}}</button>
+</div>
+<sc-if value="{{codeErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13.5px; color: #B42318; font-weight: 600">{{codeErr}}</span></sc-if>
+<p style="margin: 6px 0 0; font-size: 13px; color: #5A6772">Después de 3 intentos fallidos, el registro se bloquea por 15 minutos.</p>
+<div style="flex: 1"></div>
+<button onClick="{{toPass}}" style="min-height: 54px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 17px; font-weight: 700">Verificar</button>
+<button onClick="{{back}}" style="min-height: 48px; border: 0; background: none; color: #0B5FA5; font-size: 15px">Cambiar mi número</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isPass}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1">Crea tu contraseña</h1>
+<p style="margin: 0; color: #5A6772">La usarás junto a tu RUT para entrar.</p>
+<label for="pw" style="font-weight: 600; font-size: 14px; margin-top: 10px">Contraseña</label>
+<input id="pw" type="password" autocomplete="new-password" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 13px 14px; font-size: 16px; background: #fff">
+<ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: #5A6772">
+<li>Al menos 10 caracteres</li>
+<li>No puede ser tu RUT ni tu celular</li>
+</ul>
+<div style="flex: 1"></div>
+<button onClick="{{toDone}}" style="min-height: 54px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 17px; font-weight: 700">Crear cuenta</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-top: 70px">
+<div style="width: 88px; height: 88px; border-radius: 50%; background: #E3F4EA; display: flex; align-items: center; justify-content: center">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1E7A45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px">Tu cuenta está lista</h1>
+<p style="margin: 0; max-width: 290px; color: #5A6772">Ya puedes reportar problemas de tu barrio con una foto y seguir cada caso hasta que se solucione.</p>
+<div style="flex: 1"></div>
+<a href="Main.dc.html" style="width: 100%; box-sizing: border-box; min-height: 54px; border-radius: 14px; background: #C2410C; color: #fff; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Ir al inicio</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'rut', rut: '', terms: false, code: '', tries: 0 };
+  }
+  checkRut(v) {
+    const clean = String(v || '').replace(/[^0-9kK]/g, '').toUpperCase();
+    if (clean.length < 2) return null;
+    const body = clean.slice(0, -1), dv = clean.slice(-1);
+    let sum = 0, mul = 2;
+    for (let i = body.length - 1; i >= 0; i--) { sum += Number(body[i]) * mul; mul = mul === 7 ? 2 : mul + 1; }
+    const r = 11 - (sum % 11);
+    const exp = r === 11 ? '0' : r === 10 ? 'K' : String(r);
+    return exp === dv;
+  }
+  renderVals() {
+    const s = this.state;
+    const ok = this.checkRut(s.rut);
+    const clean = String(s.rut || '').replace(/[^0-9kK]/g, '');
+    const taken = ok === true && clean === '123456785';
+    const ready = ok === true && s.terms && !taken;
+    const n = { rut: 1, datos: 1, codigo: 2, clave: 3, listo: 3 }[s.screen];
+    return {
+      isRut: s.screen === 'rut', isCode: s.screen === 'codigo', isPass: s.screen === 'clave', isDone: s.screen === 'listo',
+      stepN: n, progress: s.screen === 'listo' ? '100%' : Math.round((n / 3) * 100 - 20) + '%',
+      rut: s.rut,
+      onRut: (e) => this.setState({ rut: e.target.value }),
+      rutMsg: ok === null ? 'Con dígito verificador. Ej.: 11.111.111-1' : taken ? 'RUT válido, pero ya registrado' : ok ? 'RUT válido' : 'El dígito verificador no corresponde',
+      rutColor: ok === false || taken ? '#B42318' : ok ? '#1E6B3E' : '#5A6772',
+      rutBorder: ok === false || taken ? '2px solid #B42318' : ok ? '2px solid #1E7A45' : '1px solid #C9D1D8',
+      terms: s.terms,
+      toggleTerms: () => this.setState({ terms: !s.terms }),
+      nextBg: ready ? '#0B5FA5' : '#6B7782',
+      toCode: () => { if (ready) this.setState({ screen: 'codigo' }); },
+      back: () => this.setState({ screen: 'rut' }),
+      isDatos: s.screen === 'datos', toDatos: () => this.setState({ screen: 'datos' }),
+      resend: () => this.setState({ sent: (s.sent || 0) + 1, tries: 0 }), resendLabel: s.sent ? 'Código reenviado' : 'Reenviar código',
+      taken, code: s.code, onCode: (e) => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6) }),
+      codeErr: s.tries === 0 ? '' : s.tries >= 3 ? 'Demasiados intentos. Espera 15 minutos o pide un código nuevo.' : 'El código debe tener 6 dígitos. Te quedan ' + (3 - s.tries) + (3 - s.tries === 1 ? ' intento.' : ' intentos.'),
+      toPass: () => { if (s.code.length === 6) this.setState({ screen: 'clave', tries: 0 }); else this.setState({ tries: Math.min(3, s.tries + 1) }); },
+      toDone: () => this.setState({ screen: 'listo' })
+    };
+  }
+}
+</script>
+</body>
+</html>

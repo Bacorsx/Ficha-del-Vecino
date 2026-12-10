@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Funcionario de unidad: bandeja de casos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Unidad municipal</span></span>
+<span style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Funcionaria · Aseo y Ornato · P. Rojas</span><a href="Acceso.dc.html" style="color: #fff; font-weight: 600; font-size: 14px; padding: 6px 2px">Salir</a></span>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.1">Bandeja de la unidad</h1>
+<span style="color: #5A6772; font-size: 14px">Recibe los casos derivados, prepara la orden de trabajo y mantiene informado al vecino.</span>
+</div>
+<sc-if value="{{hasBack}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FFF7E6; border: 1px solid #F3D9A4; border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 2px">
+<b>{{backTitle}}</b>
+<span style="color: #3D4852">{{backText}}</span>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #D5DBE0" role="tablist" aria-label="Bandejas">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{list}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.open}}" style="{{c.box}}">
+<span style="display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="font-weight: 600">{{c.title}}</span>
+<span style="{{c.dueStyle}}">{{c.due}}</span>
+</span>
+<span style="font-size: 13px; color: #5A6772">{{c.folio}} · {{c.place}}</span>
+</button>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px dashed #C9D1D8; border-radius: 12px; padding: 24px; text-align: center; color: #5A6772; font-size: 14px">No hay casos en esta bandeja.</div>
+</sc-if>
+</div>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 999 1 640px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="{{sel.chip}}; align-self: flex-start">{{sel.state}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 14px; color: #5A6772">{{sel.folio}} · {{sel.place}} · UV {{sel.uv}}</span>
+</div>
+<span style="font-size: 14px">Plazo: <b style="{{sel.dueColor}}">{{sel.due}}</b></span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="height: 110px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del vecino · {{sel.when}}</div>
+<div style="height: 110px; border-radius: 12px; background: #34495A; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del inspector</div>
+<div style="height: 110px; border-radius: 12px; background: #EEF2F6; color: #3D4852; font-size: 12.5px; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; box-sizing: border-box; gap: 2px"><b style="font-size: 13px">Mapa</b>-33,4521 · -70,6012 · ±8 m</div>
+</div>
+
+<div style="background: #F6F7F9; border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+<b>Informe del inspector · gravedad {{sel.sev}}</b>
+<span style="color: #3D4852">{{sel.note}}</span>
+</div>
+
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px">
+<span style="flex: 1 1 280px; font-size: 14px">El supervisor derivó este caso a Aseo y Ornato. ¿Lo recibe la unidad?</span>
+<button onClick="{{accept}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 44px">Recibir caso</button>
+<button onClick="{{giveBack}}" style="border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700; padding: 10px 16px; min-height: 44px">Devolver caso</button>
+</div>
+<sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #F5C2BE; background: #FFFAF9; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<b style="font-size: 15px">¿Por qué devuelves el caso? (obligatorio)</b>
+<span style="font-size: 13px; color: #5A6772">El motivo queda en el historial del caso con tu nombre y la hora. El vecino solo ve «En revisión de la municipalidad», sin el detalle interno.</span>
+<div style="display: flex; flex-direction: column; gap: 6px" role="radiogroup" aria-label="Motivo de la devolución">
+<sc-for list="{{reasons}}" as="r" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="{{r.style}}">{{r.text}}</button>
+</sc-for>
+</div>
+<label for="bkd" style="font-size: 13px; font-weight: 600">Detalle para el supervisor (opcional)</label>
+<textarea id="bkd" rows="2" value="{{backDetail}}" onInput="{{onBackDetail}}" placeholder="Ej.: es un árbol en bien nacional de uso público, corresponde a Medio Ambiente" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 10px; resize: none; font: inherit; font-size: 14px"></textarea>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{confirmBack}}" style="{{backBtn}}">{{backLabel}}</button>
+<button onClick="{{cancelBack}}" style="border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 10px 16px; min-height: 44px">Cancelar</button>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isWork}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 300px; min-width: 0; border: 1px solid #E2E6EA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<b style="font-size: 15px">Orden de trabajo</b>
+<label for="rec" style="font-size: 13px; font-weight: 600">Recurso necesario</label>
+<select id="rec" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; background: #fff; min-height: 42px"><option>Camión tolva y 3 personas</option><option>Camioneta y 2 personas</option><option>Cuadrilla de áreas verdes</option></select>
+<label for="obs" style="font-size: 13px; font-weight: 600">Indicaciones para la cuadrilla</label>
+<textarea id="obs" rows="2" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 10px; resize: none">Llevar guantes y bolsas reforzadas. Avisar a Medio Ambiente si hay roedores.</textarea>
+<button onClick="{{sendOrder}}" style="{{orderBtn}}">{{orderLabel}}</button>
+</div>
+
+<div style="flex: 1 1 300px; min-width: 0; border: 1px solid #E2E6EA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<b style="font-size: 15px">Avisar al vecino</b>
+<span style="font-size: 13px; color: #5A6772">Mensajes con plantilla: el vecino los ve en su app.</span>
+<sc-for list="{{tpls}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" style="{{m.style}}">{{m.text}}</button>
+</sc-for>
+<sc-if value="{{msgSent}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13.5px; font-weight: 600; color: #1E6B3E">Mensaje enviado al vecino.</span>
+</sc-if>
+</div>
+</div>
+
+<div style="border: 1px solid #E2E6EA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+<b style="font-size: 15px">Contacto del vecino</b>
+<span style="font-family: ui-monospace, monospace; font-size: 14px">{{phone}}</span>
+</div>
+<sc-if value="{{askReason}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<label for="mot" style="font-size: 13px; font-weight: 600">Motivo para ver el teléfono</label>
+<select id="mot" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; background: #fff; min-height: 42px"><option>Coordinar acceso a un recinto privado</option><option>Falta un dato para ubicar el lugar</option></select>
+<button onClick="{{reveal}}" style="border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700; padding: 9px 14px; min-height: 42px">Ver teléfono</button>
+</div>
+</sc-if>
+<span style="font-size: 12.5px; color: #5A6772">Ver el teléfono queda registrado en la bitácora con tu usuario y el motivo.</span>
+</div>
+
+<div style="border: 1px solid #E2E6EA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center">
+<b style="font-size: 15px">Evidencia de ejecución</b>
+<span style="{{evChip}}">{{evLabel}}</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{evShots}}" as="p" hint-placeholder-count="2">
+<div style="{{p.style}}">{{p.label}}</div>
+</sc-for>
+</div>
+<span style="font-size: 13.5px; color: #3D4852">{{evText}}</span>
+<sc-if value="{{evReview}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{evOk}}" style="border: 0; border-radius: 10px; background: #1E6B3E; color: #fff; font-weight: 700; padding: 10px 14px; min-height: 44px">Aprobar evidencia</button>
+<button onClick="{{evFoto}}" style="border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700; padding: 10px 14px; min-height: 44px">Devolver: la foto no muestra el trabajo</button>
+<button onClick="{{evGps}}" style="border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700; padding: 10px 14px; min-height: 44px">Devolver: la ubicación no coincide</button>
+</div>
+</sc-if>
+<sc-if value="{{evRedo}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{evNew}}" style="align-self: flex-start; border: 1px dashed #8A97A3; border-radius: 10px; background: #fff; color: #3D4852; font-weight: 600; padding: 8px 12px; min-height: 40px">Simular: la cuadrilla subió fotos nuevas</button>
+</sc-if>
+<sc-if value="{{showClose}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid #EEF1F4; padding-top: 10px">
+<button onClick="{{validate}}" style="{{closeBtn}}">{{closeLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772; flex: 1 1 240px">{{closeHelp}}</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="border: 1px solid #E2E6EA; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+<b style="font-size: 15px">Historial del caso</b>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="4">
+<li style="display: flex; gap: 10px; font-size: 13.5px; align-items: baseline"><span style="{{h.dot}}" aria-hidden="true"></span><span style="flex: 1; min-width: 0">{{h.what}}</span><span style="color: #5A6772; white-space: nowrap; font-size: 12.5px">{{h.when}}</span></li>
+</sc-for>
+</ol>
+</div>
+</div>
+</sc-if>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Casos, personas y lugares de ejemplo.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'new', sel: 'n1', moved: {}, back: {}, order: {}, msg: {}, tpl: {}, seen: {}, ask: false, why: null, detail: '', last: null, ev: {}, closed: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const DATA = [
+      { id: 'n1', tab: 'new', title: 'Escombros en vereda', folio: 'FV-2026-00451', place: 'Las Acacias 77', uv: 9, due: 'Vencido hace 1 día', late: true, sev: 'Media', when: '29 nov, 10:02',
+        note: 'Restos de una remodelación, unos 2 m³. Obstruyen el paso de coches y sillas de ruedas.' },
+      { id: 'n2', tab: 'new', title: 'Basura en paradero', folio: 'FV-2026-00511', place: 'Av. Central 1500', uv: 12, due: 'mar 15 dic', late: false, sev: 'Baja', when: 'Hoy, 07:31',
+        note: 'Bolsas acumuladas detrás del paradero. Sin presencia de roedores.' },
+      { id: 'w1', tab: 'work', title: 'Microbasural en sitio eriazo', folio: 'FV-2026-00437', place: 'Av. Central con Pasaje 9', uv: 12, due: 'Vencido hace 2 días', late: true, sev: 'Alta', when: '28 nov, 08:40',
+        note: 'Unos 6 m³ de escombros y bolsas. Se necesita camión tolva. Hay riesgo de roedores.' },
+      { id: 'w2', tab: 'work', title: 'Pasto alto en bandejón', folio: 'FV-2026-00490', place: 'Av. Los Pinos 400', uv: 11, due: 'jue 10 dic', late: false, sev: 'Media', when: '3 dic, 15:12',
+        note: 'Bandejón de 80 m sin corte. Tapa la visibilidad en el cruce peatonal.' },
+      { id: 'v1', tab: 'wait', title: 'Contenedor no reemplazado', folio: 'FV-2026-00420', place: 'Pasaje 4, Villa El Sol', uv: 12, due: 'Vecino confirma hasta el 9 dic', late: false, sev: 'Baja', when: '20 nov, 19:40',
+        note: 'Se retiró el contenedor quemado. El vecino reabrió: falta instalar el nuevo.' }
+    ];
+    const HIST = {
+      n1: [['Reportado por un vecino', '29 nov, 10:02'], ['Verificado en terreno por el inspector', '30 nov, 11:20'], ['Derivado a Aseo y Ornato por el supervisor', '1 dic, 09:05']],
+      n2: [['Reportado por un vecino', 'Hoy, 07:31'], ['Verificado en terreno por el inspector', 'Hoy, 09:10'], ['Derivado a Aseo y Ornato por el supervisor', 'Hoy, 09:40']],
+      w1: [['Reportado por un vecino', '28 nov, 08:40'], ['Verificado en terreno por el inspector', '28 nov, 16:05'], ['Recibido por la unidad · P. Rojas', '29 nov, 08:30'], ['Asignado a Cuadrilla 1', '2 dic, 10:00'], ['Cuadrilla subió 2 fotos del después', 'Hoy, 09:15']],
+      w2: [['Reportado por un vecino', '3 dic, 15:12'], ['Verificado en terreno por el inspector', '4 dic, 10:30'], ['Recibido por la unidad · P. Rojas', '4 dic, 12:00']],
+      v1: [['Reportado por un vecino', '20 nov, 19:40'], ['Resuelto por Cuadrilla 2 · evidencia aprobada', '2 dic, 17:20'], ['Reabierto por el vecino: «falta el contenedor nuevo»', '4 dic, 08:12']]
+    };
+    const EV0 = { w1: 'pend', w2: 'none', v1: 'none' };
+    const tabOf = (c) => s.back[c.id] ? 'gone' : (s.moved[c.id] || c.tab);
+    const TABS = [['new', 'Derivados'], ['work', 'En ejecución'], ['wait', 'Esperando al vecino']];
+    const count = (k) => DATA.filter((c) => tabOf(c) === k).length;
+    const tabs = TABS.map(([k, n]) => ({ name: n + ' · ' + count(k),
+      style: 'border: 0; background: none; padding: 12px 16px; min-height: 46px; font-weight: 600; margin-bottom: -1px; ' +
+        (s.tab === k ? 'color: #0B5FA5; border-bottom: 3px solid #0B5FA5' : 'color: #5A6772; border-bottom: 3px solid transparent'),
+      pick: () => { const first = DATA.find((c) => tabOf(c) === k); this.setState({ tab: k, sel: first ? first.id : null }); } }));
+    const LBL = { new: 'Derivado', work: 'En ejecución', wait: 'Reabierto · esperando al vecino' };
+    const CH = { new: 'background: #E6F0FA; color: #0B4F8A', work: 'background: #FFF1E6; color: #9A3412', wait: 'background: #EEF2F6; color: #3D4852' };
+    const list = DATA.filter((c) => tabOf(c) === s.tab).map((c) => ({ ...c,
+      dueStyle: 'font-size: 12.5px; font-weight: 600; white-space: nowrap; color: ' + (c.late ? '#B42318' : '#5A6772'),
+      box: 'text-align: left; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: #14202B; ' +
+        (c.id === s.sel ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+      open: () => this.setState({ sel: c.id }) }));
+    const raw = DATA.find((c) => c.id === s.sel && tabOf(c) === s.tab);
+    const st = raw ? tabOf(raw) : null;
+    const sel = raw ? { ...raw, state: s.closed[raw.id] ? 'Resuelto · esperando al vecino' : LBL[st], chip: chipBase + CH[st], dueColor: raw.late && !s.closed[raw.id] ? 'color: #B42318' : '',
+      due: s.closed[raw.id] ? 'Vecino confirma hasta el 14 dic' : raw.due } : {};
+    const TPL = ['Recibimos su caso. Lo programaremos esta semana.', 'Su caso está programado para mañana en la mañana.', 'Necesitamos más tiempo: falta el camión tolva. Le avisaremos.'];
+    const id = sel.id;
+    const tpls = TPL.map((text, i) => ({ text,
+      style: 'text-align: left; border-radius: 10px; padding: 9px 12px; min-height: 42px; font-size: 13.5px; ' +
+        (s.tpl[id] === i ? 'background: #E6F0FA; border: 2px solid #0B5FA5; color: #0B4F8A; font-weight: 600' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B'),
+      pick: () => this.setState({ tpl: { ...s.tpl, [id]: i }, msg: { ...s.msg, [id]: true } }) }));
+    const sent = !!s.order[id];
+    const REASONS = [['ant', 'Faltan antecedentes: el informe del inspector no permite ejecutar'], ['uni', 'Corresponde a otra unidad'], ['rech', 'La unidad no puede ejecutarlo (rechazo justificado)']];
+    const reasons = REASONS.map(([k, text]) => ({ text, on: s.why === k ? 'true' : 'false',
+      style: 'text-align: left; border-radius: 10px; padding: 10px 12px; min-height: 44px; font-size: 14px; ' +
+        (s.why === k ? 'background: #FDE8E7; border: 2px solid #B42318; color: #7A1A13; font-weight: 600' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B'),
+      pick: () => this.setState({ why: k }) }));
+    const whyTxt = (REASONS.find(([k]) => k === s.why) || [])[1];
+    const evSt = s.ev[id] || EV0[id] || 'none';
+    const EVL = {
+      none: ['Sin evidencia aún', 'background: #EEF2F6; color: #3D4852', 'La cuadrilla todavía no sube fotos del después.'],
+      pend: ['Por validar', 'background: #E6F0FA; color: #0B4F8A', 'Cuadrilla 1 subió 2 fotos con GPS real, a 12 m del punto reportado. Revísalas antes de cerrar.'],
+      ok: ['Aprobada', 'background: #E3F4EA; color: #1E6B3E', 'Aprobada por P. Rojas. El vecino verá estas fotos cuando cierres el caso.'],
+      foto: ['Devuelta · foto', 'background: #FDE8E7; color: #9B1C14', 'Devuelta a la cuadrilla: la foto no muestra el trabajo terminado. La cuadrilla recibe el motivo en su celular.'],
+      gps: ['Devuelta · ubicación', 'background: #FDE8E7; color: #9B1C14', 'Devuelta a la cuadrilla: la foto se tomó lejos del punto reportado. La cuadrilla recibe el motivo en su celular.']
+    };
+    const ev = EVL[evSt];
+    const hasPh = evSt !== 'none';
+    const isClosed = !!s.closed[id];
+    const canClose = evSt === 'ok' && !isClosed;
+    const setEv = (v) => this.setState({ ev: { ...s.ev, [id]: v } });
+    const hist = (HIST[id] || []).map(([w, t]) => [w, t]);
+    if (s.moved[id] === 'work' && raw && raw.tab === 'new') hist.push(['Recibido por la unidad · P. Rojas', 'Hoy, 10:40']);
+    if (s.order[id]) hist.push(['Orden de trabajo enviada a la jefatura', 'Hoy, 10:44']);
+    if (s.msg[id]) hist.push(['Aviso enviado al vecino: «' + TPL[s.tpl[id]] + '»', 'Hoy, 10:45']);
+    if (s.seen[id]) hist.push(['P. Rojas vio el teléfono del vecino (motivo registrado)', 'Hoy, 10:46']);
+    if (s.ev[id] === 'ok') hist.push(['Evidencia aprobada · P. Rojas', 'Hoy, 10:50']);
+    if (s.ev[id] === 'foto' || s.ev[id] === 'gps') hist.push(['Evidencia devuelta a la cuadrilla · ' + (s.ev[id] === 'foto' ? 'la foto no muestra el trabajo' : 'la ubicación no coincide'), 'Hoy, 10:50']);
+    if (isClosed) hist.push(['Cierre validado · el vecino tiene 7 días para confirmar o reabrir', 'Hoy, 10:52']);
+    const DOT = 'width: 9px; height: 9px; border-radius: 50%; flex: none; transform: translateY(-1px); background: ';
+    return {
+      tabs, list, sel, tpls,
+      empty: list.length === 0, hasSel: !!raw,
+      isNew: st === 'new', isWork: st === 'work' || st === 'wait',
+      accept: () => this.setState({ moved: { ...s.moved, [id]: 'work' }, tab: 'work' }),
+      giveBack: () => this.setState({ ask: true, why: null, detail: '' }),
+      asking: s.ask && st === 'new', reasons,
+      backDetail: s.detail, onBackDetail: (e) => this.setState({ detail: e.target.value }),
+      cancelBack: () => this.setState({ ask: false, why: null }),
+      confirmBack: () => { if (!s.why) return; this.setState({ back: { ...s.back, [id]: true }, sel: null, ask: false, why: null, detail: '', last: { folio: sel.folio, title: sel.title, why: whyTxt } }); },
+      backBtn: 'border-radius: 10px; font-weight: 700; padding: 10px 16px; min-height: 44px; ' + (s.why ? 'background: #B42318; color: #fff; border: 0' : 'background: #EEF1F4; color: #6B7782; border: 1px solid #D5DBE0'),
+      backLabel: s.why ? 'Devolver al supervisor' : 'Elige un motivo para devolver',
+      hasBack: !!s.last,
+      backTitle: s.last ? 'Caso ' + s.last.folio + ' devuelto al supervisor' : '',
+      backText: s.last ? 'Motivo: ' + s.last.why + '. Quedó registrado en el historial (P. Rojas, hoy 10:42). El supervisor lo reasigna o lo cierra con explicación al vecino.' : '',
+      evChip: chipBase + ev[1], evLabel: ev[0], evText: ev[2],
+      evShots: (hasPh ? ['Antes · inspector', 'Después 1 · cuadrilla', 'Después 2 · cuadrilla'] : ['Antes · inspector', 'Después · pendiente']).map((label, i) => ({ label,
+        style: 'width: 150px; height: 78px; border-radius: 10px; font-size: 12px; display: flex; align-items: flex-end; padding: 6px 8px; box-sizing: border-box; ' +
+          (i === 0 ? 'background: #2B3A46; color: #C9D3DB' : hasPh ? 'background: #3E5A47; color: #DDEBE1' : 'border: 1px dashed #C9D1D8; color: #5A6772') })),
+      evReview: evSt === 'pend' && !isClosed,
+      evRedo: evSt === 'foto' || evSt === 'gps',
+      evOk: () => setEv('ok'), evFoto: () => setEv('foto'), evGps: () => setEv('gps'), evNew: () => setEv('pend'),
+      showClose: st === 'work' || isClosed,
+      validate: () => { if (canClose) this.setState({ closed: { ...s.closed, [id]: true }, moved: { ...s.moved, [id]: 'wait' }, tab: 'wait' }); },
+      closeBtn: 'border-radius: 10px; font-weight: 700; padding: 10px 16px; min-height: 44px; ' +
+        (isClosed ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : canClose ? 'background: #0B5FA5; color: #fff; border: 0' : 'background: #EEF1F4; color: #6B7782; border: 1px solid #D5DBE0'),
+      closeLabel: isClosed ? 'Cierre validado' : canClose ? 'Validar cierre' : 'Validar cierre (bloqueado)',
+      closeHelp: isClosed ? 'El vecino recibió el aviso con las fotos. Si no confirma en 7 días, el caso queda Resuelto.' :
+        canClose ? 'Al validar, el vecino recibe el aviso con las fotos del después.' :
+        'Solo se puede cerrar con evidencia Aprobada. Ahora está: ' + ev[0] + '.',
+      hist: hist.map(([what, when], i) => ({ what, when, dot: DOT + (i === hist.length - 1 ? '#0B5FA5' : '#9AA5AF') })),
+      sendOrder: () => this.setState({ order: { ...s.order, [id]: true } }),
+      orderBtn: 'border-radius: 10px; font-weight: 700; padding: 10px 14px; min-height: 44px; ' +
+        (sent ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #0B5FA5; color: #fff; border: 0'),
+      orderLabel: sent ? 'Orden enviada a la jefatura para asignar cuadrilla' : 'Enviar orden de trabajo',
+      msgSent: !!s.msg[id],
+      askReason: !s.seen[id],
+      phone: s.seen[id] ? '+56 9 6123 4587' : '+56 9 •••• ••87',
+      reveal: () => this.setState({ seen: { ...s.seen, [id]: true } })
+    };
+  }
+}
+</script>
+</body>
+</html>

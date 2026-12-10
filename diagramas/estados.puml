@@ -1,0 +1,42 @@
+@startuml
+title Ficha del Vecino - Estados del Caso v3
+hide empty description
+[*] --> Ingresado : vecino (1 a 3 fotos) o mesón OIRS
+Ingresado --> Duplicado : supervisor confirma que es el mismo caso
+Ingresado --> Asignado : sistema asigna por sector
+Ingresado --> Critico : riesgo para personas
+Critico --> EnEjecucion : central de turno despacha (verificación en paralelo)
+Asignado --> EnVerificacion : inspector "voy en camino"
+EnVerificacion --> NoProcede : no corresponde (motivo)
+EnVerificacion --> Verificado : check-in con fotos + GPS
+Verificado --> Derivado : supervisor deriva a unidad
+Derivado --> Verificado : unidad devuelve con motivo obligatorio
+(faltan antecedentes | otra unidad | rechazo justificado)
+Derivado --> EnEjecucion : unidad o empresa contratista inicia
+EnEjecucion --> EnPausa : contratista informa impedimento (motivo)
+EnPausa --> EnEjecucion : unidad fija nuevo plazo
+EnEjecucion --> PorValidar : cuadrilla o contratista sube foto(s) del después + comentario
+PorValidar --> EnEjecucion : devuelta: foto no muestra el trabajo | ubicación no coincide
+PorValidar --> Resuelto : evidencia aprobada (único camino a Resuelto)
+Resuelto --> Reabierto : vecino reabre (≤ 7 días) o revisita: mismo problema
+Reabierto --> Asignado : nueva verificación
+Reabierto --> EnEjecucion : falla evidente de ejecución
+Resuelto --> Cerrado : vecino confirma (encuesta opcional) o vence plazo
+NoProcede --> EnRevision : vecino pide revisión
+EnRevision --> Asignado : otro supervisor acoge
+EnRevision --> NoProcede : se mantiene
+Duplicado --> [*]
+NoProcede --> [*]
+Cerrado --> [*]
+state "Crítico" as Critico
+state "En verificación" as EnVerificacion
+state "En ejecución" as EnEjecucion
+state "Por validar" as PorValidar
+state "En pausa" as EnPausa
+state "No procede" as NoProcede
+state "En revisión" as EnRevision
+note "Vencido = marca calculada por plazo de categoría, no es un estado.\nLos hitos (programado, en camino, reprogramado) se muestran al vecino sin cambiar el estado.
+Revisita con otro problema en el mismo lugar = caso nuevo VINCULADO (caso_padre_id), el original sigue Resuelto.
+Check-in con GPS impreciso se guarda con advertencia (no cambia el estado; lo revisa el supervisor).
+Toda transición guarda usuario, hora y motivo en TransicionEstado y queda visible en el historial." as N1
+@enduml

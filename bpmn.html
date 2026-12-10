@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha del Vecino: BPMN</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css">
+<link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn-embedded.css">
+<style>
+/* VOICE: carpeta técnica, igual que la página de diseño.
+   IDEA: el cuaderno de procesos BPMN, uno por hoja.
+   PICTURE: el diagrama renderizado ocupa casi toda la pantalla.
+   COLOUR and TYPE: blanco, tinta #101418, azul para lo seleccionado; Manrope.
+   LAYOUT: lista de procesos agrupada arriba, lienzo grande debajo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#55606b,#9aa6b2);--line:light-dark(#d5dbe1,#2c343c);--card:light-dark(#f5f7f9,#171d23);--acc:light-dark(#0b63c4,#6db3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1600px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+p{margin:0 0 10px;max-width:80ch}.mut{color:var(--mut);font-size:14px}
+a{color:var(--acc)}
+.groups{display:grid;gap:10px;margin-top:14px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp b{font-size:13px;color:var(--mut);width:110px;flex:none}
+.grp button{font:inherit;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:6px 12px;min-height:36px;cursor:pointer}
+.grp button:hover,.grp button:focus-visible{border-color:var(--acc);outline:none}
+.grp button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin:18px 0 8px}
+.bar h2{margin:0;font-size:22px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
+.tools button:focus-visible{outline:2px solid var(--acc)}
+#desc{color:var(--mut);font-size:14.5px;max-width:100ch}
+#canvas{height:min(72vh,760px);min-height:420px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:10px;position:relative}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:#55606b;font-size:15px;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.grp b{width:100%}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Ficha del Vecino: procesos BPMN</h1>
+<p>Los 27 procesos de Ficha del Vecino: situación actual, acceso, pantalla principal de cada rol, mantenedores, exportación, el ciclo del caso con sus detalles (reporte, verificación, ejecución por contratista y revisita) y los canales especiales (mesón OIRS, aviso urgente y derechos sobre los datos). Arrastra para moverte y usa la rueda del mouse o los botones para el zoom. <a href="index.html#bpmn">Volver al documento</a>.</p>
+<p class="mut">Archivos BPMN 2.0 estándar en la carpeta <code>bpmn/</code> del repositorio. Se abren en bpmn.io o Camunda Modeler y se pueden importar en Bizagi Modeler. Propuesta inicial: validar nombres, plazos y reglas con la unidad municipal.</p>
+<div class="groups" id="groups"></div>
+<div class="bar"><h2 id="ttl">Cargando…</h2>
+<div class="tools"><button id="zin" type="button">Acercar</button><button id="zout" type="button">Alejar</button><button id="fit" type="button">Ajustar</button><button id="copy" type="button">Copiar XML</button></div></div>
+<p id="desc"></p>
+<div id="canvas"><div id="msg">Cargando diagrama…</div></div>
+<div class="legend"><span>Ícono de persona: tarea de una persona</span><span>Engranaje: tarea automática del sistema</span><span>Signo +: subproceso con su propio diagrama</span><span>Rombo: decisión</span><span>Reloj: temporizador</span><span>Sobre: mensaje o evento</span></div>
+</div>
+<script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-navigated-viewer.production.min.js"></script>
+<script src="bpmn/procesos.js"></script>
+<script>
+{
+const G=[
+ ["Proceso actual",["00"]],
+ ["Acceso",["01","02","03","04","05"]],
+ ["Principal por rol",["06","07","08","09","10","11","12"]],
+ ["CRUD",["13","14","15","16","17"]],
+ ["Caso y datos",["19","20","21","23","26","18"]],
+ ["Canales y casos especiales",["22","24","25"]]
+];
+const D=(window.FV_BPMN&&FV_BPMN.desc)||{
+"00":"Hipótesis de cómo se trabaja hoy con la planilla: sin evidencia, sin motivo de descarte y con seguimiento por teléfono. Debe validarse en la reunión de levantamiento.",
+"01":"Unicidad por RUT (guardado como HMAC) más verificación del celular con código SMS. Bloqueo temporal tras varios intentos fallidos.",
+"02":"El dirigente parte como vecino y pide el rol; Secretaría Municipal lo valida contra el registro de organizaciones.",
+"03":"Los vecinos entran con RUT y contraseña; los roles internos agregan un segundo factor. El error es genérico para no revelar qué dato falló.",
+"04":"Recuperación por código al celular registrado. El mensaje no revela si el RUT tiene cuenta.",
+"05":"Cierre manual o automático por inactividad en cuentas de funcionarios.",
+"06":"Menú del vecino. Cada opción es un subproceso; la descarga de sus datos no pide SMS porque ya tiene la sesión iniciada.",
+"07":"Lo del vecino más la vista de su unidad vecinal, sin datos personales de otros vecinos.",
+"08":"App de terreno del inspector, con trabajo sin conexión.",
+"09":"Supervisión del equipo y del sector asignado.",
+"10":"Panel comunal agregado y exportaciones.",
+"11":"Configuración: usuarios, roles, catálogos y bitácora.",
+"12":"Solo lectura de la bitácora y de los accesos a datos personales.",
+"13":"Usuarios internos: no se desactiva a alguien con casos abiertos sin reasignarlos antes.",
+"14":"Categorías con su plazo, revisitas y unidad responsable.",
+"15":"Sectores y unidades vecinales dibujados como polígonos en el mapa.",
+"16":"Unidades municipales que ejecutan los trabajos.",
+"17":"Juntas de vecinos y otras organizaciones.",
+"18":"Tres niveles de exportación; el restringido exige motivo. Al terminar se confirma con un ID (EXP-…), las columnas incluidas, anonimizadas y omitidas, y el registro en la bitácora.",
+"19":"El proceso completo, de la foto del vecino al cierre. La unidad puede devolver el caso con motivo obligatorio; la evidencia queda Por validar y solo con evidencia aprobada el caso pasa a Resuelto. Si el vecino reabre, se conserva el historial.",
+"20":"Detalle de la captura: 1 a 3 fotos solo con cámara, GPS con precisión mínima, sellado de hora y hash, buscador con aviso de riesgo, casos cercanos antes de enviar (misma categoría a 30 m), cola sin conexión y validación de límites.",
+"21":"Check-in del inspector: GPS simulado o lejos del punto bloquea; precisión dudosa permite guardar con advertencia para el supervisor. Sin conexión queda en cola visible; un conflicto al sincronizar se avisa y se conservan ambas versiones.",
+"22":"Para vecinos sin smartphone: el funcionario de OIRS ingresa el caso a su nombre. Sin foto con GPS, la verificación en terreno es obligatoria.",
+"23":"La empresa concesionaria ve solo las órdenes de su contrato, sin datos del vecino. La empresa puede informar un impedimento (la orden queda En pausa y el plazo suspendido). Las fotos exigen comentario y la unidad aprueba o devuelve con motivo: foto o ubicación.",
+"24":"Primero se indica a quién llamar. Si el vecino igual avisa, el caso es crítico: alerta inmediata a la central de turno y escalamiento a la jefatura a los 10 minutos.",
+"25":"La copia de los datos se pide con la sesión iniciada (sin SMS) y se entrega por descarga o al correo verificado, con folio y plazo de 30 días. La supresión anonimiza al usuario sin romper los casos ni las estadísticas públicas. Plazos y excepciones a validar con asesoría jurídica.",
+"26":"En la revisita, si el problema sigue, la observación es obligatoria. Si es el mismo problema se reabre el caso con su historial; si es otro problema en el mismo lugar se crea un caso nuevo vinculado."
+};
+const $=id=>document.getElementById(id);
+const msg=$("msg");
+let viewer=null, list=[], cur=null, xmlCur="";
+try{ viewer=new BpmnJS({container:"#canvas"}); }catch(e){ msg.textContent="No se pudo cargar el visor BPMN."; }
+function btns(){
+  const by=Object.fromEntries(list.map(x=>[x.file.slice(0,2),x]));
+  $("groups").innerHTML=G.map(([g,ids])=>'<div class="grp"><b>'+g+'</b>'+ids.filter(i=>by[i]).map(i=>{
+    const t=by[i].title.replace(/^(Principal|CRUD) /,"").replace(/\s*\(.*\)$/,"");
+    return '<button type="button" data-id="'+i+'" aria-pressed="false">'+i+' · '+esc(t)+'</button>'}).join("")+'</div>').join("");
+  $("groups").addEventListener("click",e=>{const b=e.target.closest("button");if(b)location.hash="bpmn-"+b.dataset.id;});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function show(id){
+  const it=list.find(x=>x.file.startsWith(id))||list[0]; if(!it||!viewer)return;
+  cur=it; $("ttl").textContent=it.file.slice(0,2)+" · "+it.title; $("desc").textContent=D[it.file.slice(0,2)]||"";
+  document.querySelectorAll(".grp button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===it.file.slice(0,2)));
+  msg.textContent="Cargando diagrama…"; msg.style.display="grid";
+  try{
+    xmlCur=(window.FV_BPMN&&FV_BPMN.xml[it.file])||await (await fetch("bpmn/"+it.file)).text();
+    await viewer.importXML(xmlCur); viewer.get("canvas").zoom("fit-viewport"); msg.style.display="none";
+  }catch(e){ msg.textContent="No se pudo abrir "+it.file; }
+}
+function route(){const m=/^#bpmn-(\d\d)$/.exec(location.hash);show(m?m[1]:"19");}
+$("zin").onclick=()=>viewer&&viewer.get("zoomScroll").stepZoom(1);
+$("zout").onclick=()=>viewer&&viewer.get("zoomScroll").stepZoom(-1);
+$("fit").onclick=()=>viewer&&viewer.get("canvas").zoom("fit-viewport");
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(xmlCur);$("copy").textContent="Copiado";}catch(e){$("copy").textContent="No se pudo copiar";}setTimeout(()=>$("copy").textContent="Copiar XML",1500);};
+addEventListener("hashchange",route);
+(window.FV_BPMN?Promise.resolve(FV_BPMN.list):fetch("bpmn/index.json").then(r=>r.json())).then(j=>{list=j;btns();route();}).catch(()=>{msg.textContent="No se pudo cargar la lista de procesos.";$("ttl").textContent="Error";});
+}
+</script>
+</body>
+</html>

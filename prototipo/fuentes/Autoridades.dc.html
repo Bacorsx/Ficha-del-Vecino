@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dashboard para autoridades</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Autoridades</span></span>
+<span style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Alcaldía y Concejo Municipal · solo cifras agregadas</span><a href="Acceso.dc.html" style="color: #fff; font-weight: 600; font-size: 14px; padding: 6px 2px">Salir</a></span>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 36px; line-height: 1.1">¿Cómo está respondiendo el municipio?</h1>
+<span style="color: #5A6772; font-size: 15px">{{periodText}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<div style="display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="group" aria-label="Periodo">
+<button onClick="{{toMes}}" style="{{mesTab}}">Noviembre</button>
+<button onClick="{{toAnio}}" style="{{anioTab}}">Año 2026</button>
+</div>
+<button onClick="{{pdf}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 44px">{{pdfLabel}}</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13.5px">
+<span style="background: #fff; border: 1px solid #E2E6EA; border-radius: 20px; padding: 5px 12px"><b>Período:</b> {{periodShort}}</span>
+<span style="background: #fff; border: 1px solid #E2E6EA; border-radius: 20px; padding: 5px 12px"><b>Alcance:</b> toda la comuna · 4 unidades · 3 sectores</span>
+<span style="background: #fff; border: 1px solid #E2E6EA; border-radius: 20px; padding: 5px 12px"><b>Meta:</b> 85 % resuelto en plazo</span>
+<span style="background: #fff; border: 1px solid #E2E6EA; border-radius: 20px; padding: 5px 12px"><b>Actualizado:</b> hoy 08:00</span>
+<span style="background: #E6F0FA; color: #0B4F8A; border-radius: 20px; padding: 5px 12px; font-weight: 600">Solo totales: aquí no aparece ningún vecino ni dirección exacta</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; color: #5A6772">{{k.name}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700; line-height: 1.05">{{k.value}}</span>
+<span style="{{k.deltaStyle}}">{{k.delta}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px">Meta del año: 85 % de los casos resueltos dentro de plazo</h2>
+<b style="font-size: 16px">{{goalNow}} % hoy</b>
+</div>
+<div style="position: relative; height: 18px; border-radius: 9px; background: #EEF1F4; overflow: hidden">
+<div style="{{goalBar}}"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 85%; width: 3px; background: #14202B"></div>
+</div>
+<span style="font-size: 13px; color: #5A6772">La línea negra marca la meta. Enero partió en 61 %, cuando el municipio usaba solo planillas Excel.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px">Resueltos dentro de plazo, por mes</h2>
+<span style="font-size: 13px; color: #5A6772">Porcentaje de los casos cerrados cada mes</span>
+</div>
+<svg viewBox="0 0 640 260" role="img" aria-label="Sube de 61 % en enero a 82 % en noviembre; la meta es 85 %" style="width: 100%; height: auto; display: block">
+<g stroke="#EEF1F4"><line x1="40" y1="30" x2="630" y2="30"></line><line x1="40" y1="90" x2="630" y2="90"></line><line x1="40" y1="150" x2="630" y2="150"></line></g>
+<line x1="40" y1="210" x2="630" y2="210" stroke="#C9D1D8"></line>
+<g font-size="11" fill="#5A6772" text-anchor="end"><text x="32" y="34">100</text><text x="32" y="94">80</text><text x="32" y="154">60</text><text x="32" y="214">40</text></g>
+<line x1="40" y1="75" x2="630" y2="75" stroke="#14202B" stroke-dasharray="5 4"></line>
+<text x="628" y="69" font-size="11" fill="#14202B" text-anchor="end">meta 85 %</text>
+<polyline fill="none" stroke="#0B5FA5" stroke-width="3" stroke-linejoin="round" points="60,147 113,138 166,141 219,129 272,117 325,111 378,105 431,99 484,96 537,90 590,84"></polyline>
+<g fill="#0B5FA5"><circle cx="60" cy="147" r="4"></circle><circle cx="590" cy="84" r="5"></circle></g>
+<text x="60" y="166" font-size="12" fill="#14202B" text-anchor="middle" font-weight="700">61 %</text>
+<text x="590" y="104" font-size="12" fill="#14202B" text-anchor="middle" font-weight="700">82 %</text>
+<g font-size="11" fill="#5A6772" text-anchor="middle"><text x="60" y="230">Ene</text><text x="113" y="230">Feb</text><text x="166" y="230">Mar</text><text x="219" y="230">Abr</text><text x="272" y="230">May</text><text x="325" y="230">Jun</text><text x="378" y="230">Jul</text><text x="431" y="230">Ago</text><text x="484" y="230">Sep</text><text x="537" y="230">Oct</text><text x="590" y="230">Nov</text></g>
+</svg>
+</div>
+
+<div style="flex: 1 1 380px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px">Dónde cuesta más responder</h2>
+<span style="font-size: 13px; color: #5A6772">Resueltos dentro de plazo por sector</span>
+<svg viewBox="0 0 360 230" role="img" aria-label="Sector Oriente es el más bajo con 64 %; Norte 88 % y Sur 81 %" style="width: 100%; height: auto; display: block">
+<g stroke="#fff" stroke-width="3">
+<polygon points="10,10 200,14 190,110 12,104" fill="#1E7A45"></polygon>
+<polygon points="12,104 190,110 180,220 16,216" fill="#6FB58A"></polygon>
+<polygon points="200,14 350,20 346,220 180,220 190,110" fill="#E8A87C"></polygon>
+</g>
+<g font-family="Inter, sans-serif" text-anchor="middle">
+<text x="100" y="56" font-size="14" font-weight="700" fill="#fff">Norte</text><text x="100" y="76" font-size="13" fill="#fff">88 %</text>
+<text x="98" y="160" font-size="14" font-weight="700" fill="#14202B">Sur</text><text x="98" y="180" font-size="13" fill="#14202B">81 %</text>
+<text x="270" y="116" font-size="14" font-weight="700" fill="#14202B">Oriente</text><text x="270" y="136" font-size="13" fill="#14202B">64 %</text>
+</g>
+</svg>
+<span style="font-size: 13px; color: #3D4852">Oriente tiene 3 inspectores para 5 unidades vecinales y no tiene supervisor asignado.</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Unidades municipales</h2>
+<sc-for list="{{units}}" as="u" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 14px; gap: 10px"><b>{{u.name}}</b><span style="color: #5A6772">{{u.pct}} % en plazo · <b style="{{u.goalStyle}}">{{u.goal}}</b> · {{u.days}} días promedio</span></div>
+<div style="height: 12px; border-radius: 6px; background: #EEF1F4; overflow: hidden"><div style="{{u.bar}}"></div></div>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px">Lo que más reportan los vecinos</h2>
+<sc-for list="{{tops}}" as="t" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #EEF1F4; font-size: 14.5px">
+<b style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: #5A6772">{{t.n}}</b>
+<span>{{t.name}}</span>
+<b style="font-variant-numeric: tabular-nums">{{t.count}}</b>
+</div>
+</sc-for>
+<span style="font-size: 13px; color: #5A6772">{{people}}</span>
+</div>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Cifras de ejemplo. Esta vista no muestra datos de personas: solo totales por sector, unidad y categoría (Ley 21.719). Sirve para el informe al Concejo y la transparencia activa (Ley 20.285).</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { p: 'mes', pdf: false };
+  }
+  renderVals() {
+    const s = this.state, mes = s.p === 'mes';
+    const tab = (on) => 'border: 0; border-radius: 9px; padding: 9px 14px; min-height: 40px; font-size: 14px; font-weight: 600; ' +
+      (on ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772');
+    const up = 'font-size: 13px; color: #1E6B3E; font-weight: 600', flat = 'font-size: 13px; color: #5A6772';
+    const kpis = mes ? [
+      { name: 'Problemas reportados', value: '252', delta: '+9 % respecto a octubre', deltaStyle: flat },
+      { name: 'Resueltos dentro de plazo', value: '82 %', delta: '+6 puntos respecto a octubre', deltaStyle: up },
+      { name: 'Días promedio para resolver', value: '6,4', delta: '1,1 días menos que octubre', deltaStyle: up },
+      { name: 'Vecinos conformes con la solución', value: '87 %', delta: 'confirmaron sin reabrir', deltaStyle: flat }
+    ] : [
+      { name: 'Problemas reportados', value: '2.340', delta: 'enero a noviembre', deltaStyle: flat },
+      { name: 'Resueltos dentro de plazo', value: '74 %', delta: '+21 puntos desde enero', deltaStyle: up },
+      { name: 'Días promedio para resolver', value: '8,1', delta: 'enero: 14,6 días', deltaStyle: up },
+      { name: 'Vecinos conformes con la solución', value: '84 %', delta: 'confirmaron sin reabrir', deltaStyle: flat }
+    ];
+    const UNITS = mes ? [['Alumbrado Público', 93, 3.1], ['Medio Ambiente', 85, 5.2], ['Aseo y Ornato', 80, 5.8], ['Obras', 63, 12.4]]
+      : [['Alumbrado Público', 89, 3.8], ['Medio Ambiente', 78, 6.9], ['Aseo y Ornato', 74, 7.2], ['Obras', 58, 15.1]];
+    const units = UNITS.map(([name, pct, days]) => ({ name, pct, days: String(days).replace('.', ','),
+      goal: pct >= 85 ? 'cumple la meta' : 'bajo la meta', goalStyle: pct >= 85 ? 'color: #1E6B3E' : 'color: #9A3412',
+      bar: 'height: 100%; width: ' + pct + '%; background: ' + (pct >= 85 ? '#1E7A45' : pct >= 70 ? '#0B5FA5' : '#C2410C') }));
+    const TOP = mes ? [['Basura y microbasurales', 81], ['Alumbrado apagado', 53], ['Veredas y calles', 45], ['Plagas y roedores', 39], ['Áreas verdes', 34]]
+      : [['Basura y microbasurales', 748], ['Alumbrado apagado', 499], ['Veredas y calles', 421], ['Áreas verdes', 352], ['Plagas y roedores', 320]];
+    const tops = TOP.map(([name, c], i) => ({ n: i + 1, name, count: c.toLocaleString('es-CL') }));
+    const goal = mes ? 82 : 74;
+    return {
+      kpis, units, tops,
+      periodShort: mes ? 'noviembre 2026' : 'enero a noviembre 2026',
+      periodText: mes ? 'Noviembre 2026 · toda la comuna' : 'Enero a noviembre 2026 · toda la comuna',
+      mesTab: tab(mes), anioTab: tab(!mes),
+      toMes: () => this.setState({ p: 'mes' }), toAnio: () => this.setState({ p: 'anio' }),
+      goalNow: goal, goalBar: 'height: 100%; width: ' + goal + '%; background: #0B5FA5; border-radius: 9px',
+      people: mes ? '6.820 vecinos y 41 juntas de vecinos usan la app.' : '6.820 vecinos y 41 juntas de vecinos inscritos desde marzo.',
+      pdf: () => this.setState({ pdf: true }),
+      pdfLabel: s.pdf ? 'Informe descargado (PDF)' : 'Informe para el Concejo (PDF)'
+    };
+  }
+}
+</script>
+</body>
+</html>

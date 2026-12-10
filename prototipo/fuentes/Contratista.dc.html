@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Empresa contratista</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+<div style="background: #3D2E1F; color: #fff; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12.5px; color: #E6D5C3">Empresa contratista · acceso limitado</span>
+<span style="font-weight: 700; font-size: 16px">Luminotecnia Sur SpA · Contrato Alumbrado 2026</span>
+</div>
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; overflow: auto"><div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Órdenes de trabajo</h1>
+<span style="font-size: 13px; color: #5A6772">Solo las de tu contrato. No ves nombres ni datos de los vecinos.</span>
+<sc-for list="{{orders}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.open}}" style="border: 1px solid #E2E6EA; border-radius: 14px; background: #fff; text-align: left; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; color: #14202B">
+<span style="display: flex; justify-content: space-between; gap: 8px; width: 100%"><b style="font-size: 15px">{{o.t}}</b><span style="{{o.chip}}">{{o.st}}</span></span>
+<span style="font-size: 13px; color: #5A6772">{{o.p}}</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #3D4852">{{o.due}}</span>
+<sc-if value="{{o.hasNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; color: #8A1C12; background: #FDECEA; border-radius: 8px; padding: 6px 8px">{{o.note}}</span></sc-if>
+</button>
+</sc-for>
+</div></div>
+</sc-if>
+<sc-if value="{{isWork}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow: auto"><div style="padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{back}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Órdenes</button>
+<span style="{{w.chip}}; align-self: flex-start">{{w.st}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">{{w.t}}</h2>
+<span style="font-size: 13.5px; color: #5A6772">{{w.p}} · {{w.due}}</span>
+<sc-if value="{{w.hasNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13.5px; color: #8A1C12; background: #FDECEA; border-radius: 10px; padding: 10px 12px"><b>Motivo de la devolución:</b> {{w.note}}</div></sc-if>
+<div style="height: 90px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del inspector municipal (antes)</div>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E3F4EA; color: #1E6B3E; border-radius: 12px; padding: 10px 12px; font-size: 14px">Aprobada por Alumbrado Público el 4 dic. El vecino ya ve la foto del después. No tienes nada pendiente en esta orden.</div></sc-if>
+<sc-if value="{{canWork}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; font-weight: 600">Fotos del después (1 a 4)</span>
+<div style="display: flex; gap: 6px"><sc-for list="{{shots}}" as="h" hint-placeholder-count="4"><div style="{{h.style}}">{{h.label}}</div></sc-for></div>
+<button onClick="{{shoot}}" style="min-height: 46px; border: 1px solid #C9D1D8; border-radius: 12px; background: #fff; font-weight: 700; color: #14202B">{{shootLabel}}</button>
+<sc-if value="{{hasShot}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #1E6B3E; font-weight: 600">✓ A 9 m del punto · ubicación verificada · hoy 19:42</span></sc-if>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600">Qué se hizo (obligatorio)<textarea rows="2" value="{{txt}}" onInput="{{onTxt}}" placeholder="Ej.: cambio de luminaria LED 60 W y fotocelda" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 16px; resize: none"></textarea></label>
+<button onClick="{{send}}" style="min-height: 52px; border: 0; border-radius: 14px; background: {{sendBg}}; color: #fff; font-size: 16px; font-weight: 700">{{sendLabel}}</button>
+<button onClick="{{toggleImp}}" style="min-height: 46px; border: 1px solid #9A3412; border-radius: 12px; background: #fff; color: #9A3412; font-weight: 700">Informar impedimento</button>
+<sc-if value="{{impOpen}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFF7F0; border: 1px solid #F3C9A8; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<b style="font-size: 14px">¿Qué impide hacer el trabajo? (obligatorio)</b>
+<sc-for list="{{imps}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" style="{{m.style}}">{{m.text}}</button></sc-for>
+<button onClick="{{sendImp}}" style="{{impBtn}}">{{impLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">Alumbrado Público recibe el aviso y fija un nuevo plazo. Mientras tanto el plazo queda suspendido.</span>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E6F0FA; color: #0B4F8A; border-radius: 12px; padding: 10px 12px; font-size: 14px">Enviado para visto bueno municipal: queda <b>Por validar</b>. Alumbrado Público lo revisa en 2 días hábiles. Si lo devuelve, verás aquí el motivo. El vecino verá la foto cuando se apruebe.</div></sc-if>
+<sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #FFF1E6; color: #9A3412; border-radius: 12px; padding: 10px 12px; font-size: 14px">Impedimento informado: {{impWhy}}. La orden queda <b>En pausa</b> y el plazo suspendido hasta que Alumbrado Público fije uno nuevo. Quedó registrado en el historial de la orden.</div></sc-if>
+</div></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'list', cur: 0, n: {}, sent: {}, txt: {}, imp: {}, impOpen: false, impPick: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const chip = (bg, ink) => 'font-size: 12px; font-weight: 700; border-radius: 20px; padding: 2px 9px; white-space: nowrap; background: ' + bg + '; color: ' + ink;
+    const O = [
+      { t: 'OT-0192 · Luminaria apagada', p: 'Calle Los Robles 880 · poste 14-B', due: 'Vence 9 dic', base: 'todo', note: '' },
+      { t: 'OT-0187 · Prende y apaga', p: 'Av. Central 1500 · poste 3-A', due: 'Vence 8 dic', base: 'back', note: 'la foto no muestra la luminaria encendida. Tómala de noche.' },
+      { t: 'OT-0181 · Poste dañado', p: 'Pasaje 4, Villa El Sol', due: 'Validada el 4 dic', base: 'ok', note: '' }
+    ];
+    const ST = { todo: ['Por hacer', '#FFF1E6', '#9A3412'], back: ['Devuelta', '#FDECEA', '#8A1C12'], pend: ['Por validar', '#E6F0FA', '#0B4F8A'], ok: ['Aprobada', '#E3F4EA', '#1E6B3E'], pause: ['En pausa', '#FFF1E6', '#9A3412'] };
+    const stOf = (i) => s.imp[i] ? 'pause' : s.sent[i] ? 'pend' : O[i].base;
+    const IMPS = ['No hay acceso al poste (recinto cerrado)', 'Falta material: luminaria sin stock', 'Riesgo eléctrico: requiere corte de la distribuidora'];
+    const i = s.cur, o = O[i], st = stOf(i), n = s.n[i] || 0;
+    const txt = s.txt[i] !== undefined ? s.txt[i] : (i === 0 ? 'Cambio de luminaria LED 60 W y fotocelda.' : '');
+    const ready = n > 0 && txt.trim().length >= 5;
+    return {
+      isList: s.screen === 'list', isWork: s.screen === 'work', back: () => this.setState({ screen: 'list', impOpen: false, impPick: null }),
+      orders: O.map((x, k) => { const t = stOf(k); return { t: x.t, p: x.p, due: x.due, st: ST[t][0], note: t === 'back' ? 'Devuelta por Alumbrado: ' + x.note : '', hasNote: t === 'back', chip: chip(ST[t][1], ST[t][2]),
+        open: () => this.setState({ screen: 'work', cur: k, impOpen: false, impPick: null }) }; }),
+      w: { t: o.t, p: o.p, due: o.due, st: ST[st][0], chip: chip(ST[st][1], ST[st][2]), note: o.note, hasNote: st === 'back' },
+      isDone: st === 'ok', canWork: st === 'todo' || st === 'back',
+      shots: [0, 1, 2, 3].map((k) => ({ label: k < n ? '✓ ' + (k + 1) : (k === 0 ? 'General' : k === 1 ? 'Detalle' : '+'),
+        style: 'flex: 1; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; ' + (k < n ? 'background: #3E5A47; color: #DDEBE1' : 'border: 1px dashed #C9D1D8; color: #5A6772') })),
+      shoot: () => { if (n < 4) this.setState({ n: { ...s.n, [i]: n + 1 } }); }, shootLabel: n >= 4 ? 'Máximo 4 fotos' : 'Tomar foto (solo cámara)', hasShot: n > 0,
+      txt, onTxt: (e) => this.setState({ txt: { ...s.txt, [i]: e.target.value } }),
+      sent: st === 'pend', send: () => { if (ready) this.setState({ sent: { ...s.sent, [i]: true } }); },
+      sendBg: ready ? '#0B5FA5' : '#6B7782',
+      sendLabel: ready ? 'Enviar para visto bueno' : (n === 0 ? 'Falta la foto del después' : 'Falta describir qué se hizo'),
+      toggleImp: () => this.setState({ impOpen: !s.impOpen, impPick: null }), impOpen: s.impOpen,
+      imps: IMPS.map((text, k) => ({ text, pick: () => this.setState({ impPick: k }),
+        style: 'text-align: left; min-height: 44px; border-radius: 10px; padding: 8px 10px; font-size: 14px; ' + (s.impPick === k ? 'background: #FFF1E6; border: 2px solid #9A3412; color: #7A2E0E; font-weight: 600' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B') })),
+      sendImp: () => { if (s.impPick !== null) this.setState({ imp: { ...s.imp, [i]: IMPS[s.impPick] }, impOpen: false, impPick: null }); },
+      impBtn: 'min-height: 46px; border-radius: 12px; font-weight: 700; ' + (s.impPick !== null ? 'background: #9A3412; color: #fff; border: 0' : 'background: #EEF1F4; color: #6B7782; border: 1px solid #D5DBE0'),
+      impLabel: s.impPick !== null ? 'Enviar impedimento' : 'Elige qué lo impide',
+      paused: st === 'pause', impWhy: (s.imp[i] || '').toLowerCase()
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="def_p18" targetNamespace="http://inacap.cl/ficha-del-vecino" exporter="Ficha del Vecino - generador" exporterVersion="1.0">
+  <bpmn:collaboration id="col_p18">
+    <bpmn:participant id="pool_p18" name="Exportación de datos" processRef="proc_p18" />
+  </bpmn:collaboration>
+  <bpmn:process id="proc_p18" name="Exportación de datos" isExecutable="false">
+    <bpmn:laneSet id="ls_p18">
+      <bpmn:lane id="p18_lane0" name="Usuario interno">
+        <bpmn:flowNodeRef>s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>e2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="p18_lane1" name="Sistema">
+        <bpmn:flowNodeRef>t3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>e1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t9</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="p18_lane2" name="Tareas en segundo plano">
+        <bpmn:flowNodeRef>t7</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="s" name="">
+      <bpmn:outgoing>p18_f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t1" name="Elegir conjunto de datos, filtros y formato">
+      <bpmn:incoming>p18_f1</bpmn:incoming>
+      <bpmn:incoming>p18_f15</bpmn:incoming>
+      <bpmn:outgoing>p18_f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t2" name="Elegir nivel: público, interno o restringido">
+      <bpmn:incoming>p18_f2</bpmn:incoming>
+      <bpmn:outgoing>p18_f3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t3" name="Verificar permiso del rol para ese nivel">
+      <bpmn:incoming>p18_f3</bpmn:incoming>
+      <bpmn:outgoing>p18_f4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g1" name="¿Permitido?">
+      <bpmn:incoming>p18_f4</bpmn:incoming>
+      <bpmn:outgoing>p18_f5</bpmn:outgoing>
+      <bpmn:outgoing>p18_f7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t4" name="Denegar y registrar el intento">
+      <bpmn:incoming>p18_f5</bpmn:incoming>
+      <bpmn:outgoing>p18_f6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="e1" name="">
+      <bpmn:incoming>p18_f6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="g2" name="¿Nivel restringido?">
+      <bpmn:incoming>p18_f7</bpmn:incoming>
+      <bpmn:outgoing>p18_f8</bpmn:outgoing>
+      <bpmn:outgoing>p18_f9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t5" name="Declarar el motivo de la exportación">
+      <bpmn:incoming>p18_f8</bpmn:incoming>
+      <bpmn:outgoing>p18_f10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t6" name="Registrar exportación en bitácora con ID (EXP-…)">
+      <bpmn:incoming>p18_f9</bpmn:incoming>
+      <bpmn:incoming>p18_f10</bpmn:incoming>
+      <bpmn:outgoing>p18_f11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t7" name="Generar archivo: omitir columnas no permitidas y anonimizar coordenadas e IDs">
+      <bpmn:incoming>p18_f11</bpmn:incoming>
+      <bpmn:outgoing>p18_f12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t8" name="Entregar enlace de descarga temporal">
+      <bpmn:incoming>p18_f12</bpmn:incoming>
+      <bpmn:outgoing>p18_f13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t9" name="Confirmar: ID, columnas incluidas, anonimizadas y omitidas, registro de bitácora">
+      <bpmn:incoming>p18_f13</bpmn:incoming>
+      <bpmn:outgoing>p18_f14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g3" name="¿Nueva exportación?">
+      <bpmn:incoming>p18_f14</bpmn:incoming>
+      <bpmn:outgoing>p18_f15</bpmn:outgoing>
+      <bpmn:outgoing>p18_f16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="e2" name="Archivo descargado">
+      <bpmn:incoming>p18_f16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="p18_f1" name="" sourceRef="s" targetRef="t1" />
+    <bpmn:sequenceFlow id="p18_f2" name="" sourceRef="t1" targetRef="t2" />
+    <bpmn:sequenceFlow id="p18_f3" name="" sourceRef="t2" targetRef="t3" />
+    <bpmn:sequenceFlow id="p18_f4" name="" sourceRef="t3" targetRef="g1" />
+    <bpmn:sequenceFlow id="p18_f5" name="No" sourceRef="g1" targetRef="t4" />
+    <bpmn:sequenceFlow id="p18_f6" name="" sourceRef="t4" targetRef="e1" />
+    <bpmn:sequenceFlow id="p18_f7" name="Sí" sourceRef="g1" targetRef="g2" />
+    <bpmn:sequenceFlow id="p18_f8" name="Sí" sourceRef="g2" targetRef="t5" />
+    <bpmn:sequenceFlow id="p18_f9" name="No" sourceRef="g2" targetRef="t6" />
+    <bpmn:sequenceFlow id="p18_f10" name="" sourceRef="t5" targetRef="t6" />
+    <bpmn:sequenceFlow id="p18_f11" name="" sourceRef="t6" targetRef="t7" />
+    <bpmn:sequenceFlow id="p18_f12" name="" sourceRef="t7" targetRef="t8" />
+    <bpmn:sequenceFlow id="p18_f13" name="" sourceRef="t8" targetRef="t9" />
+    <bpmn:sequenceFlow id="p18_f14" name="" sourceRef="t9" targetRef="g3" />
+    <bpmn:sequenceFlow id="p18_f15" name="Sí" sourceRef="g3" targetRef="t1" />
+    <bpmn:sequenceFlow id="p18_f16" name="No" sourceRef="g3" targetRef="e2" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="dia_p18">
+    <bpmndi:BPMNPlane id="pl_p18" bpmnElement="col_p18">
+      <bpmndi:BPMNShape id="pool_p18_di" bpmnElement="pool_p18" isHorizontal="true">
+        <dc:Bounds x="20" y="20" width="2310" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p18_lane0_di" bpmnElement="p18_lane0" isHorizontal="true">
+        <dc:Bounds x="50" y="20" width="2280" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p18_lane1_di" bpmnElement="p18_lane1" isHorizontal="true">
+        <dc:Bounds x="50" y="180" width="2280" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="p18_lane2_di" bpmnElement="p18_lane2" isHorizontal="true">
+        <dc:Bounds x="50" y="440" width="2280" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_di" bpmnElement="s">
+        <dc:Bounds x="177" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t1_di" bpmnElement="t1">
+        <dc:Bounds x="305" y="80" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t2_di" bpmnElement="t2">
+        <dc:Bounds x="475" y="80" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t3_di" bpmnElement="t3">
+        <dc:Bounds x="645" y="240" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g1_di" bpmnElement="g1" isMarkerVisible="true">
+        <dc:Bounds x="850" y="245" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="770" y="204" width="80" height="34" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t4_di" bpmnElement="t4">
+        <dc:Bounds x="985" y="340" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e1_di" bpmnElement="e1">
+        <dc:Bounds x="1197" y="352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g2_di" bpmnElement="g2" isMarkerVisible="true">
+        <dc:Bounds x="1020" y="245" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="940" y="204" width="80" height="34" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t5_di" bpmnElement="t5">
+        <dc:Bounds x="1155" y="80" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t6_di" bpmnElement="t6">
+        <dc:Bounds x="1325" y="240" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t7_di" bpmnElement="t7">
+        <dc:Bounds x="1495" y="500" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t8_di" bpmnElement="t8">
+        <dc:Bounds x="1665" y="240" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t9_di" bpmnElement="t9">
+        <dc:Bounds x="1835" y="240" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g3_di" bpmnElement="g3" isMarkerVisible="true">
+        <dc:Bounds x="2040" y="85" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1960" y="44" width="80" height="34" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e2_di" bpmnElement="e2">
+        <dc:Bounds x="2217" y="92" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2185" y="132" width="100" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="p18_f1_di" bpmnElement="p18_f1">
+        <di:waypoint x="213" y="110" />
+        <di:waypoint x="305" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f2_di" bpmnElement="p18_f2">
+        <di:waypoint x="425" y="110" />
+        <di:waypoint x="475" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f3_di" bpmnElement="p18_f3">
+        <di:waypoint x="595" y="110" />
+        <di:waypoint x="620" y="110" />
+        <di:waypoint x="620" y="270" />
+        <di:waypoint x="645" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f4_di" bpmnElement="p18_f4">
+        <di:waypoint x="765" y="270" />
+        <di:waypoint x="850" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f5_di" bpmnElement="p18_f5">
+        <di:waypoint x="875" y="295" />
+        <di:waypoint x="875" y="370" />
+        <di:waypoint x="985" y="370" />
+        <bpmndi:BPMNLabel><dc:Bounds x="881" y="352" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f6_di" bpmnElement="p18_f6">
+        <di:waypoint x="1105" y="370" />
+        <di:waypoint x="1197" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f7_di" bpmnElement="p18_f7">
+        <di:waypoint x="900" y="270" />
+        <di:waypoint x="1020" y="270" />
+        <bpmndi:BPMNLabel><dc:Bounds x="906" y="252" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f8_di" bpmnElement="p18_f8">
+        <di:waypoint x="1045" y="245" />
+        <di:waypoint x="1045" y="110" />
+        <di:waypoint x="1155" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1051" y="92" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f9_di" bpmnElement="p18_f9">
+        <di:waypoint x="1070" y="270" />
+        <di:waypoint x="1325" y="270" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1076" y="252" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f10_di" bpmnElement="p18_f10">
+        <di:waypoint x="1275" y="110" />
+        <di:waypoint x="1300" y="110" />
+        <di:waypoint x="1300" y="270" />
+        <di:waypoint x="1325" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f11_di" bpmnElement="p18_f11">
+        <di:waypoint x="1445" y="270" />
+        <di:waypoint x="1470" y="270" />
+        <di:waypoint x="1470" y="530" />
+        <di:waypoint x="1495" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f12_di" bpmnElement="p18_f12">
+        <di:waypoint x="1615" y="530" />
+        <di:waypoint x="1640" y="530" />
+        <di:waypoint x="1640" y="270" />
+        <di:waypoint x="1665" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f13_di" bpmnElement="p18_f13">
+        <di:waypoint x="1785" y="270" />
+        <di:waypoint x="1835" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f14_di" bpmnElement="p18_f14">
+        <di:waypoint x="1955" y="270" />
+        <di:waypoint x="1980" y="270" />
+        <di:waypoint x="1980" y="110" />
+        <di:waypoint x="2040" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f15_di" bpmnElement="p18_f15">
+        <di:waypoint x="2065" y="85" />
+        <di:waypoint x="2065" y="35" />
+        <di:waypoint x="365" y="35" />
+        <di:waypoint x="365" y="80" />
+        <bpmndi:BPMNLabel><dc:Bounds x="370" y="50" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="p18_f16_di" bpmnElement="p18_f16">
+        <di:waypoint x="2090" y="110" />
+        <di:waypoint x="2217" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2096" y="92" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

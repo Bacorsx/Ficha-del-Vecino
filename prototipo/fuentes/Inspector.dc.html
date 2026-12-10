@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inspector: app de terreno</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}a:hover{color:#084a80}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+<div style="background: #14202B; color: #fff; padding: 18px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<span style="display: flex; flex-direction: column">
+<span style="font-size: 12.5px; color: #B8C4CE">App de terreno · Sector Norte</span>
+<span style="font-weight: 700; font-size: 16px">Inspector</span>
+</span>
+<button onClick="{{toggleNet}}" style="border: 1px solid #3A4A57; background: {{netBg}}; color: #fff; border-radius: 20px; padding: 8px 12px; font-size: 13px; min-height: 40px">{{netLabel}}</button>
+</div>
+<sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFF1E6; color: #9A3412; font-size: 13px; padding: 8px 20px; font-weight: 600">Sin señal: lo que registres se guarda cifrado en el teléfono y se envía al volver la conexión.</div>
+</sc-if>
+<sc-if value="{{showSync}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{toQueue}}" style="border: 0; border-bottom: 1px solid #E2E6EA; background: {{syncBg}}; color: {{syncInk}}; font-size: 13px; font-weight: 700; padding: 9px 20px; text-align: left; min-height: 40px">{{syncText}} ›</button>
+</sc-if>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Mis casos de hoy</h1>
+<button onClick="{{toAgenda}}" style="border: 1px solid #C9D1D8; background: #fff; border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #0B5FA5; min-height: 36px">Agenda de revisitas</button>
+</div>
+<div style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px; overflow: auto; flex: 1; min-height: 0">
+<sc-for list="{{jobs}}" as="j" hint-placeholder-count="4">
+<button onClick="{{j.open}}" style="border: 1px solid #E2E6EA; background: #fff; border-radius: 14px; padding: 13px 15px; text-align: left; display: flex; flex-direction: column; gap: 5px; color: #14202B">
+<span style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-weight: 600">{{j.title}}</span>
+<span style="font-size: 13px; color: #5A6772; white-space: nowrap">{{j.dist}}</span>
+</span>
+<span style="font-size: 13px; color: #5A6772">{{j.place}} · {{j.kind}}</span>
+<span style="{{j.dueStyle}}">{{j.due}}</span>
+</button>
+</sc-for>
+</div>
+<div style="padding: 12px 20px 22px; display: flex; gap: 10px">
+<button onClick="{{toMap}}" style="flex: 1; min-height: 50px; border: 1px solid #C9D1D8; border-radius: 12px; background: #fff; color: #14202B; font-weight: 600">Ver en mapa</button>
+<button onClick="{{toOficio}}" style="flex: 1; min-height: 50px; border: 0; border-radius: 12px; background: #0B5FA5; color: #fff; font-weight: 700">Crear caso de oficio</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAgenda}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 12px 20px 6px; display: flex; flex-direction: column; gap: 2px">
+<button onClick="{{toList}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; padding: 8px 0">← Mis casos</button>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Agenda de revisitas</h1>
+<span style="font-size: 13px; color: #5A6772">A los 7 días: ¿sigue resuelto? A los 30: ¿volvió el problema?</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 6px 20px 16px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{visits}}" as="v" hint-placeholder-count="5">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-size: 13px; color: #5A6772">{{v.day}}</b><span style="{{v.kindStyle}}">{{v.kind}}</span></div>
+<span style="font-weight: 600">{{v.title}}</span>
+<span style="font-size: 13px; color: #5A6772">{{v.place}} · {{v.folio}} · {{v.since}}</span>
+<div style="display: flex; gap: 8px">
+<button onClick="{{v.good}}" style="{{v.goodStyle}}">Sigue bien</button>
+<button onClick="{{v.bad}}" style="{{v.badStyle}}">Volvió</button>
+</div>
+<sc-if value="{{v.asking}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FDF3F2; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+<label style="font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 4px">Qué encontraste (obligatorio)<textarea rows="2" value="{{v.obs}}" onInput="{{v.onObs}}" placeholder="Ej.: la luminaria volvió a apagarse" style="border: 1px solid #C9D1D8; border-radius: 8px; padding: 8px; font: inherit; font-size: 15px; resize: none"></textarea></label>
+<div style="display: flex; gap: 6px"><button onClick="{{v.reopen}}" style="{{v.actStyle}}">Reabrir el mismo caso</button><button onClick="{{v.linked}}" style="{{v.actStyle}}">Caso nuevo vinculado</button></div>
+<span style="font-size: 12px; color: #5A6772">Reabrir: mismo folio, si es el mismo problema. Vinculado: folio nuevo que enlaza al anterior, si es otro problema en el mismo lugar.</span>
+</div>
+</sc-if>
+<sc-if value="{{v.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; font-weight: 600; color: {{v.noteInk}}">{{v.note}}</span></sc-if>
+</div>
+</sc-for>
+<div style="background: #EEF2F6; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3D4852">Noviembre: 23 revisitas, en 3 el problema volvió. Si vuelve, el caso se reabre solo y el vecino no tiene que reportar de nuevo.</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isMap}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 12px 20px 6px; display: flex; flex-direction: column; gap: 2px">
+<button onClick="{{toList}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; padding: 8px 0">← Mis casos</button>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Ruta sugerida</h1>
+<span style="font-size: 13px; color: #5A6772">Ordenada por plazo y distancia · 7,7 km en total</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 6px 20px 16px; display: flex; flex-direction: column; gap: 10px">
+<svg viewBox="0 0 330 300" role="img" aria-label="Mapa del Sector Norte con la ruta del día: primero Av. Central 1500, luego Plaza Los Aromos, Calle Los Robles 880 y Pasaje 4" style="width: 100%; height: auto; display: block; border-radius: 14px; background: #EEF2F6">
+<g stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0,80 L330,70"></path><path d="M0,210 L330,220"></path><path d="M90,0 L100,300"></path><path d="M240,0 L230,300"></path></g>
+<polyline points="40,260 95,214 160,150 235,90 290,40" fill="none" stroke="#0B5FA5" stroke-width="4" stroke-dasharray="8 6"></polyline>
+<circle cx="40" cy="260" r="9" fill="#14202B" stroke="#fff" stroke-width="3"></circle>
+<g font-family="Inter, sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+<circle cx="95" cy="214" r="13" fill="#B42318"></circle><text x="95" y="218" fill="#fff">1</text>
+<circle cx="160" cy="150" r="13" fill="#C2410C"></circle><text x="160" y="154" fill="#fff">2</text>
+<circle cx="235" cy="90" r="13" fill="#0B5FA5"></circle><text x="235" y="94" fill="#fff">3</text>
+<circle cx="290" cy="40" r="13" fill="#0B5FA5"></circle><text x="290" y="44" fill="#fff">4</text>
+</g>
+<text x="52" y="282" font-family="Inter, sans-serif" font-size="11" fill="#3D4852">Tu ubicación</text>
+</svg>
+<sc-for list="{{route}}" as="r" hint-placeholder-count="4">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 14px; display: flex; gap: 12px; align-items: center">
+<span style="{{r.dot}}">{{r.n}}</span>
+<span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{r.title}}</span><span style="font-size: 12.5px; color: #5A6772">{{r.place}} · {{r.due}}</span></span>
+</div>
+</sc-for>
+<span style="font-size: 12.5px; color: #5A6772">El mapa usa tu ubicación solo mientras la app está abierta. No se guarda un recorrido continuo.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isOficio}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 12px 20px 6px; display: flex; flex-direction: column; gap: 2px">
+<button onClick="{{toList}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; padding: 8px 0">Cancelar</button>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Caso de oficio</h1>
+<span style="font-size: 13px; color: #5A6772">Algo que viste en terreno y nadie reportó</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 6px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{shoot}}" style="{{shotBox}}">{{shotLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">Solo cámara, como el vecino. Se agregan GPS, hora y tu código de inspector.</span>
+<h2 style="margin: 4px 0 0; font-size: 16px">¿Qué es?</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ofCats}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+<label for="ofmot" style="font-size: 14px; font-weight: 600">Por qué lo creas de oficio</label>
+<select id="ofmot" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; background: #fff; min-height: 48px"><option>Lo vi durante la ronda</option><option>Me avisó un dirigente en terreno</option><option>Lo pidió la jefatura</option></select>
+<span style="font-size: 14px; font-weight: 600">Prioridad</span>
+<div style="display: flex; gap: 8px"><sc-for list="{{ofPrio}}" as="p" hint-placeholder-count="3"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.label}}</button></sc-for></div>
+<label for="ofuni" style="font-size: 14px; font-weight: 600">Unidad sugerida</label>
+<select id="ofuni" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; background: #fff; min-height: 48px"><option>Aseo y Ornato</option><option>Obras Municipales</option><option>Alumbrado Público</option><option>Medio Ambiente</option></select>
+<button onClick="{{createOficio}}" style="{{createBtn}}">{{createLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">Entra directo como Verificado, porque ya estás en el lugar. El supervisor confirma la unidad y lo deriva. Si es Crítica, avisa además a la central de turno.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 12px 20px 22px; gap: 10px">
+<button onClick="{{toList}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; padding: 8px 0">← Mis casos</button>
+<span style="font-size: 13px; color: #5A6772">FV-2026-00481 · Plagas · reportado 2 dic, 09:14</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Ratas en la plaza</h2>
+<div style="height: 160px; border-radius: 14px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 10px; box-sizing: border-box">Foto del vecino · GPS ±8 m · 2 dic 09:13</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+<span><b>Lugar:</b> Plaza Los Aromos, junto a los juegos</span>
+<span><b>Comentario del vecino:</b> se ven en la tarde</span>
+<span><b>Adhesiones:</b> 4 vecinos reportaron lo mismo</span>
+<span style="color: #9A3412; font-weight: 600">Plazo de verificación: vence en 6 h</span>
+</div>
+<div style="flex: 1"></div>
+<button onClick="{{toCheck}}" style="min-height: 54px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 17px; font-weight: 700">Voy en camino</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">Tu ubicación solo se registra al hacer check-in, no durante el trayecto.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isCheck}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; background: #0E151C; color: #fff; padding: 16px 16px 26px; gap: 12px">
+<button onClick="{{toDet}}" style="align-self: flex-start; border: 0; background: none; color: #fff; padding: 8px 4px">Cancelar</button>
+<div style="flex: 1; border-radius: 18px; background: #1C2731; border: 1px dashed #3A4A57; display: flex; align-items: center; justify-content: center; color: #9FB0BE; font-size: 14px">Cámara: fotos de check-in</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{ckList}}" as="k" hint-placeholder-count="4"><div style="{{k.style}}">{{k.label}}</div></sc-for>
+</div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ckShoot}}" style="flex: 1; min-height: 46px; border: 1px solid #3A4A57; border-radius: 12px; background: #1C2731; color: #fff; font-weight: 600">{{ckShootLabel}}</button>
+<button onClick="{{ckVoice}}" aria-pressed="{{ckVoiceOn}}" style="{{ckVoiceStyle}}">{{ckVoiceLabel}}</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<sc-for list="{{gpsRows}}" as="g" hint-placeholder-count="2"><span style="display: flex; gap: 8px; align-items: center; color: {{g.ink}}"><b style="width: 18px; text-align: center; flex: none" aria-hidden="true">{{g.icon}}</b>{{g.text}}</span></sc-for>
+<sc-if value="{{gpsBad}}" hint-placeholder-val="{{ false }}"><span role="alert" style="background: #3A1E1A; border: 1px solid #B42318; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #FFD9D4">No puedes verificar con esta ubicación. Sal al aire libre y espera unos segundos. Si sigue así, guarda las fotos como evidencia con advertencia: el supervisor las revisa antes de aceptarlas.</span></sc-if>
+<button onClick="{{toggleGps}}" style="align-self: flex-start; border: 0; background: none; color: #9FC8EE; font-size: 13px; padding: 4px 0; text-decoration: underline">{{gpsToggleLabel}}</button>
+<span style="display: flex; gap: 8px; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7CE3A1" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Hora sellada: hoy 11:40</span>
+</div>
+<button onClick="{{ckNext}}" style="min-height: 54px; border: 0; border-radius: 14px; background: {{ckNextBg}}; color: #14202B; font-size: 17px; font-weight: 700">{{ckNextLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 16px 20px 22px; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Informe de verificación</h2>
+<span style="font-size: 14px; font-weight: 600">¿El problema corresponde?</span>
+<div style="display: flex; gap: 10px">
+<button onClick="{{yes}}" style="{{yesStyle}}">Sí, corresponde</button>
+<button onClick="{{no}}" style="{{noStyle}}">No procede</button>
+</div>
+<sc-if value="{{corresponde}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="grav" style="font-size: 14px; font-weight: 600">Gravedad</label>
+<select id="grav" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; background: #fff"><option>Media: requiere acción esta semana</option><option>Alta: riesgo sanitario</option><option>Baja</option></select>
+<label for="uni" style="font-size: 14px; font-weight: 600">Unidad sugerida</label>
+<select id="uni" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; background: #fff"><option>Medio Ambiente (control de plagas)</option><option>Aseo y Ornato</option><option>Alumbrado</option></select>
+</div>
+</sc-if>
+<sc-if value="{{noProcede}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="mot" style="font-size: 14px; font-weight: 600">Motivo (obligatorio)</label>
+<select id="mot" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; background: #fff"><option>No se encontró el problema</option><option>No es competencia municipal</option><option>Ya fue resuelto</option></select>
+</div>
+</sc-if>
+<label for="obs" style="font-size: 14px; font-weight: 600">Observación {{obsReq}}</label>
+<textarea id="obs" rows="3" value="{{obs}}" onInput="{{onObs}}" placeholder="Ej.: madrigueras junto al muro norte" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; resize: none"></textarea>
+<div style="flex: 1"></div>
+<button onClick="{{save}}" style="min-height: 54px; border: 0; border-radius: 14px; background: {{saveBg}}; color: #fff; font-size: 17px; font-weight: 700">{{saveLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isQueue}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 16px 20px 22px; gap: 10px; min-height: 0; overflow: auto">
+<button onClick="{{toList}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Mis casos</button>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Envíos pendientes</h2>
+<span style="font-size: 13.5px; color: #5A6772">Se guardan cifrados en el teléfono y se envían en orden. Si falla, la app reintenta sola: a los 30 s, 2 min, 10 min y luego cada 30 min.</span>
+<sc-for list="{{queue}}" as="q" hint-placeholder-count="2">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<b style="font-size: 14.5px">{{q.t}}</b>
+<span style="font-size: 12.5px; color: #5A6772">{{q.d}}</span>
+<span style="{{q.stStyle}}">{{q.st}}</span>
+<sc-if value="{{q.hasNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #14202B; background: #FFF8E1; border-radius: 10px; padding: 8px 10px">{{q.note}}</span></sc-if>
+</div>
+</sc-for>
+<div style="font-size: 12.5px; color: #5A6772; background: #EEF2F6; border-radius: 12px; padding: 10px 12px">La hora de cada foto es la del GPS al tomarla. Si el reloj del teléfono estaba desfasado, el servidor lo corrige y guarda ambas horas.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSaved}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 70px 26px 26px">
+<div style="width: 84px; height: 84px; border-radius: 50%; background: {{savedBg}}; display: flex; align-items: center; justify-content: center">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{savedInk}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">{{savedTitle}}</h2>
+<p style="margin: 0; color: #5A6772; max-width: 300px">{{savedText}}</p>
+<div style="flex: 1"></div>
+<button onClick="{{toList}}" style="width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-weight: 700; font-size: 16px">Volver a mis casos</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'lista', offline: false, ok: true, shot: false, ocat: null, oficio: false, rv: {}, rvObs: {}, ck: 0, voice: false, queued: false, prio: 'normal', gpsBad: false, obs: '' };
+  }
+  renderVals() {
+    const s = this.state;
+    const go = (v) => () => this.setState({ screen: v });
+    const due = (txt, tone) => ({ due: txt, dueStyle: 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 2px 10px; align-self: flex-start; ' +
+      (tone === 'late' ? 'background: #FDE8E7; color: #A12A20' : tone === 'soon' ? 'background: #FFF1E6; color: #9A3412' : 'background: #EEF2F6; color: #3D4852') });
+    const jobs = [
+      { title: 'Ratas en la plaza', place: 'Plaza Los Aromos', kind: 'Plagas', dist: '1,2 km', ...due('Vence en 6 h', 'soon') },
+      { title: 'Vereda rota', place: 'Av. Central 1500', kind: 'Veredas', dist: '3,1 km', ...due('Vencido hace 2 h', 'late') },
+      { title: 'Revisita a 7 días: luminaria', place: 'Calle Los Robles 880', kind: 'Alumbrado', dist: '0,6 km', ...due('Revisita de hoy', 'ok') },
+      { title: 'Luminaria apagada', place: 'Pasaje 4, Villa El Sol', kind: 'Alumbrado', dist: '2,8 km', ...due('Vence en 20 h', 'ok') }
+    ].map((j) => ({ ...j, open: go('detalle') }));
+    const pill = (on) => 'flex: 1; min-height: 48px; border-radius: 12px; font-weight: 700; ' +
+      (on ? 'background: #E6F0FA; border: 2px solid #0B5FA5; color: #0B4F8A' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B');
+    const RT = [['1', 'Vereda rota', 'Av. Central 1500', 'Vencido hace 2 h', '#B42318'], ['2', 'Ratas en la plaza', 'Plaza Los Aromos', 'Vence en 6 h', '#C2410C'],
+      ['3', 'Revisita a 7 días: luminaria', 'Calle Los Robles 880', 'Revisita de hoy', '#0B5FA5'], ['4', 'Luminaria apagada', 'Pasaje 4, Villa El Sol', 'Vence en 20 h', '#0B5FA5']];
+    const route = RT.map(([n, title, place, d, c]) => ({ n, title, place, due: d,
+      dot: 'flex: none; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; background: ' + c }));
+    const OC = [['basura', 'Basura'], ['veredas', 'Veredas'], ['luz', 'Alumbrado'], ['otro', 'Otro']];
+    const ofCats = OC.map(([k, label]) => ({ label, pick: () => this.setState({ ocat: k }), style: pill(s.ocat === k) }));
+    const ready = s.shot && !!s.ocat;
+    const VS = [['v1', 'Hoy, lun 7 dic', '7 días', 'Luminaria apagada', 'Calle Los Robles 880', 'FV-2026-00410', 'resuelto 30 nov'],
+      ['v2', 'mar 8 dic', '30 días', 'Microbasural en pasaje', 'Pasaje 2, Villa Los Pinos', 'FV-2026-00352', 'resuelto 8 nov'],
+      ['v3', 'jue 10 dic', '7 días', 'Poda de árbol sobre la vereda', 'Las Encinas 120', 'FV-2026-00458', 'resuelto 3 dic'],
+      ['v4', 'lun 14 dic', '30 días', 'Escombros en sitio eriazo', 'Av. Central 2200', 'FV-2026-00377', 'resuelto 14 nov'],
+      ['v5', 'mié 16 dic', '7 días', 'Ratas en la plaza', 'Plaza Los Aromos', 'FV-2026-00481', 'desratización 9 dic']];
+    const vb = (on, tone) => 'flex: 1; min-height: 40px; border-radius: 10px; font-weight: 700; font-size: 14px; ' +
+      (on ? (tone === 'ok' ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #FDE8E7; color: #A12A20; border: 1px solid #F5C2BE') : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8');
+    const visits = VS.map(([id, day, kind, title, place, folio, since]) => { const r = s.rv[id]; return { day, kind, title, place, folio, since,
+      kindStyle: 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 2px 10px; ' + (kind === '7 días' ? 'background: #E6F0FA; color: #0B4F8A' : 'background: #EEE7F3; color: #5B2C83'),
+      good: () => this.setState({ rv: { ...s.rv, [id]: r === 'ok' ? undefined : 'ok' } }), bad: () => this.setState({ rv: { ...s.rv, [id]: r === 'no' ? undefined : 'no' } }),
+      goodStyle: vb(r === 'ok', 'ok'), badStyle: vb(!!r && r !== 'ok', 'no'),
+      asking: r === 'no', obs: s.rvObs[id] || '', onObs: (e) => this.setState({ rvObs: { ...s.rvObs, [id]: e.target.value } }),
+      reopen: () => { if ((s.rvObs[id] || '').trim().length >= 5) this.setState({ rv: { ...s.rv, [id]: 'reopen' } }); },
+      linked: () => { if ((s.rvObs[id] || '').trim().length >= 5) this.setState({ rv: { ...s.rv, [id]: 'linked' } }); },
+      actStyle: 'flex: 1; min-height: 40px; border-radius: 8px; font-size: 13px; font-weight: 700; ' + ((s.rvObs[id] || '').trim().length >= 5 ? 'background: #A12A20; color: #fff; border: 0' : 'background: #fff; color: #6B7782; border: 1px solid #C9D1D8'),
+      note: r === 'ok' ? 'Registrado con foto y GPS. ' + (kind === '7 días' ? 'Queda la revisita de 30 días.' : 'El caso se cierra definitivamente.')
+        : r === 'reopen' ? 'Reabierto con el mismo folio ' + folio + ' y devuelto a la unidad con prioridad. Su historial queda completo. Se avisa al vecino.'
+        : r === 'linked' ? 'Caso nuevo FV-2026-00519, vinculado a ' + folio + '. El anterior sigue cerrado y enlazado. Se avisa al vecino.' : '',
+      noteInk: r === 'ok' ? '#1E6B3E' : '#A12A20' }; });
+    const PR = [['normal', 'Normal'], ['alta', 'Alta'], ['critica', 'Crítica']];
+    const ofPrio = PR.map(([k, label]) => ({ label, on: s.prio === k ? 'true' : 'false', pick: () => this.setState({ prio: k }),
+      style: 'flex: 1; min-height: 44px; border-radius: 10px; font-weight: 700; ' + (s.prio === k ? (k === 'critica' ? 'background: #B42318; color: #fff; border: 0' : 'background: #14202B; color: #fff; border: 0') : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8') }));
+    const okRow = (t) => ({ icon: '✓', text: t, ink: '#CFEFDA' }), badRow = (t) => ({ icon: '!', text: t, ink: '#FFB4AB' });
+    const gpsRows = s.gpsBad ? [badRow('Precisión baja: ±85 m (se pide ±30 m o mejor)'), badRow('El teléfono indica ubicación simulada')]
+      : [okRow('A 12 m del punto reportado (máximo 100 m)'), okRow('GPS real del teléfono (no simulado)')];
+    const obsOk = s.ok || s.obs.trim().length >= 5;
+    return {
+      isAgenda: s.screen === 'agenda', toAgenda: go('agenda'), visits,
+      isMap: s.screen === 'mapa', isOficio: s.screen === 'oficio', route, ofCats,
+      toMap: go('mapa'), toOficio: () => this.setState({ screen: 'oficio', shot: false, ocat: null, prio: 'normal' }), ofPrio, gpsRows, gpsBad: s.gpsBad,
+      toggleGps: () => this.setState({ gpsBad: !s.gpsBad }), gpsToggleLabel: s.gpsBad ? 'Volver a GPS normal (prueba)' : 'Probar: GPS impreciso o simulado',
+      obs: s.obs, onObs: (e) => this.setState({ obs: e.target.value }), obsReq: s.ok ? '(opcional)' : '(obligatoria si no procede)',
+      saveBg: obsOk ? '#0B5FA5' : '#6B7782', saveLabel: obsOk ? 'Guardar informe' : 'Escribe la observación',
+      shoot: () => this.setState({ shot: true }),
+      shotLabel: s.shot ? 'Foto tomada · 12:41 · ±6 m' : 'Tomar foto',
+      shotBox: 'height: 170px; border-radius: 14px; font-weight: 700; font-size: 16px; display: flex; align-items: flex-end; padding: 12px; ' +
+        (s.shot ? 'background: #4A5A3E; color: #E6EEDD; border: 0' : 'background: #1B2630; color: #fff; border: 0; justify-content: center; align-items: center'),
+      createOficio: () => { if (ready) this.setState({ screen: 'guardado', oficio: true }); },
+      createLabel: ready ? 'Crear caso' : (s.shot ? 'Elige qué es' : 'Falta la foto'),
+      createBtn: 'min-height: 54px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 700; color: #fff; background: ' + (ready ? '#0B5FA5' : '#6B7782'),
+      offline: s.offline,
+      netLabel: s.offline ? 'Sin conexión' : 'En línea',
+      netBg: s.offline ? '#9A3412' : '#1E6B3E',
+      toggleNet: () => this.setState({ offline: !s.offline }),
+      showSync: s.queued && s.screen !== 'cola', toQueue: go('cola'), isQueue: s.screen === 'cola',
+      syncText: s.offline ? '2 envíos esperando señal' : 'Sincronizado: 1 enviado, 1 con aviso',
+      syncBg: s.offline ? '#FFF8E1' : '#E6F0FA', syncInk: s.offline ? '#6B4A00' : '#0B4F8A',
+      queue: [
+        { t: 'Revisita a 7 días · FV-2026-00410', d: '2 fotos · tomadas 10:58 (hora del GPS)', note: '', hasNote: false,
+          st: s.offline ? 'Esperando señal · intento 2, el próximo en 2 min' : 'Enviado a las 11:58',
+          stStyle: 'font-size: 12.5px; font-weight: 700; ' + (s.offline ? 'color: #9A3412' : 'color: #1E6B3E') },
+        { t: 'Informe · FV-2026-00481 Ratas en la plaza', d: s.ck + ' fotos' + (s.voice ? ' + nota de voz' : '') + ' · check-in 11:40 (hora del GPS)',
+          hasNote: !s.offline, note: 'Mientras no tenías señal, el supervisor reasignó este caso a A. Pérez (11:52). Tus fotos se guardaron como evidencia del caso; tu cambio de estado no se aplicó. El supervisor ya fue avisado.',
+          st: s.offline ? 'Esperando señal' : 'Enviado con aviso',
+          stStyle: 'font-size: 12.5px; font-weight: 700; ' + (s.offline ? 'color: #9A3412' : 'color: #0B4F8A') }
+      ],
+      ckList: [0, 1, 2, 3].map((i) => ({ label: i < s.ck ? '✓ ' + (i + 1) : (i === 0 ? 'General' : i === 1 ? 'Detalle' : '+'),
+        style: 'flex: 1; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; ' + (i < s.ck ? 'background: #3E5A47; color: #DDEBE1' : 'border: 1px dashed #3A4A57; color: #7F92A1') })),
+      ckShoot: () => { if (s.ck < 6) this.setState({ ck: s.ck + 1 }); },
+      ckShootLabel: s.ck >= 6 ? 'Máximo 6 fotos' : (s.ck === 0 ? 'Tomar foto' : 'Otra foto (' + s.ck + ' de 6)'),
+      ckVoice: () => this.setState({ voice: !s.voice }), ckVoiceOn: s.voice ? 'true' : 'false',
+      ckVoiceLabel: s.voice ? '✓ Nota de voz 0:24' : 'Nota de voz (máx. 60 s)',
+      ckVoiceStyle: 'flex: 1; min-height: 46px; border-radius: 12px; font-weight: 600; ' + (s.voice ? 'background: #3E5A47; color: #DDEBE1; border: 0' : 'background: #1C2731; color: #fff; border: 1px solid #3A4A57'),
+      ckNext: () => { if (s.ck > 0) this.setState(s.gpsBad ? { screen: 'guardado', oficio: false, warned: true } : { screen: 'informe', warned: false }); },
+      ckNextBg: s.ck > 0 ? (s.gpsBad ? '#FFD9A8' : '#fff') : '#9AA6B1', ckNextLabel: s.ck > 0 ? (s.gpsBad ? 'Guardar con advertencia (' + s.ck + (s.ck === 1 ? ' foto)' : ' fotos)') : 'Continuar con ' + s.ck + (s.ck === 1 ? ' foto' : ' fotos')) : 'Toma al menos 1 foto',
+      isList: s.screen === 'lista', isDet: s.screen === 'detalle', isCheck: s.screen === 'checkin',
+      isForm: s.screen === 'informe', isSaved: s.screen === 'guardado',
+      jobs, toList: () => this.setState({ screen: 'lista', oficio: false, warned: false }), toDet: go('detalle'), toCheck: () => this.setState({ screen: 'checkin', ck: 0, voice: false, obs: '' }), toForm: go('informe'), save: () => { if (obsOk) this.setState({ screen: 'guardado', queued: s.queued || s.offline }); },
+      yes: () => this.setState({ ok: true }), no: () => this.setState({ ok: false }),
+      yesStyle: pill(s.ok), noStyle: pill(!s.ok), corresponde: s.ok, noProcede: !s.ok,
+      savedTitle: s.warned ? 'Guardado con advertencia' : s.offline ? 'Guardado en el teléfono' : (s.oficio ? 'Caso de oficio creado' : 'Informe enviado'),
+      savedText: s.warned ? 'Las fotos quedaron como evidencia, pero el caso sigue En verificación. El supervisor revisa la ubicación y decide si la acepta o pide otra visita.' : s.offline ? 'Se enviará solo cuando vuelva la señal. La foto conserva la hora y el lugar del check-in.'
+        : s.oficio ? 'Folio FV-2026-00518 · prioridad ' + (s.prio === 'critica' ? 'crítica: la central de turno ya fue avisada' : s.prio) + '. Entró como Verificado y el supervisor fue avisado para derivarlo.' : (s.ok ? 'El caso quedó Verificado y el supervisor fue avisado para derivarlo.' : 'El caso quedó como No procede, con su motivo. Se avisará al vecino.'),
+      savedBg: s.offline ? '#FFF1E6' : '#E3F4EA', savedInk: s.offline ? '#9A3412' : '#1E7A45'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+@startuml
+title Ficha del Vecino - Diagrama de Clases (UML) v2
+skinparam classAttributeIconSize 0
+' Todas las clases incluyen: id bigint, is_active bool, created_at timestamptz, updated_at timestamptz
+' Diccionario de datos completo (tipos, largos, índices) en index.html#diccionario
+class Usuario <<entity>> {
+  +rut_hmac: char(64) [unique]  ' HMAC-SHA256 con clave en Secrets Manager
+  +rut_hmac_version: smallint
+  +rut_cifrado: bytea?  ' AES-256-GCM, llave de datos de KMS
+  +nombre: varchar(120)?
+  +celular: varchar(15)?  ' E.164
+  +email: varchar(191)?
+  +verificado_por: varchar(12)  ' SMS | CLAVEUNICA | MESON
+  +tipo_cuenta: varchar(8)  ' APP | SIN_APP
+  +canal_aviso: varchar(8)  ' PUSH | SMS | LLAMADA | RETIRA
+  +mfa_habilitado: bool
+  +password: varchar(128)?
+  +restriccion: varchar(16)  ' NINGUNA | AVISO | REVISION_PREVIA | SUSPENDIDA
+  +restriccion_hasta: timestamptz?
+  +anonimizado_en: timestamptz?
+}
+class Rol <<catalogo>> {
+  +codigo: varchar(20) [unique]  ' VECINO, DIRIGENTE, INSPECTOR, SUPERVISOR, JEFATURA, FUNCIONARIO_UNIDAD, MESON, CONTRATISTA, DIRECTIVO, ADMIN, AUDITOR
+  +es_interno: bool
+}
+class AsignacionRol <<relacion>> {
+  +usuario_id: bigint
+  +rol_id: bigint
+  +sector_id: bigint?
+  +unidad_id: bigint?
+  +empresa_id: bigint?
+  +desde: timestamptz
+  +hasta: timestamptz?
+}
+class EmpresaContratista <<entity>> {
+  +rut: varchar(12) [unique]
+  +razon_social: varchar(150)
+  +contrato_codigo: varchar(40)
+  +vigente_desde: date
+  +vigente_hasta: date
+  +unidad_id: bigint
+}
+class Organizacion <<entity>> {
+  +nombre: varchar(150)
+  +tipo: varchar(30)
+  +n_registro_municipal: varchar(30)
+  +unidad_vecinal_id: bigint
+}
+class MembresiaOrganizacion <<relacion>> {
+  +usuario_id: bigint
+  +organizacion_id: bigint
+  +cargo: varchar(40)
+  +validado_por_id: bigint?
+}
+class Sector <<catalogo>> {
+  +nombre: varchar(100)
+  +tipo: varchar(20)  ' UNIDAD_VECINAL | SECTOR_INSPECCION
+  +poligono: geometry(MultiPolygon,4326) [GIST]
+}
+class UnidadMunicipal <<catalogo>> {
+  +nombre: varchar(100)
+  +recibe_casos: bool
+}
+class Categoria <<catalogo>> {
+  +codigo: varchar(20) [unique]
+  +nombre: varchar(80)
+  +plazo_verificacion_horas: smallint
+  +plazo_resolucion_dias: smallint
+  +revisitas_dias: smallint[]
+  +radio_duplicado_m: smallint  ' 30 por defecto
+  +riesgo_vital: bool
+  +frecuente: bool
+  +visible_vecino: bool
+  +unidad_responsable_id: bigint
+}
+class PalabraClave <<catalogo>> {
+  +texto: varchar(40)  ' índice GIN trigram sobre unaccent(lower(texto))
+  +tipo: varchar(10)  ' CATEGORIA | SUBTIPO | DERIVA | URGENTE
+  +subtipo: varchar(60)?
+  +mensaje: varchar(300)?
+  +categoria_id: bigint?
+}
+class Caso <<entity>> {
+  +folio: varchar(20) [unique]
+  +estado: varchar(20)
+  +prioridad: smallint  ' 1 crítica .. 4 baja
+  +es_critico: bool
+  +ubicacion: geometry(Point,4326) [GIST]
+  +ubicacion_fuente: varchar(9)  ' GPS | DIRECCION | MAPA
+  +direccion_texto: varchar(200)?
+  +precision_m: numeric(6,1)?
+  +origen: varchar(10)  ' VECINO | OFICIO | PRESENCIAL | TELEFONO | CORREO
+  +motivo_oficio: varchar(12)?  ' RONDA | DIRIGENTE | JEFATURA
+  +subtipo: varchar(60)?
+  +descripcion: varchar(500)
+  +posible_duplicado: bool
+  +vence_en: timestamptz
+  +cerrado_en: timestamptz?
+  +version: int  ' bloqueo optimista para sincronización
+  +categoria_id: bigint
+  +sector_id: bigint
+  +reportante_id: bigint
+  +ingresado_por_id: bigint?
+  +organizacion_id: bigint?
+  +asignado_a_id: bigint?
+  +unidad_id: bigint?
+  +empresa_id: bigint?
+  +caso_padre_id: bigint?
+  +vinculo: varchar(9)?  ' DUPLICADO | VINCULADO
+  +plazo_suspendido_desde: timestamptz?  ' En pausa
+}
+class Evidencia <<evento>> {
+  +tipo: varchar(10)  ' REPORTE | CHECKIN | DESPUES | REVISITA | MESON
+  +client_uuid: uuid [unique]  ' idempotencia al reintentar
+  +ubicacion: geometry(Point,4326)?
+  +precision_m: numeric(6,1)?
+  +distancia_al_caso_m: numeric(7,1)?
+  +hora_dispositivo: timestamptz
+  +hora_gps: timestamptz?
+  +hora_servidor: timestamptz
+  +desfase_reloj_s: int
+  +sincronizacion_tardia: bool
+  +gps_simulado_detectado: bool
+  +advertencia_gps: bool  ' guardada con precisión dudosa
+  +nota: varchar(1000)?
+  +visto_bueno: varchar(10)?  ' POR_VALIDAR | APROBADA | DEVUELTA
+  +motivo_devolucion: varchar(9)?  ' FOTO | UBICACION
+  +comentario_ejecucion: varchar(500)?  ' obligatorio en DESPUES
+  +visto_bueno_por_id: bigint?
+  +caso_id: bigint
+  +autor_id: bigint
+  +empresa_id: bigint?
+}
+class ArchivoEvidencia <<evento>> {
+  +orden: smallint
+  +tipo: varchar(5)  ' FOTO | VIDEO | AUDIO | DOC
+  +rol: varchar(8)  ' GENERAL | DETALLE | OTRA
+  +mime: varchar(40)
+  +bytes: int
+  +duracion_s: smallint?
+  +sha256: char(64)
+  +ruta_privada: varchar(255)
+  +ruta_publica: varchar(255)?
+  +publicacion: varchar(10)  ' NO | PENDIENTE | APROBADA | RECHAZADA
+  +aprobada_por_id: bigint?
+  +aprobada_en: timestamptz?
+  +evidencia_id: bigint
+}
+class TransicionEstado <<evento>> {
+  +estado_de: varchar(20)
+  +estado_a: varchar(20)
+  +motivo_codigo: varchar(12)?  ' ANTECEDENTES | OTRA_UNIDAD | RECHAZO | IMPEDIMENTO | ...
+  +motivo: varchar(500)?  ' obligatorio al devolver, pausar o reabrir
+  +client_uuid: uuid? [unique]
+  +aplicada: bool
+  +motivo_rechazo: varchar(200)?  ' conflicto de sincronización
+  +caso_id: bigint
+  +usuario_id: bigint
+}
+class Hito <<evento>> {
+  +tipo: varchar(14)  ' PROGRAMADO | EN_CAMINO | AVANCE | REPROGRAMADO | AUTOMATICO
+  +texto_publico: varchar(200)
+  +fecha_estimada: date?
+  +caso_id: bigint
+  +autor_id: bigint?
+}
+class Encuesta <<evento>> {
+  +nota: smallint  ' 1 a 5
+  +comentario: varchar(500)?
+  +caso_id: bigint
+  +usuario_id: bigint
+}
+class Adhesion <<relacion>> {
+  +origen: varchar(10)
+  +caso_id: bigint
+  +usuario_id: bigint
+}
+class Revisita <<evento>> {
+  +programada_para: date
+  +realizada_en: timestamptz?
+  +resultado: varchar(20)?  ' RESUELTO | REABIERTO | VINCULADO
+  +observacion: varchar(500)?  ' obligatoria si no está resuelto
+  +caso_vinculado_id: bigint?
+  +caso_id: bigint
+}
+class Impedimento <<evento>> {
+  +motivo: varchar(12)  ' SIN_ACCESO | SIN_MATERIAL | RIESGO_ELECTRICO
+  +detalle: varchar(500)?
+  +informado_en: timestamptz
+  +nuevo_plazo: date?
+  +caso_id: bigint
+  +empresa_id: bigint?
+}
+class AlertaUrgente <<evento>> {
+  +canal: varchar(8)  ' SMS | LLAMADA | PUSH
+  +destinatario_id: bigint
+  +enviada_en: timestamptz
+  +tomada_en: timestamptz?
+  +escalada_en: timestamptz?
+  +caso_id: bigint
+}
+class SolicitudDerechos <<entity>> {
+  +tipo: varchar(14)  ' ACCESO | RECTIFICACION | SUPRESION | OPOSICION | PORTABILIDAD | BLOQUEO
+  +estado: varchar(12)
+  +vence_en: timestamptz
+  +resuelta_en: timestamptz?
+  +resolucion: varchar(500)?
+  +folio: varchar(16) [unique]  ' SD-2026-0031
+  +entrega: varchar(8)?  ' DESCARGA | CORREO (sin SMS: basta la sesión)
+  +usuario_id: bigint
+  +resuelta_por_id: bigint?
+}
+class ReglaUso <<catalogo>> {
+  +clave: varchar(30) [unique]  ' LIMITE_DIARIO, AVISO_TRAS, REVISION_TRAS, ...
+  +valor: int
+}
+class Bitacora <<auditoria>> {
+  +accion: varchar(40)
+  +objeto: varchar(80)
+  +ip: inet
+  +hash_anterior: char(64)
+  +hash: char(64)
+  +usuario_id: bigint
+}
+class Exportacion <<auditoria>> {
+  +codigo: varchar(16) [unique]  ' EXP-2026-0412, se muestra al confirmar
+  +conjunto: varchar(20)  ' CASOS | HISTORIAL | VISITAS | INDICADORES_UV
+  +columnas: text[]
+  +anonimizadas: text[]
+  +omitidas: text[]
+  +filas: int
+  +formato: varchar(10)
+  +nivel: varchar(12)  ' PUBLICO | INTERNO | RESTRINGIDO
+  +filtros: jsonb
+  +motivo: varchar(500)?
+  +usuario_id: bigint
+}
+Usuario "1" -- "0..*" AsignacionRol : tiene
+Rol "1" -- "0..*" AsignacionRol : asigna
+Sector "0..1" -- "0..*" AsignacionRol : limita
+EmpresaContratista "0..1" -- "0..*" AsignacionRol : limita
+UnidadMunicipal "1" -- "0..*" EmpresaContratista : contrata
+Usuario "1" -- "0..*" MembresiaOrganizacion
+Organizacion "1" -- "0..*" MembresiaOrganizacion
+Sector "1" -- "0..*" Organizacion : unidad vecinal
+Categoria "1" -- "0..*" Caso : clasifica
+Categoria "0..1" -- "0..*" PalabraClave : sugiere
+UnidadMunicipal "1" -- "0..*" Categoria : responsable
+Sector "1" -- "0..*" Caso : ubica
+Usuario "1" -- "0..*" Caso : reporta
+Usuario "0..1" -- "0..*" Caso : ingresa (mesón)
+EmpresaContratista "0..1" -- "0..*" Caso : ejecuta
+Caso "0..1" -- "0..*" Caso : duplicado de
+Caso "1" -- "1..*" Evidencia
+Evidencia "1" -- "1..*" ArchivoEvidencia
+Caso "1" -- "0..*" TransicionEstado
+Caso "1" -- "0..*" Hito
+Caso "1" -- "0..*" Encuesta
+Caso "1" -- "0..*" Adhesion
+Caso "1" -- "0..*" Revisita
+Caso "1" -- "0..*" AlertaUrgente
+Caso "1" -- "0..*" Impedimento
+Revisita "0..1" -- "0..1" Caso : genera vinculado
+Usuario "1" -- "0..*" SolicitudDerechos
+Usuario "1" -- "0..*" Bitacora
+Usuario "1" -- "0..*" Exportacion
+@enduml

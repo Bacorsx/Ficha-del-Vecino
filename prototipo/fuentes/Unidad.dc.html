@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Funcionario de unidad: ejecutar y cerrar trabajos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{isLista}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #5A6772; font-weight: 600">Aseo y Ornato · Cuadrilla 2</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 27px; line-height: 1.1">Trabajos derivados</h1>
+</div>
+<div style="margin: 6px 20px 10px; display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="tablist">
+<button role="tab" onClick="{{tabPend}}" style="{{pendTab}}">Por hacer · {{pendCount}}</button>
+<button role="tab" onClick="{{tabDone}}" style="{{doneTab}}">Terminados · {{doneCount}}</button>
+</div>
+<div style="padding: 0 20px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; flex: 1; min-height: 0">
+<sc-for list="{{jobs}}" as="j" hint-placeholder-count="4">
+<button onClick="{{j.open}}" style="border: 1px solid #E2E6EA; background: #fff; border-radius: 14px; padding: 13px 16px; text-align: left; display: flex; flex-direction: column; gap: 6px; color: #14202B">
+<span style="display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="font-weight: 600; font-size: 15.5px">{{j.title}}</span>
+<span style="{{j.chip}}">{{j.state}}</span>
+</span>
+<span style="font-size: 13px; color: #5A6772">{{j.place}} · {{j.folio}}</span>
+<span style="{{j.dueStyle}}">{{j.dueLabel}}</span>
+</button>
+</sc-for>
+<sc-if value="{{emptyDone}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 30px 10px; text-align: center; color: #5A6772; font-size: 14px">Aún no hay trabajos terminados esta semana.</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Trabajos</button>
+</div>
+<div style="padding: 0 20px 10px; display: flex; flex-direction: column; gap: 6px">
+<span style="{{sel.chip}}; align-self: flex-start">{{sel.state}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 13px; color: #5A6772">{{sel.place}} · {{sel.folio}}</span>
+</div>
+<div style="padding: 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="height: 92px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del vecino</div>
+<div style="height: 92px; border-radius: 12px; background: #34495A; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del inspector</div>
+</div>
+<div style="margin: 12px 20px 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<div style="font-weight: 700">Informe del inspector</div>
+<div style="color: #3D4852">{{sel.note}}</div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Gravedad</span><b>{{sel.sev}}</b></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Plazo para resolver</span><b style="{{sel.dueColor}}">{{sel.due}}</b></div>
+</div>
+<div style="flex: 1"></div>
+
+<sc-if value="{{stepProg}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 14px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 8px">
+<label for="dia" style="font-size: 14px; font-weight: 600">¿Cuándo irá la cuadrilla?</label>
+<select id="dia" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 10px; background: #fff; min-height: 46px"><option>Mañana, mar 8 dic · turno AM</option><option>Mar 8 dic · turno PM</option><option>Mié 9 dic · turno AM</option></select>
+<button onClick="{{program}}" style="min-height: 50px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 16px; font-weight: 700">Programar trabajo</button>
+<button onClick="{{toReturn}}" style="border: 0; background: none; color: #9B1C14; font-size: 14px; font-weight: 600; padding: 6px">No corresponde a esta unidad</button>
+</div>
+</sc-if>
+<sc-if value="{{stepStart}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; color: #3D4852">Programado para <b>mar 8 dic, turno AM</b>. El vecino ya fue avisado.</span>
+<button onClick="{{start}}" style="min-height: 50px; border: 0; border-radius: 14px; background: #C2410C; color: #fff; font-size: 16px; font-weight: 700">Llegamos: iniciar trabajo</button>
+</div>
+</sc-if>
+<sc-if value="{{stepFinish}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; color: #3D4852">Trabajo iniciado hoy 09:12 en el lugar (GPS a 9 m del reporte).</span>
+<button onClick="{{toCam}}" style="min-height: 50px; border: 0; border-radius: 14px; background: #1E7A45; color: #fff; font-size: 16px; font-weight: 700">Terminar: sacar foto del después</button>
+</div>
+</sc-if>
+<sc-if value="{{stepDone}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 20px 24px; border-top: 1px solid #E2E6EA; background: #fff; font-size: 14px; font-weight: 600; color: #1E6B3E">Resuelto hoy. Esperando que el vecino confirme.</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isReturn}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{back}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Volver al trabajo</button>
+</div>
+<div style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">Devolver al supervisor</h2>
+<p style="margin: 0; color: #3D4852">El caso vuelve a la bandeja del supervisor para que lo derive a la unidad correcta. El plazo sigue corriendo.</p>
+<span style="font-size: 14px; font-weight: 600">¿A qué unidad debería ir?</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{units}}" as="u" hint-placeholder-count="4">
+<button onClick="{{u.pick}}" style="{{u.style}}">{{u.name}}</button>
+</sc-for>
+</div>
+<label for="mot" style="font-size: 14px; font-weight: 600">Motivo</label>
+<textarea id="mot" rows="3" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; resize: none">El árbol está en un bien nacional de uso público con cableado: lo maneja Alumbrado con la empresa eléctrica.</textarea>
+</div>
+<div style="flex: 1"></div>
+<div style="padding: 16px 20px 24px">
+<button onClick="{{doReturn}}" style="{{retBtn}}">{{retLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCam}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; background: #0E151C; color: #fff; display: flex; flex-direction: column">
+<div style="padding: 20px; display: flex; justify-content: space-between; align-items: center">
+<button onClick="{{back}}" style="border: 0; background: none; color: #fff; font-size: 15px; padding: 10px 4px">Cancelar</button>
+<span style="background: rgba(255,255,255,0.14); border-radius: 20px; padding: 7px 12px; font-size: 13px">A 9 m del reporte · 11:48</span>
+</div>
+<div style="flex: 1; margin: 0 16px; border-radius: 18px; background: #1C2731; border: 1px dashed #3A4A57; display: flex; align-items: center; justify-content: center; color: #9FB0BE; font-size: 14px; text-align: center; padding: 20px">Encuadra el mismo lugar<br>de la foto del vecino</div>
+<p style="margin: 14px 24px 0; text-align: center; font-size: 13px; color: #C9D3DB">La foto del después debe tomarse a menos de 30 m del punto del reporte.</p>
+<div style="padding: 22px 0 30px; display: flex; justify-content: center">
+<button onClick="{{shoot}}" aria-label="Tomar foto del después" style="width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff; background: #1E7A45"></button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isListo}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; padding: 60px 28px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<div style="width: 88px; height: 88px; border-radius: 50%; background: #E3F4EA; display: flex; align-items: center; justify-content: center">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1E7A45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<h2 style="margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">Trabajo resuelto</h2>
+<div style="font-size: 15px; color: #5A6772">{{sel.folio}} · 2 días antes del plazo</div>
+<p style="margin: 6px 0 0; max-width: 300px">El vecino recibe la foto del después y tiene <b>7 días</b> para confirmar o reabrir el caso.</p>
+<p style="margin: 0; max-width: 300px; color: #5A6772; font-size: 14px">Si no responde, se cierra solo. Igual habrá una revisita a los 30 días.</p>
+<div style="flex: 1"></div>
+<button onClick="{{home}}" style="width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 16px; font-weight: 700">Volver a los trabajos</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'lista', tab: 'pend', sel: 'a', step: { b: 'start' }, unit: null, returned: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const DATA = [
+      { id: 'a', title: 'Microbasural en sitio eriazo', place: 'Av. Central con Pasaje 9', folio: 'FV-2026-00437', due: 'Vencido hace 2 días', late: true,
+        sev: 'Alta', note: 'Unos 6 m³ de escombros y bolsas. Se necesita camión tolva. Hay riesgo de roedores.' },
+      { id: 'b', title: 'Pasto alto en bandejón', place: 'Av. Los Pinos 400', folio: 'FV-2026-00490', due: 'Vence jue 10 dic', late: false,
+        sev: 'Media', note: 'Bandejón de 80 m sin corte. Tapa la visibilidad en el cruce peatonal.' },
+      { id: 'c', title: 'Rama caída sobre cables', place: 'Los Aromos 215', folio: 'FV-2026-00502', due: 'Vence vie 11 dic', late: false,
+        sev: 'Alta', note: 'Rama grande apoyada en el tendido. No tocar sin la empresa eléctrica.' },
+      { id: 'd', title: 'Contenedor quemado', place: 'Pasaje 4, Villa El Sol', folio: 'FV-2026-00507', due: 'Vence lun 14 dic', late: false,
+        sev: 'Baja', note: 'Contenedor de 1.100 L inutilizable. Reemplazar.' }
+    ];
+    const stateOf = (id) => s.returned[id] ? 'returned' : (s.step[id] || 'prog');
+    const LBL = { prog: 'Por programar', start: 'Programado', finish: 'En ejecución', done: 'Resuelto', returned: 'Devuelto' };
+    const CH = { prog: 'background: #EEF2F6; color: #3D4852', start: 'background: #E6F0FA; color: #0B4F8A', finish: 'background: #FFF1E6; color: #9A3412',
+      done: 'background: #E3F4EA; color: #1E6B3E', returned: 'background: #E9ECEF; color: #3D4852' };
+    const full = DATA.map((d) => { const st = stateOf(d.id); return { ...d, st, state: LBL[st], chip: chipBase + CH[st] }; });
+    const pend = full.filter((d) => d.st !== 'done' && d.st !== 'returned');
+    const done = full.filter((d) => d.st === 'done' || d.st === 'returned');
+    const list = s.tab === 'pend' ? pend : done;
+    const jobs = list.map((d) => ({ ...d,
+      dueLabel: d.st === 'done' ? 'Resuelto hoy' : d.st === 'returned' ? 'Devuelto al supervisor' : d.due,
+      dueStyle: 'font-size: 12.5px; font-weight: 600; color: ' + (d.late && d.st !== 'done' && d.st !== 'returned' ? '#B42318' : '#5A6772'),
+      open: () => this.setState({ screen: 'detalle', sel: d.id }) }));
+    const sel = full.find((d) => d.id === s.sel);
+    sel.dueColor = sel.late ? 'color: #B42318' : '';
+    const tabStyle = (on) => 'flex: 1; border: 0; border-radius: 9px; padding: 9px; min-height: 42px; font-size: 14px; font-weight: 600; ' +
+      (on ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772');
+    const setStep = (v) => this.setState({ step: { ...s.step, [sel.id]: v } });
+    const UNITS = ['Alumbrado Público', 'Obras', 'Medio Ambiente', 'No sé: que decida el supervisor'];
+    const units = UNITS.map((name) => ({ name,
+      style: 'min-height: 46px; border-radius: 12px; padding: 10px 14px; text-align: left; font-size: 14.5px; font-weight: 600; ' +
+        (s.unit === name ? 'background: #E6F0FA; border: 2px solid #0B5FA5; color: #0B4F8A' : 'background: #fff; border: 1px solid #E2E6EA; color: #14202B'),
+      pick: () => this.setState({ unit: name }) }));
+    return {
+      isLista: s.screen === 'lista', isDet: s.screen === 'detalle', isReturn: s.screen === 'devolver',
+      isCam: s.screen === 'camara', isListo: s.screen === 'listo',
+      tabPend: () => this.setState({ tab: 'pend' }), tabDone: () => this.setState({ tab: 'done' }),
+      pendTab: tabStyle(s.tab === 'pend'), doneTab: tabStyle(s.tab === 'done'),
+      pendCount: pend.length, doneCount: done.length, emptyDone: s.tab === 'done' && done.length === 0,
+      jobs, sel, units,
+      stepProg: sel.st === 'prog', stepStart: sel.st === 'start', stepFinish: sel.st === 'finish', stepDone: sel.st === 'done',
+      program: () => setStep('start'), start: () => setStep('finish'),
+      toCam: () => this.setState({ screen: 'camara' }),
+      shoot: () => this.setState({ screen: 'listo', step: { ...s.step, [sel.id]: 'done' } }),
+      toReturn: () => this.setState({ screen: 'devolver', unit: null }),
+      back: () => this.setState({ screen: 'detalle' }),
+      home: () => this.setState({ screen: 'lista' }),
+      retBtn: 'width: 100%; min-height: 52px; border: 0; border-radius: 14px; color: #fff; font-size: 16px; font-weight: 700; background: ' + (s.unit ? '#B42318' : '#6B7782'),
+      retLabel: s.unit ? 'Devolver con este motivo' : 'Elige una unidad',
+      doReturn: () => { if (s.unit) this.setState({ screen: 'lista', returned: { ...s.returned, [sel.id]: true } }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

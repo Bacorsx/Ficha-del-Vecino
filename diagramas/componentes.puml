@@ -1,0 +1,88 @@
+@startuml
+title Ficha del Vecino - Diagrama de Componentes (Vista de Desarrollo 4+1) v3
+package "Clientes" {
+  [App vecino (PWA)] as PWA
+  package "App terreno (Android, offline)" {
+    [Pantallas inspector / contratista] as AND
+    [Cola local Room (SQLite)] as ROOM
+    [WorkManager: reintentos 30 s, 2 min, 10 min, cada 30 min] as WM
+  }
+  [Panel interno (web)] as PANEL
+  [Mesón OIRS (web)] as MESON
+  [Portal contratistas (móvil web)] as CONTR
+  [Vista pública (solo puntos y cifras)] as PUB
+}
+package "Backend Django" {
+  [API REST (DRF)] as API
+  [Cuentas y RBAC] as RBAC
+  [Casos y estados (devoluciones, pausa, reapertura, vínculos)] as CASOS
+  [Duplicados geoespaciales (ST_DWithin)] as DUP
+  [Diccionario y reglas de uso] as DIC
+  [Evidencias 1..N y visto bueno (por validar / aprobada / devuelta)] as EVI
+  [Sincronización (client_uuid, version, desfase de reloj)] as SYNC
+  [Asignación] as ASIG
+  [Alerta urgente / central de turno] as URG
+  [Hitos y encuesta] as HIT
+  [Notificaciones] as NOTI
+  [Mapas (PostGIS)] as GIS
+  [Reportes y exportes] as REP
+  [Derechos ARCO y anonimización] as ARCO
+  [Auditoría (cadena de hash)] as AUD
+  [Worker Celery] as WRK
+}
+package "Infraestructura" {
+  database "PostgreSQL + PostGIS" as DB
+  [Almacenamiento privado de evidencias] as S3
+  [Almacenamiento público (solo aprobadas)] as S3P
+  [Redis] as REDIS
+  [KMS (llaves de datos)] as KMS
+  [Secrets Manager (pepper HMAC)] as SM
+}
+package "Externos" {
+  [SMS / ClaveÚnica] as IDP
+  [Push (FCM)] as FCM
+  [Llamada automática (voz)] as VOZ
+  [Teselas OSM] as OSM
+}
+PWA --> API : HTTPS
+AND --> ROOM : guarda primero
+ROOM --> WM
+WM --> API : HTTPS (sincroniza)
+PANEL --> API : HTTPS
+MESON --> API : HTTPS
+CONTR --> API : HTTPS
+PUB --> API : HTTPS (solo lectura)
+API --> RBAC
+API --> CASOS
+API --> EVI
+API --> SYNC
+API --> DIC
+API --> ASIG
+API --> GIS
+API --> REP
+API --> ARCO
+CASOS --> DUP
+DUP --> GIS
+CASOS --> URG
+CASOS --> HIT
+SYNC --> CASOS : aplica o rechaza por versión (conflicto: se informa y conserva ambos)
+EVI --> CASOS : solo evidencia aprobada permite Resuelto
+CASOS --> AUD
+EVI --> S3 : URLs firmadas
+EVI --> S3P : tras aprobación humana
+CASOS --> DB
+GIS --> DB
+RBAC --> IDP
+RBAC --> KMS : cifra RUT
+RBAC --> SM : HMAC RUT
+ARCO --> KMS
+API --> REDIS : encola
+WRK --> REDIS
+WRK --> NOTI
+URG --> NOTI : SMS + llamada + push
+NOTI --> FCM
+NOTI --> IDP
+NOTI --> VOZ
+WRK --> S3 : difumina rostros y patentes
+PANEL ..> OSM
+@enduml

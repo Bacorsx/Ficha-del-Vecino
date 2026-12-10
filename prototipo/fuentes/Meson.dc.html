@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mesón OIRS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Mesón OIRS</span></span>
+<span style="display: flex; gap: 14px; align-items: center"><span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Atención presencial y telefónica · L. Soto</span><a href="Acceso.dc.html" style="color: #fff; font-size: 13px; font-weight: 600">Salir</a></span>
+</div>
+</div>
+<div style="max-width: 1360px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.1">Ingresar un caso por mesón o teléfono</h1>
+<span style="color: #5A6772">Para vecinos sin celular o que prefieren venir. El caso sigue el mismo camino que uno de la app; el inspector siempre lo verifica en terreno.</span>
+</div>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start">
+<div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 50%; background: #14202B; color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center">1</span>¿Cómo llegó el vecino?</h2>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{canales}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 50%; background: #14202B; color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center">2</span>Vecino</h2>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 220px">RUT<input value="12.345.678-5" style="min-height: 46px; border: 1px solid #9AA6B1; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; background: #fff"></label>
+<button onClick="{{toggleCuenta}}" style="min-height: 46px; border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700; padding: 0 14px">{{cuentaBtn}}</button>
+</div>
+<div style="{{vecBox}}">{{vecText}}</div>
+<sc-if value="{{sinCuenta}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; font-weight: 600">¿Cómo le avisamos los avances?</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{avisos}}" as="a" hint-placeholder-count="3"><button onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="{{a.style}}">{{a.label}}</button></sc-for></div>
+</sc-if>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 50%; background: #14202B; color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center">3</span>¿Dónde está el problema?</h2>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 280px">Dirección o referencia<input value="Pasaje Los Lirios 245, frente a la sede vecinal" style="min-height: 46px; border: 1px solid #9AA6B1; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; background: #fff"></label>
+<button onClick="{{locate}}" style="min-height: 46px; border: 0; border-radius: 10px; background: #14202B; color: #fff; font-weight: 700; padding: 0 14px">{{locLabel}}</button>
+</div>
+<sc-if value="{{located}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+<svg viewBox="0 0 260 120" role="img" aria-label="Mapa con el punto ubicado por dirección" style="width: 260px; max-width: 100%; height: auto; border-radius: 10px; background: #EEF2F6"><path d="M0,44 L260,38 M0,92 L260,96 M90,0 L96,120 M190,0 L184,120" stroke="#fff" stroke-width="8" fill="none"></path><circle cx="140" cy="66" r="26" fill="#0B5FA5" fill-opacity="0.1" stroke="#0B5FA5" stroke-dasharray="4 3"></circle><circle cx="140" cy="66" r="8" fill="#C2410C" stroke="#fff" stroke-width="2"></circle></svg>
+<span style="font-size: 13.5px; color: #3D4852; flex: 1 1 220px">UV 9 · Sector Sur · ubicado por dirección (±30 m). Puede arrastrar el punto si el vecino indica otro lugar.</span>
+</div>
+</sc-if>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 50%; background: #14202B; color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center">4</span>¿Qué problema es?</h2>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{cats}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Lo que cuenta el vecino<textarea rows="2" style="border: 1px solid #9AA6B1; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; resize: vertical">Hace una semana no prende la luminaria; los adultos mayores no salen de noche.</textarea></label>
+<button onClick="{{attach}}" style="align-self: flex-start; min-height: 42px; border: 1px dashed #9DBBD8; border-radius: 10px; background: #fff; color: #0B4F8A; font-weight: 700; padding: 0 14px">{{attachLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">Fotos o documentos que trae el vecino quedan marcados “sin GPS”: sirven de referencia, no como prueba.</span>
+</div>
+</div>
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">Antes de ingresar</h2>
+<sc-if value="{{showDup}}" hint-placeholder-val="{{ false }}">
+<div style="background: #E6F0FA; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 6px"><b>Hay un caso abierto igual a 22 m</b><span>FV-2026-00502 · Luminaria apagada · Verificado · 3 vecinos</span><button onClick="{{join}}" style="align-self: flex-start; min-height: 40px; border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 0 12px">Sumar a este vecino a ese caso</button></div>
+</sc-if>
+<span style="font-size: 13.5px; color: #3D4852">Este RUT lleva <b>0 de 3</b> reportes hoy. El límite es por vecino, venga por la app o por mesón.</span>
+<span style="font-size: 13.5px; color: #3D4852">Quedará con origen <b>{{origen}}</b> y con tu usuario como quien lo ingresó.</span>
+<button onClick="{{submit}}" style="min-height: 50px; border: 0; border-radius: 12px; background: {{submitBg}}; color: #fff; font-weight: 700; font-size: 16px">{{submitLabel}}</button>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">Ingresados hoy en mesón · 6</h2>
+<sc-for list="{{hoy}}" as="h" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; border-top: 1px solid #EEF1F4; padding-top: 8px"><span><b>{{h.f}}</b> · {{h.c}}</span><span style="color: #5A6772">{{h.o}}</span></div></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 640px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">{{doneTitle}}</h2>
+<span style="color: #3D4852">{{doneText}}</span>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button style="min-height: 46px; border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 0 16px">Imprimir comprobante</button>
+<button onClick="{{again}}" style="min-height: 46px; border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 0 16px">Ingresar otro caso</button>
+</div>
+</div>
+</sc-if>
+<span style="font-size: 12.5px; color: #5A6772">Personas, direcciones y folios de ejemplo.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { canal: 'PRESENCIAL', sinCuenta: false, aviso: 'SMS', located: false, cat: 'Alumbrado', attached: false, done: false, joined: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const chip = (on) => 'min-height: 40px; border-radius: 20px; padding: 6px 14px; font-size: 14px; font-weight: 600; ' + (on ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8');
+    const mk = (arr, key) => arr.map(([v, label]) => ({ label, on: s[key] === v ? 'true' : 'false', style: chip(s[key] === v), pick: () => this.setState({ [key]: v }) }));
+    const ready = s.located && !!s.cat;
+    return {
+      canales: mk([['PRESENCIAL', 'Vino a la oficina'], ['TELEFONO', 'Llamó por teléfono'], ['CORREO', 'Escribió un correo']], 'canal'),
+      avisos: mk([['SMS', 'SMS a su celular'], ['LLAMADA', 'Llamada telefónica'], ['RETIRA', 'Vuelve a la oficina']], 'aviso'),
+      cats: mk([['Alumbrado', 'Alumbrado público'], ['Basura', 'Basura'], ['Veredas', 'Veredas y calles'], ['Verdes', 'Árboles y áreas verdes'], ['Plagas', 'Plagas'], ['Animales', 'Animales'], ['Otro', 'Otro']], 'cat'),
+      sinCuenta: s.sinCuenta, toggleCuenta: () => this.setState({ sinCuenta: !s.sinCuenta }),
+      cuentaBtn: s.sinCuenta ? 'Ver vecino con cuenta' : 'Probar: vecino sin cuenta',
+      vecText: s.sinCuenta ? 'Sin cuenta en la app. Se crea un registro de vecino con su RUT y un medio de aviso; si después baja la app, verá este caso.' : 'M. González · tiene cuenta en la app · le llegarán los avisos por SMS como siempre.',
+      vecBox: 'border-radius: 10px; padding: 10px 12px; font-size: 13.5px; ' + (s.sinCuenta ? 'background: #FFF8E1; color: #4A3B00' : 'background: #E3F4EA; color: #1E6B3E'),
+      located: s.located, locate: () => this.setState({ located: true }), locLabel: s.located ? 'Ubicado' : 'Ubicar en el mapa',
+      attach: () => this.setState({ attached: !s.attached }), attachLabel: s.attached ? '✓ 1 foto del vecino (sin GPS)' : 'Adjuntar foto o documento (opcional)',
+      showDup: s.located && s.cat === 'Alumbrado', join: () => this.setState({ done: true, joined: true }),
+      origen: s.canal, submitBg: ready ? '#C2410C' : '#6B7782', submitLabel: ready ? 'Ingresar caso' : 'Falta ubicar el lugar',
+      submit: () => { if (ready) this.setState({ done: true, joined: false }); },
+      notDone: !s.done, done: s.done,
+      doneTitle: s.joined ? 'Vecino sumado a FV-2026-00502' : 'Caso FV-2026-00513 ingresado',
+      doneText: s.joined ? 'No se creó un caso nuevo. El vecino recibirá los avisos de ese caso por ' + (s.sinCuenta ? ({ SMS: 'SMS', LLAMADA: 'llamada', RETIRA: 'la oficina' })[s.aviso] : 'SMS') + '.'
+        : 'Origen ' + s.canal + '. Queda en la bandeja del Sector Sur para verificación en terreno. Entregue el comprobante con el folio: con él puede consultar en la vista pública o llamando a la OIRS.',
+      again: () => this.setState({ done: false, located: false, attached: false, joined: false }),
+      hoy: [{ f: 'FV-2026-00509', c: 'Basura', o: 'Presencial' }, { f: 'FV-2026-00507', c: 'Veredas y calles', o: 'Teléfono' }, { f: 'FV-2026-00505', c: 'Árboles', o: 'Presencial' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administración del sistema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+td,th{padding:10px 12px;border-bottom:1px solid #E2E6EA;text-align:left;white-space:nowrap}
+th{font-size:12.5px;color:#5A6772;font-weight:600}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Administración</span></span>
+<span style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Administrador · Informática municipal</span><a href="Acceso.dc.html" style="color: #fff; font-weight: 600; font-size: 14px; padding: 6px 2px">Salir</a></span>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.1">Administración del sistema</h1>
+<span style="color: #5A6772; font-size: 14px">Usuarios, juntas de vecinos, categorías y plazos. Cada cambio queda en la bitácora que revisa el auditor.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #D5DBE0" role="tablist" aria-label="Secciones">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{isUsers}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<div style="flex: 999 1 640px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+<h2 style="margin: 0; font-size: 17px">Usuarios internos <span style="font-weight: 400; color: #5A6772; font-size: 14px">· {{userCount}}</span></h2>
+<button onClick="{{openForm}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 42px">Nuevo usuario</button>
+</div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Nombre</th><th>Rol</th><th>Alcance</th><th>Segundo factor</th><th>Último ingreso</th><th>Estado</th><th></th></tr></thead>
+<tbody>
+<sc-for list="{{users}}" as="u" hint-placeholder-count="7">
+<tr><td style="font-weight: 600">{{u.name}}</td><td>{{u.role}}</td><td>{{u.scope}}</td><td><span style="{{u.mfaStyle}}">{{u.mfa}}</span></td><td style="color: #5A6772">{{u.last}}</td><td><span style="{{u.chip}}">{{u.state}}</span></td>
+<td><span style="display: inline-flex; gap: 6px"><button onClick="{{u.edit}}" style="border: 1px solid #0B5FA5; color: #0B5FA5; background: #fff; border-radius: 8px; padding: 6px 12px; min-height: 36px; font-weight: 600">Editar</button><button onClick="{{u.toggle}}" style="border: 1px solid #C9D1D8; color: #14202B; background: #fff; border-radius: 8px; padding: 6px 12px; min-height: 36px; font-weight: 600">{{u.action}}</button></span></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{edMsg}}" hint-placeholder-val="{{ false }}"><div style="background: #E3F4EA; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #1E6B3E">{{edMsg}}</div></sc-if>
+<span style="font-size: 12.5px; color: #5A6772">Los usuarios no se borran: se desactivan, para no perder quién hizo cada acción.</span>
+</div>
+
+<sc-if value="{{editOpen}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1 1 340px; min-width: 0; background: #fff; border: 2px solid #0B5FA5; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Editar ficha · {{ed.name}}</h2>
+<span style="font-size: 13.5px; color: #5A6772">{{ed.mail}} · último ingreso {{ed.last}}</span>
+<span style="font-size: 13px; font-weight: 600">Rol</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{edRoles}}" as="r" hint-placeholder-count="5"><button onClick="{{r.pick}}" style="{{r.style}}">{{r.name}}</button></sc-for>
+</div>
+<span style="font-size: 13px; font-weight: 600">Alcance</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{edScopes}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.name}}</button></sc-for>
+</div>
+<div style="{{edRuleBox}}">{{edRuleText}}</div>
+<button onClick="{{resetMfa}}" style="{{mfaBtn}}">{{mfaLabel}}</button>
+<div style="display: flex; gap: 8px">
+<button onClick="{{saveEdit}}" style="{{edSaveStyle}}">Guardar cambios</button>
+<button onClick="{{closeEdit}}" style="border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 10px 14px; min-height: 44px">Cancelar</button>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Cambiar el rol cierra las sesiones abiertas de la persona. Queda en la bitácora con tu usuario.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1 1 340px; min-width: 0; background: #fff; border: 2px solid #0B5FA5; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Nuevo usuario interno</h2>
+<label for="nm" style="font-size: 13px; font-weight: 600">Nombre completo</label>
+<input id="nm" value="Daniela Herrera" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 10px; min-height: 42px; box-sizing: border-box">
+<label for="ml" style="font-size: 13px; font-weight: 600">Correo institucional</label>
+<input id="ml" value="dherrera@municipio.cl" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 10px; min-height: 42px; box-sizing: border-box">
+<span style="font-size: 13px; font-weight: 600">Rol</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="5">
+<button onClick="{{r.pick}}" style="{{r.style}}">{{r.name}}</button>
+</sc-for>
+</div>
+<label for="al" style="font-size: 13px; font-weight: 600">Alcance</label>
+<select id="al" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; background: #fff; min-height: 42px"><option>Sector Norte (UV 9 a 14)</option><option>Sector Sur (UV 1 a 8)</option><option>Toda la comuna</option></select>
+<div style="{{ruleBox}}">{{ruleText}}</div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{save}}" style="{{saveStyle}}">Crear y enviar invitación</button>
+<button onClick="{{closeForm}}" style="border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 10px 14px; min-height: 44px">Cancelar</button>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">La persona define su clave y activa el segundo factor en su primer ingreso.</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isJuntas}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 17px">Dirigentes por validar</h2>
+<span style="font-size: 13.5px; color: #5A6772">Se revisa el certificado de vigencia de la directiva (Ley 19.418) antes de dar acceso a los casos del sector.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px">
+<sc-for list="{{juntas}}" as="j" hint-placeholder-count="3">
+<div style="border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start">
+<span style="font-weight: 700">{{j.org}}</span>
+<span style="{{j.chip}}">{{j.state}}</span>
+</div>
+<span style="font-size: 13.5px; color: #5A6772">{{j.who}} · {{j.cargo}} · {{j.uv}}</span>
+<span style="font-size: 13.5px">Certificado: <b>{{j.cert}}</b></span>
+<span style="{{j.warnStyle}}">{{j.warn}}</span>
+<sc-if value="{{j.pending}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px">
+<button onClick="{{j.ok}}" style="flex: 1; border: 0; border-radius: 10px; background: #1E7A45; color: #fff; font-weight: 700; padding: 9px; min-height: 42px">Aprobar</button>
+<button onClick="{{j.no}}" style="flex: 1; border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700; padding: 9px; min-height: 42px">Rechazar</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCats}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+<h2 style="margin: 0; font-size: 17px">Categorías y plazos</h2>
+<span style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; color: #5A6772">Los plazos nuevos rigen solo para casos que ingresen después del cambio.</span><button onClick="{{openCat}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 9px 14px; min-height: 42px">Nueva categoría</button></span>
+</div>
+<sc-if value="{{catFormOpen}}" hint-placeholder-val="{{ false }}">
+<div style="border: 2px solid #0B5FA5; border-radius: 14px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 220px">Nombre que verá el vecino<input value="{{ncName}}" onInput="{{onNcName}}" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 10px; min-height: 42px; box-sizing: border-box; font-weight: 400"></label>
+<span style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Unidad responsable<span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ncUnits}}" as="n" hint-placeholder-count="4"><button onClick="{{n.pick}}" style="{{n.style}}">{{n.name}}</button></sc-for></span></span>
+<button onClick="{{addCat}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 42px">Agregar</button>
+<button onClick="{{closeCat}}" style="border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 10px 14px; min-height: 42px">Cancelar</button>
+<span style="flex-basis: 100%; font-size: 12.5px; color: #5A6772">Parte oculta para los vecinos, con plazos de 72 horas y 10 días. Actívala en la columna "Visible para vecinos" cuando la unidad esté lista.</span>
+</div>
+</sc-if>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Categoría</th><th>Unidad responsable</th><th style="text-align: right">Plazo para verificar</th><th style="text-align: right">Plazo para resolver</th><th style="text-align: right">Revisita</th><th>Visible para vecinos</th></tr></thead>
+<tbody>
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+<tr><td style="font-weight: 600">{{c.name}}</td><td>{{c.unit}}</td>
+<td style="text-align: right"><span style="display: inline-flex; gap: 6px; align-items: center"><button onClick="{{c.minus}}" aria-label="Menos horas" style="width: 30px; height: 30px; border: 1px solid #C9D1D8; border-radius: 8px; background: #fff">−</button><b style="min-width: 44px; text-align: center; font-variant-numeric: tabular-nums">{{c.hours}} h</b><button onClick="{{c.plus}}" aria-label="Más horas" style="width: 30px; height: 30px; border: 1px solid #C9D1D8; border-radius: 8px; background: #fff">+</button></span></td>
+<td style="text-align: right; font-variant-numeric: tabular-nums">{{c.days}} días</td><td style="text-align: right">7 y 30 días</td><td><button onClick="{{c.toggleVis}}" aria-label="Cambiar visibilidad para vecinos" style="{{c.chip}}; border: 0; min-height: 32px; cursor: pointer">{{c.vis}}</button></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{catChanged}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #FFF6E5; border: 1px solid #F3D9A4; border-radius: 12px; padding: 10px 14px; font-size: 14px">
+<span style="flex: 1 1 300px">Cambiaste plazos. Se guardarán con tu usuario y quedarán en la bitácora.</span>
+<button onClick="{{saveCats}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 9px 14px; min-height: 40px">Guardar cambios</button>
+</div>
+</sc-if>
+<sc-if value="{{catSaved}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; font-weight: 600; color: #1E6B3E">Plazos guardados.</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isRules}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<div style="flex: 1 1 440px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Límites y restricciones</h2>
+<span style="font-size: 13px; color: #5A6772">Se cuentan por RUT. Sumarse a un caso que ya existe no cuenta en el límite.</span>
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid #EEF1F4; padding-top: 10px">
+<span style="display: flex; flex-direction: column; min-width: 0"><b style="font-size: 14px">{{r.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{r.help}}</span></span>
+<span style="display: inline-flex; gap: 6px; align-items: center; flex: none"><button onClick="{{r.minus}}" aria-label="Menos" style="width: 36px; height: 36px; border: 1px solid #C9D1D8; border-radius: 8px; background: #fff; font-size: 18px">−</button><b style="min-width: 74px; text-align: center; font-variant-numeric: tabular-nums">{{r.val}}</b><button onClick="{{r.plus}}" aria-label="Más" style="width: 36px; height: 36px; border: 1px solid #C9D1D8; border-radius: 8px; background: #fff; font-size: 18px">+</button></span>
+</div>
+</sc-for>
+<div style="font-size: 13px; color: #3D4852; background: #EEF2F6; border-radius: 12px; padding: 10px 12px">Ninguna cuenta se elimina en forma automática. La suspensión por mal uso deliberado (fotos ajenas, insultos, datos falsos) la decide la jefatura, se informa al vecino con el motivo y queda en la bitácora del auditor.</div>
+<sc-if value="{{rulesChanged}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #FFF6E5; border: 1px solid #F3D9A4; border-radius: 12px; padding: 10px 14px; font-size: 14px">
+<span style="flex: 1 1 260px">Los vecinos verán el cambio desde mañana. Quedará en la bitácora.</span>
+<button onClick="{{saveRules}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 9px 14px; min-height: 40px">Guardar reglas</button>
+</div>
+</sc-if>
+<sc-if value="{{rulesSaved}}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 600; color: #1E6B3E">Reglas guardadas.</div></sc-if>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap"><h2 style="margin: 0; font-size: 17px">Lo que escriben en “Otro”</h2><span style="font-size: 12.5px; color: #5A6772">Último mes · se revisa cada mes</span></div>
+<span style="font-size: 13px; color: #5A6772">Si un tema se repite, agrégalo como palabra del buscador o como categoría nueva.</span>
+<sc-for list="{{otros}}" as="o" hint-placeholder-count="4">
+<div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid #EEF1F4; padding-top: 10px; flex-wrap: wrap">
+<span style="display: flex; flex-direction: column; min-width: 0; flex: 1 1 220px"><b style="font-size: 14px">“{{o.text}}” · {{o.n}} veces</b><span style="font-size: 12.5px; color: #5A6772">{{o.sug}}</span></span>
+<button onClick="{{o.act}}" style="{{o.style}}">{{o.label}}</button>
+</div>
+</sc-for>
+<a href="Diccionario.dc.html" style="font-weight: 600; font-size: 14px; padding: 6px 0">Ver el diccionario completo de problemas y palabras</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSec}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 420px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Sectores y unidades vecinales</h2>
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Sector</th><th>Unidades vecinales</th><th>Supervisor</th><th style="text-align: right">Inspectores</th></tr></thead>
+<tbody>
+<sc-for list="{{secs}}" as="x" hint-placeholder-count="3">
+<tr><td style="font-weight: 600">{{x.name}}</td><td>{{x.uv}}</td>
+<td><button onClick="{{x.cycle}}" aria-label="Cambiar supervisor" style="{{x.supStyle}}">{{x.sup}} ▾</button></td>
+<td style="text-align: right"><span style="display: inline-flex; gap: 6px; align-items: center"><button onClick="{{x.minus}}" aria-label="Un inspector menos" style="width: 36px; height: 36px; border: 1px solid #C9D1D8; border-radius: 8px; background: #fff">−</button><b style="min-width: 22px; text-align: center">{{x.ins}}</b><button onClick="{{x.plus}}" aria-label="Un inspector más" style="width: 36px; height: 36px; border: 1px solid #C9D1D8; border-radius: 8px; background: #fff">+</button></span></td></tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{secChanged}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #FFF6E5; border: 1px solid #F3D9A4; border-radius: 12px; padding: 10px 14px; font-size: 14px">
+<span style="flex: 1 1 260px">{{secMsg}}</span>
+<button onClick="{{saveSec}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 9px 14px; min-height: 40px">Guardar</button>
+</div>
+</sc-if>
+<sc-if value="{{secSaved}}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 600; color: #1E6B3E">Sectores guardados. Los casos abiertos conservan su inspector actual.</div></sc-if>
+<span style="font-size: 12.5px; color: #5A6772">Los límites de cada unidad vecinal se cargan desde el archivo oficial de la Dirección de Obras (GeoJSON o Shapefile).</span>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Unidades municipales que resuelven</h2>
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Unidad</th><th>Jefatura</th><th style="text-align: right">Casos abiertos</th><th>Recibe casos</th></tr></thead>
+<tbody>
+<sc-for list="{{units}}" as="n" hint-placeholder-count="4">
+<tr><td style="font-weight: 600">{{n.name}}</td><td>{{n.boss}}</td><td style="text-align: right">{{n.open}}</td><td><button onClick="{{n.toggle}}" style="{{n.chip}}; border: 0; min-height: 32px; cursor: pointer">{{n.on}}</button></td></tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{canAddUnit}}" hint-placeholder-val="{{ true }}"><button onClick="{{addUnit}}" style="align-self: flex-start; border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700; padding: 9px 14px; min-height: 42px">Agregar unidad: Tránsito</button></sc-if>
+<span style="font-size: 12.5px; color: #5A6772">Una unidad que no recibe casos deja de aparecer al derivar. Sus casos abiertos siguen con ella hasta cerrarse.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isFotos}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 17px">Fotos antes de salir del municipio</h2>
+<span style="font-size: 13.5px; color: #5A6772">El sistema difumina rostros y patentes, pero los detectores fallan con ángulos y reflejos. Por eso <b>ninguna foto sale del municipio sin que una persona la apruebe</b>, aunque el detector esté seguro. Las fotos que toma el vecino nunca se publican: solo las del inspector o del después.</span>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #F6F7F9; border-radius: 12px; padding: 10px 12px">
+<b style="font-size: 14px">La vista pública muestra:</b>
+<sc-for list="{{pubPols}}" as="p" hint-placeholder-count="2"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.label}}</button></sc-for>
+<span style="font-size: 12.5px; color: #5A6772; flex-basis: 100%">{{pubPolText}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px">
+<sc-for list="{{photos}}" as="f" hint-placeholder-count="3">
+<div style="border: 1px solid #E2E6EA; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div style="{{f.frame}}">
+<div style="position: absolute; left: 14%; top: 22%; width: 44px; height: 44px; border-radius: 50%; background: #C99A7A"></div>
+<div style="position: absolute; left: 11%; top: 46%; width: 62px; height: 80px; border-radius: 18px 18px 0 0; background: #3E5C8A"></div>
+<div style="position: absolute; right: 8%; bottom: 12%; width: 150px; height: 64px; border-radius: 14px; background: #8E2F2F"></div>
+<div style="position: absolute; right: 22%; bottom: 16%; background: #fff; color: #14202B; font-size: 12.5px; font-weight: 700; padding: 2px 6px; border-radius: 3px; letter-spacing: 1px">KL·ZB·42</div>
+<div style="{{f.faceBox}}"><span style="{{f.tag}}">{{f.faceLabel}}</span></div>
+<div style="{{f.plateBox}}"><span style="{{f.tag}}">{{f.plateLabel}}</span></div>
+</div>
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-size: 14.5px">{{f.title}}</b><span style="{{f.chip}}">{{f.state}}</span></div>
+<span style="font-size: 13px; color: #5A6772">{{f.where}}</span>
+<span style="{{f.warnStyle}}">{{f.warn}}</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button onClick="{{f.pub}}" style="flex: 1; border: 0; border-radius: 10px; background: #1E7A45; color: #fff; font-weight: 700; padding: 8px; min-height: 40px">Publicar</button>
+<button onClick="{{f.hide}}" style="flex: 1; border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700; padding: 8px; min-height: 40px">No publicar</button>
+<button onClick="{{f.reveal}}" style="flex-basis: 100%; border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 8px; min-height: 40px">{{f.revealLabel}}</button>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Dentro del municipio el inspector y la unidad ven la foto original. Ver el original desde aquí queda en la bitácora.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isMarca}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<div style="flex: 1 1 380px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 17px">Imagen del municipio</h2>
+<span style="font-size: 13px; font-weight: 600">Logo</span>
+<button onClick="{{toggleLogo}}" style="{{logoBox}}">{{logoLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">SVG o PNG con fondo transparente. Se muestra en el encabezado de la app, la vista pública y los informes PDF.</span>
+<span style="font-size: 13px; font-weight: 600">Color principal</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{swatches}}" as="w" hint-placeholder-count="4"><button onClick="{{w.pick}}" style="{{w.style}}"><span style="{{w.dot}}"></span>{{w.name}}</button></sc-for>
+</div>
+<div style="{{contrastBox}}">{{contrastText}}</div>
+<span style="font-size: 12.5px; color: #5A6772">El naranjo del botón "Reportar con una foto" no cambia: así el vecino siempre reconoce la acción principal. Solo se aceptan colores con contraste suficiente sobre blanco.</span>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Vista previa</h2>
+<div style="border: 1px solid #E2E6EA; border-radius: 14px; overflow: hidden; max-width: 360px">
+<div style="background: #fff; border-bottom: 1px solid #E2E6EA; padding: 12px 14px; display: flex; gap: 10px; align-items: center">
+<span style="{{logoMini}}">{{logoMiniText}}</span><b style="font-size: 14px">Ficha del Vecino</b>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #F6F7F9">
+<span style="font-weight: 700; font-size: 17px">Ratas en la plaza</span>
+<span style="{{prevChip}}">Verificado</span>
+<span style="{{prevLink}}">Ver el seguimiento</span>
+<span style="{{prevBtn}}">Confirmar</span>
+<span style="background: #C2410C; color: #fff; border-radius: 12px; padding: 12px; text-align: center; font-weight: 700">Reportar con una foto</span>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<span style="font-size: 12.5px; color: #5A6772">Personas, correos y cifras de ejemplo.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'users', off: { u6: true }, form: false, role: 'Inspector', created: false,
+      juntas: {}, hours: {}, catSaved: false, edit: null, edRole: '', edScope: '', mfaReset: false, over: {}, edMsg: '',
+      catForm: false, ncName: 'Animales sueltos', ncUnit: 'Medio Ambiente', newCat: false, vis: {},
+      sec: {}, secSaved: false, unitOff: {}, unitAdded: false, ph: {}, rev: {}, brand: 0, logo: false, rv: {}, rulesSaved: false, otroDone: {}, pubPol: 'puntos' };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+
+    const RDEF = [
+      ['daily', 'Reportes por día', 'Por vecino; vuelve a cero a medianoche', 3, 1, 10, ' al día'],
+      ['warn', 'Aviso amistoso', 'Reportes que no procedieron en 30 días', 3, 2, 10, ''],
+      ['review', 'Revisión previa', 'Desde cuántos no procede un funcionario revisa antes de abrir', 5, 3, 15, ''],
+      ['rdays', 'Duración de la revisión previa', 'Luego vuelve a la normalidad', 30, 7, 90, ' días'],
+      ['repeat', 'Bloqueo de repetidos', 'Mismo problema a menos de 50 m de uno que no procedió', 30, 0, 90, ' días']
+    ];
+    const rules = RDEF.map(([k, name, help, def, min, max, unit]) => {
+      const v = s.rv[k] !== undefined ? s.rv[k] : def;
+      const step = (k === 'rdays' || k === 'repeat') ? 7 : 1;
+      const set = (nv) => this.setState({ rv: { ...s.rv, [k]: Math.max(min, Math.min(max, nv)) }, rulesSaved: false });
+      return { name, help, val: (k === 'repeat' && v === 0) ? 'Apagado' : v + unit, minus: () => set(v - step), plus: () => set(v + step) };
+    });
+    const OT = [['Perros sueltos en la multicancha', 14, 'Ya existe: Animales en la calle. Agregar “multicancha” como palabra.', 'Agregar palabra'],
+      ['Paradero sin techo', 9, 'No existe. Propuesta: categoría nueva “Paraderos”, unidad Tránsito.', 'Crear categoría'],
+      ['Cables colgando del poste', 5, 'Ya existe: Alumbrado público. Agregar “cable” como palabra.', 'Agregar palabra'],
+      ['Reja caída en la plaza', 3, 'Ya existe: Árboles y áreas verdes. Agregar “reja”.', 'Agregar palabra']];
+    const otros = OT.map(([text, n, sug, label], i) => { const done = !!s.otroDone[i]; return { text, n, sug,
+      label: done ? 'Hecho' : label, act: () => this.setState({ otroDone: { ...s.otroDone, [i]: true } }),
+      style: 'border-radius: 10px; font-weight: 700; padding: 8px 14px; min-height: 40px; ' + (done ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #fff; color: #0B5FA5; border: 1px solid #0B5FA5') }; });
+    const TABS = [['users', 'Usuarios y roles'], ['juntas', 'Juntas de vecinos'], ['cats', 'Categorías y plazos'], ['sec', 'Sectores y unidades'], ['fotos', 'Fotos públicas'], ['marca', 'Imagen del municipio'], ['rules', 'Reglas de uso']];
+    const tabs = TABS.map(([k, name]) => ({ name,
+      style: 'border: 0; background: none; padding: 12px 16px; min-height: 46px; font-weight: 600; margin-bottom: -1px; ' +
+        (s.tab === k ? 'color: #0B5FA5; border-bottom: 3px solid #0B5FA5' : 'color: #5A6772; border-bottom: 3px solid transparent'),
+      pick: () => this.setState({ tab: k }) }));
+    const USERS = [
+      { id: 'u1', name: 'C. Fuentes', role: 'Supervisor', scope: 'Sector Norte', mfa: true, last: 'hoy 09:30' },
+      { id: 'u2', name: 'R. Tapia', role: 'Supervisor', scope: 'Sector Sur', mfa: true, last: '3 dic 22:41' },
+      { id: 'u3', name: 'J. Muñoz', role: 'Inspector', scope: 'Sector Norte', mfa: true, last: 'hoy 08:02' },
+      { id: 'u4', name: 'P. Rojas', role: 'Funcionaria de unidad', scope: 'Aseo y Ornato', mfa: true, last: '6 dic 11:15' },
+      { id: 'u5', name: 'M. Lagos', role: 'Directivo', scope: 'Toda la comuna', mfa: true, last: '6 dic 17:02' },
+      { id: 'u6', name: 'S. Vera', role: 'Inspector', scope: 'Sector Sur', mfa: false, last: '2 oct' },
+      { id: 'u7', name: 'E. Contreras', role: 'Auditor', scope: 'Dirección de Control', mfa: true, last: 'hoy 10:14' },
+      { id: 'u8', name: 'L. Soto', role: 'Mesón OIRS', scope: 'Oficina central', mfa: true, last: 'hoy 09:02' },
+      { id: 'u9', name: 'Luminotecnia Sur SpA', role: 'Contratista', scope: 'Contrato Alumbrado 2026 · vence 31 dic', mfa: true, last: 'ayer 19:42' }
+    ];
+    USERS.forEach((u) => { const o = s.over[u.id]; if (o) { u.role = o.role; u.scope = o.scope; if (o.mfa) u.mfa = false; } });
+    if (s.created) USERS.unshift({ id: 'u0', name: 'Daniela Herrera', role: s.role, scope: 'Sector Norte', mfa: false, last: 'Invitación enviada' });
+    const users = USERS.map((u) => {
+      const off = !!s.off[u.id];
+      return { ...u,
+        mfa: u.mfa ? 'Activo' : 'Pendiente',
+        mfaStyle: 'font-size: 13px; font-weight: 600; color: ' + (u.mfa ? '#1E6B3E' : '#9A3412'),
+        state: off ? 'Desactivado' : 'Activo',
+        chip: chipBase + (off ? 'background: #E9ECEF; color: #3D4852' : 'background: #E3F4EA; color: #1E6B3E'),
+        action: off ? 'Reactivar' : 'Desactivar',
+        toggle: () => this.setState({ off: { ...s.off, [u.id]: !off } }),
+        edit: () => this.setState({ edit: u.id, edRole: u.role, edScope: u.scope, mfaReset: false, form: false, edMsg: '' }) };
+    });
+    const ROLES = ['Inspector', 'Supervisor', 'Funcionario de unidad', 'Mesón OIRS', 'Contratista', 'Directivo', 'Auditor'];
+    const roles = ROLES.map((name) => ({ name,
+      style: 'border-radius: 10px; padding: 8px 10px; min-height: 40px; font-size: 13.5px; font-weight: 600; text-align: left; ' +
+        (s.role === name ? 'background: #E6F0FA; border: 2px solid #0B5FA5; color: #0B4F8A' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B'),
+      pick: () => this.setState({ role: name }) }));
+    const isAud = s.role === 'Auditor';
+    const edU = USERS.find((u) => u.id === s.edit);
+    const ed = edU ? { name: edU.name, last: edU.last, mail: edU.name.toLowerCase().replace(/[^a-z]/g, '') + '@municipio.cl' } : { name: '', last: '', mail: '' };
+    const pickStyle = (on) => 'border-radius: 10px; padding: 8px 10px; min-height: 40px; font-size: 13.5px; font-weight: 600; text-align: left; ' +
+      (on ? 'background: #E6F0FA; border: 2px solid #0B5FA5; color: #0B4F8A' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B');
+    const ED_ROLES = ['Inspector', 'Supervisor', 'Funcionaria de unidad', 'Directivo', 'Auditor'];
+    const edRoles = ED_ROLES.map((name) => ({ name, style: pickStyle(s.edRole === name), pick: () => this.setState({ edRole: name }) }));
+    const edScopes = ['Sector Norte', 'Sector Sur', 'Sector Oriente', 'Toda la comuna'].map((name) => ({ name, style: pickStyle(s.edScope === name), pick: () => this.setState({ edScope: name }) }));
+    const edAud = !!edU && s.edRole === 'Auditor' && edU.role !== 'Auditor';
+    const JUNTAS = [
+      { id: 'j1', org: 'Junta de Vecinos Villa El Sol', who: 'Ana Morales', cargo: 'Presidenta', uv: 'UV 12', cert: 'vigente hasta mar 2028', warn: '' },
+      { id: 'j2', org: 'Junta de Vecinos Población Esperanza', who: 'Luis Araya', cargo: 'Secretario', uv: 'UV 4', cert: 'vigente hasta ago 2027', warn: '' },
+      { id: 'j3', org: 'Junta de Vecinos Los Castaños', who: 'Rosa Díaz', cargo: 'Presidenta', uv: 'UV 17', cert: 'vencido en oct 2026', warn: 'La directiva no está vigente: corresponde rechazar hasta que renueve.' }
+    ];
+    const juntas = JUNTAS.map((j) => {
+      const st = s.juntas[j.id];
+      return { ...j, pending: !st,
+        state: st === 'ok' ? 'Aprobado' : st === 'no' ? 'Rechazado' : 'Por validar',
+        chip: chipBase + (st === 'ok' ? 'background: #E3F4EA; color: #1E6B3E' : st === 'no' ? 'background: #FDE8E7; color: #9B1C14' : 'background: #FFF1E6; color: #9A3412'),
+        warnStyle: j.warn ? 'font-size: 13px; font-weight: 600; color: #9B1C14' : 'display: none',
+        ok: () => this.setState({ juntas: { ...s.juntas, [j.id]: 'ok' } }),
+        no: () => this.setState({ juntas: { ...s.juntas, [j.id]: 'no' } }) };
+    });
+    const CATS = [
+      ['plagas', 'Plagas y roedores', 'Medio Ambiente', 48, 10],
+      ['basura', 'Basura y microbasurales', 'Aseo y Ornato', 48, 7],
+      ['luz', 'Alumbrado apagado', 'Alumbrado Público', 72, 5],
+      ['verde', 'Áreas verdes', 'Aseo y Ornato', 96, 15],
+      ['calle', 'Veredas y calles', 'Obras', 96, 30],
+      ['otro', 'Otro problema', 'Por definir al verificar', 72, 15]
+    ];
+    if (s.newCat) CATS.push(['nueva', s.ncName || 'Categoría nueva', s.ncUnit, 72, 10]);
+    const cats = CATS.map(([k, name, unit, h, days]) => {
+      const hours = s.hours[k] != null ? s.hours[k] : h;
+      const v = s.vis[k] != null ? s.vis[k] : k !== 'nueva';
+      return { name, unit, days, hours,
+        vis: v ? 'Sí' : 'No, oculta', chip: chipBase + (v ? 'background: #E3F4EA; color: #1E6B3E' : 'background: #E9ECEF; color: #3D4852'),
+        toggleVis: () => this.setState({ vis: { ...s.vis, [k]: !v } }),
+        minus: () => this.setState({ hours: { ...s.hours, [k]: Math.max(12, hours - 12) }, catSaved: false }),
+        plus: () => this.setState({ hours: { ...s.hours, [k]: hours + 12 }, catSaved: false }) };
+    });
+    const changed = Object.keys(s.hours).length > 0 && !s.catSaved;
+    const ncUnits = ['Medio Ambiente', 'Aseo y Ornato', 'Obras', 'Alumbrado Público'].map((name) => ({ name, style: pickStyle(s.ncUnit === name), pick: () => this.setState({ ncUnit: name }) }));
+    const SUPS = ['C. Fuentes', 'R. Tapia', 'D. Herrera', 'Sin asignar'];
+    const SECT = [['n', 'Norte', 'UV 9 a 14', 'C. Fuentes', 5], ['s', 'Sur', 'UV 1 a 8', 'R. Tapia', 6], ['o', 'Oriente', 'UV 15 a 19', 'Sin asignar', 3]];
+    const secs = SECT.map(([k, name, uv, sup0, ins0]) => { const c = s.sec[k] || {}; const sup = c.sup || sup0, ins = c.ins != null ? c.ins : ins0;
+      return { name, uv, sup, ins,
+        supStyle: 'border: 1px solid #C9D1D8; border-radius: 8px; background: #fff; padding: 6px 10px; min-height: 36px; font-weight: 600; color: ' + (sup === 'Sin asignar' ? '#9A3412' : '#14202B'),
+        cycle: () => this.setState({ sec: { ...s.sec, [k]: { ...c, sup: SUPS[(SUPS.indexOf(sup) + 1) % SUPS.length] } }, secSaved: false }),
+        minus: () => this.setState({ sec: { ...s.sec, [k]: { ...c, ins: Math.max(0, ins - 1) } }, secSaved: false }),
+        plus: () => this.setState({ sec: { ...s.sec, [k]: { ...c, ins: ins + 1 } }, secSaved: false }) }; });
+    const dupSup = secs.filter((x) => x.sup !== 'Sin asignar').map((x) => x.sup);
+    const secWarn = dupSup.length !== new Set(dupSup).size;
+    const UNITS = [['aseo', 'Aseo y Ornato', 'V. Soto', 41], ['ma', 'Medio Ambiente', 'A. Pizarro', 18], ['luz', 'Alumbrado Público', 'F. Riquelme', 12], ['obras', 'Obras', 'L. Castro', 27]];
+    if (s.unitAdded) UNITS.push(['tr', 'Tránsito', 'Por asignar', 0]);
+    const units = UNITS.map(([k, name, boss, open]) => { const off = !!s.unitOff[k]; return { name, boss, open,
+      on: off ? 'No' : 'Sí', chip: chipBase + (off ? 'background: #E9ECEF; color: #3D4852' : 'background: #E3F4EA; color: #1E6B3E'),
+      toggle: () => this.setState({ unitOff: { ...s.unitOff, [k]: !off } }) }; });
+    const PH = [['p1', 'Microbasural en esquina', 'UV 6 · resuelto hace 2 días', 'linear-gradient(160deg, #A9B7A0, #6F7F66)', 98, 91],
+      ['p2', 'Luminaria apagada', 'UV 12 · resuelto hace 1 día', 'linear-gradient(160deg, #46546A, #222B38)', 96, 88],
+      ['p3', 'Bache en calzada', 'UV 3 · resuelto hoy', 'linear-gradient(160deg, #9AA0A6, #5E646B)', 64, 93]];
+    const blur = (rv, px) => rv ? '' : 'backdrop-filter: blur(' + px + 'px); -webkit-backdrop-filter: blur(' + px + 'px); background: rgba(255,255,255,0.08);';
+    const photos = PH.map(([id, title, where, bg, fc, pc]) => {
+      const st = s.ph[id], rv = !!s.rev[id], low = fc < 80 || pc < 80;
+      return { title, where,
+        frame: 'position: relative; height: 190px; overflow: hidden; background: ' + bg,
+        faceBox: 'position: absolute; left: 11%; top: 18%; width: 64px; height: 60px; box-sizing: border-box; border-radius: 6px; border: 2px ' + (fc < 80 ? 'solid #F5B08F; ' : 'dashed rgba(255,255,255,0.9); ') + blur(rv, 9),
+        plateBox: 'position: absolute; right: 19%; bottom: 13%; width: 84px; height: 28px; box-sizing: border-box; border: 2px dashed rgba(255,255,255,0.9); border-radius: 6px; ' + blur(rv, 6),
+        tag: 'position: absolute; left: 0; top: -22px; font-size: 12.5px; font-weight: 700; background: #14202B; color: #fff; padding: 1px 6px; border-radius: 4px; white-space: nowrap',
+        faceLabel: 'Rostro ' + fc + ' %', plateLabel: 'Patente ' + pc + ' %',
+        state: st === 'pub' ? 'Publicada' : st === 'no' ? 'No se publica' : low ? 'Revisar' : 'Lista',
+        chip: chipBase + (st === 'pub' ? 'background: #E3F4EA; color: #1E6B3E' : st === 'no' ? 'background: #E9ECEF; color: #3D4852' : low ? 'background: #FFF1E6; color: #9A3412' : 'background: #E6F0FA; color: #0B4F8A'),
+        warn: low ? 'El detector no está seguro del rostro: revisa que la persona no se reconozca.' : 'Rostro y patente difuminados automáticamente.',
+        warnStyle: 'font-size: 13px; font-weight: 600; color: ' + (low ? '#9A3412' : '#1E6B3E'),
+        pub: () => this.setState({ ph: { ...s.ph, [id]: 'pub' } }), hide: () => this.setState({ ph: { ...s.ph, [id]: 'no' } }),
+        reveal: () => this.setState({ rev: { ...s.rev, [id]: !rv } }),
+        revealLabel: rv ? 'Volver a difuminar' : 'Ver original (queda en la bitácora)' };
+    });
+    const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const SW = [['Azul actual', '#0B5FA5'], ['Verde', '#1E6B3E'], ['Burdeo', '#8A1C3A'], ['Celeste', '#3FA9F5']];
+    const swatches = SW.map(([name, hex], i) => ({ name, pick: () => this.setState({ brand: i }),
+      style: 'display: inline-flex; gap: 8px; align-items: center; border-radius: 10px; padding: 8px 12px; min-height: 42px; font-weight: 600; color: #14202B; ' + (s.brand === i ? 'border: 2px solid #14202B; background: #F6F7F9' : 'border: 1px solid #C9D1D8; background: #fff'),
+      dot: 'width: 18px; height: 18px; border-radius: 50%; background: ' + hex }));
+    const brand = SW[s.brand][1], cr = 1.05 / (lum(brand) + 0.05), crOk = cr >= 4.5, use = crOk ? brand : '#0B5FA5';
+    return {
+      tabs, users, roles, juntas, cats,
+      pubPols: [['puntos', 'Solo puntos y cifras (recomendado en el piloto)'], ['fotos', 'Puntos, cifras y fotos aprobadas']].map(([k, label]) => ({ label, on: s.pubPol === k ? 'true' : 'false', pick: () => this.setState({ pubPol: k }),
+        style: 'min-height: 40px; border-radius: 20px; padding: 6px 14px; font-size: 13.5px; font-weight: 600; ' + (s.pubPol === k ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8') })),
+      pubPolText: s.pubPol === 'puntos' ? 'Ninguna foto aparece en la vista pública. La revisión de abajo sirve para dirigentes y exportaciones públicas.' : 'Solo fotos del inspector o del después, difuminadas y aprobadas una por una aquí. Cada aprobación queda con tu usuario en la bitácora.',
+      isRules: s.tab === 'rules', rules, otros, rulesChanged: Object.keys(s.rv).length > 0 && !s.rulesSaved, rulesSaved: s.rulesSaved, saveRules: () => this.setState({ rulesSaved: true }),
+      isFotos: s.tab === 'fotos', isMarca: s.tab === 'marca', photos, swatches,
+      toggleLogo: () => this.setState({ logo: !s.logo }),
+      logoLabel: s.logo ? 'logo-municipio.svg · 12 KB · cambiar' : 'Subir el logo del municipio',
+      logoBox: 'min-height: 84px; border-radius: 12px; font-weight: 700; ' + (s.logo ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #fff; color: #0B5FA5; border: 2px dashed #9DBBD8'),
+      logoMini: 'width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; ' + (s.logo ? 'background: ' + use + '; color: #fff' : 'border: 1px dashed #6B7782; color: #5A6772'),
+      logoMiniText: s.logo ? 'M' : 'Logo',
+      contrastText: 'Contraste con blanco: ' + cr.toFixed(1).replace('.', ',') + ':1 · ' + (crOk ? 'cumple' : 'no cumple: la vista previa mantiene el azul actual'),
+      contrastBox: 'border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; ' + (crOk ? 'background: #E3F4EA; color: #1E6B3E' : 'background: #FDE8E7; color: #7A1A13'),
+      prevChip: chipBase + 'align-self: flex-start; background: #fff; border: 1px solid ' + use + '; color: ' + use,
+      prevLink: 'font-size: 13.5px; font-weight: 600; text-decoration: underline; color: ' + use,
+      prevBtn: 'border-radius: 12px; padding: 12px; text-align: center; font-weight: 700; color: #fff; background: ' + use,
+      editOpen: !!s.edit, ed, edRoles, edScopes, edMsg: s.edMsg,
+      closeEdit: () => this.setState({ edit: null }),
+      resetMfa: () => this.setState({ mfaReset: !s.mfaReset }),
+      mfaLabel: s.mfaReset ? 'Se pedirá un segundo factor nuevo · deshacer' : 'Reiniciar segundo factor',
+      mfaBtn: 'border-radius: 10px; padding: 10px 14px; min-height: 44px; font-weight: 600; ' + (s.mfaReset ? 'background: #FFF1E6; color: #9A3412; border: 1px solid #F5C7A4' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+      edRuleBox: 'border-radius: 10px; padding: 10px 12px; font-size: 13px; ' + (edAud ? 'background: #FDE8E7; color: #7A1A13; font-weight: 600' : 'background: #F6F7F9; color: #3D4852'),
+      edRuleText: edAud ? 'El rol Auditor lo asigna la Dirección de Control, no el administrador.' : 'Verá solo los casos de su alcance.',
+      edSaveStyle: 'flex: 1; border: 0; border-radius: 10px; color: #fff; font-weight: 700; padding: 10px 14px; min-height: 44px; background: ' + (edAud ? '#6B7782' : '#0B5FA5'),
+      saveEdit: () => { if (edAud || !edU) return; this.setState({ over: { ...s.over, [s.edit]: { role: s.edRole, scope: s.edScope, mfa: s.mfaReset } }, edit: null, edMsg: 'Ficha de ' + edU.name + ' actualizada. Quedó en la bitácora.' }); },
+      catFormOpen: s.catForm, openCat: () => this.setState({ catForm: true }), closeCat: () => this.setState({ catForm: false }),
+      ncName: s.ncName, onNcName: (e) => this.setState({ ncName: e.target.value }), ncUnits,
+      addCat: () => this.setState({ newCat: true, catForm: false }),
+      secs, units, secChanged: Object.keys(s.sec).length > 0 && !s.secSaved, secSaved: s.secSaved,
+      secMsg: secWarn ? 'Una persona quedó a cargo de dos sectores. Se puede, pero revisa la carga.' : 'Cambiaste sectores. Se guardarán con tu usuario y quedarán en la bitácora.',
+      saveSec: () => this.setState({ secSaved: true }),
+      canAddUnit: !s.unitAdded, addUnit: () => this.setState({ unitAdded: true }),
+      isUsers: s.tab === 'users', isJuntas: s.tab === 'juntas', isCats: s.tab === 'cats', isSec: s.tab === 'sec',
+      userCount: users.length + ' cuentas',
+      formOpen: s.form,
+      openForm: () => this.setState({ form: true, edit: null }),
+      closeForm: () => this.setState({ form: false }),
+      save: () => { if (!isAud) this.setState({ form: false, created: true }); },
+      saveStyle: 'flex: 1; border: 0; border-radius: 10px; color: #fff; font-weight: 700; padding: 10px 14px; min-height: 44px; background: ' + (isAud ? '#6B7782' : '#0B5FA5'),
+      ruleBox: 'border-radius: 10px; padding: 10px 12px; font-size: 13px; ' + (isAud ? 'background: #FDE8E7; color: #7A1A13; font-weight: 600' : 'background: #F6F7F9; color: #3D4852'),
+      ruleText: isAud
+        ? 'El rol Auditor lo asigna la Dirección de Control, no el administrador. Así nadie se audita a sí mismo.'
+        : 'Este rol verá solo los casos de su alcance. Tendrá segundo factor obligatorio.',
+      catChanged: changed, catSaved: s.catSaved,
+      saveCats: () => this.setState({ catSaved: true, hours: { ...s.hours } })
+    };
+  }
+}
+</script>
+</body>
+</html>

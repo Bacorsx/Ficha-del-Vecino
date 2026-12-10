@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vista pública · escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #fff; border-bottom: 1px solid #E2E6EA">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="display: flex; gap: 10px; align-items: center"><span aria-label="Espacio para el logo del municipio" role="img" style="width: 34px; height: 34px; border-radius: 9px; border: 1px dashed #6B7782; color: #5A6772; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none">LOGO</span><span style="font-weight: 700; font-size: 17px">Ficha del Vecino <span style="font-weight: 400; color: #5A6772">· datos públicos de la comuna</span></span></span>
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<a href="Main.dc.html" style="text-decoration: none; border-radius: 10px; background: #C2410C; color: #fff; font-weight: 700; padding: 10px 16px">Reportar un problema</a>
+<a href="Acceso.dc.html" style="text-decoration: none; border: 1px solid #C9D1D8; border-radius: 10px; color: #14202B; font-weight: 600; padding: 9px 16px">Ingresar</a>
+</div>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 760px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.1">Lo que reportan los vecinos y cómo responde el municipio</h1>
+<span style="color: #5A6772">{{periodText}} Cifras agregadas: aquí no aparecen nombres, RUT ni direcciones exactas.</span>
+</div>
+<div style="display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="group" aria-label="Periodo">
+<button onClick="{{toMes}}" style="{{mesTab}}">Noviembre</button>
+<button onClick="{{toAnio}}" style="{{anioTab}}">Año 2026</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; color: #5A6772">{{k.name}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700; line-height: 1.05">{{k.value}}</span>
+<span style="font-size: 13px; color: #5A6772">{{k.note}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px">Por sector</h2>
+<span style="font-size: 13px; color: #5A6772">Color: porcentaje resuelto dentro de plazo</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center">
+<svg viewBox="0 0 360 260" role="img" aria-label="Mapa de la comuna en tres sectores: Norte 88 % en plazo, Sur 81 % y Oriente 64 %" style="flex: 1 1 300px; min-width: 0; max-width: 420px; height: auto; display: block; border-radius: 12px; background: #EEF2F6">
+<g stroke="#fff" stroke-width="4">
+<polygon points="10,10 220,10 210,125 10,135" fill="#6FB58A"></polygon>
+<polygon points="10,135 210,125 220,250 10,250" fill="#8FC6A2"></polygon>
+<polygon points="220,10 350,10 350,250 220,250 210,125" fill="#E8A87C"></polygon>
+</g>
+<g font-family="Inter, sans-serif" font-weight="700" fill="#14202B">
+<text x="30" y="62" font-size="15">Norte</text><text x="30" y="84" font-size="13">UV 9 a 14 · 88 %</text>
+<text x="30" y="188" font-size="15">Sur</text><text x="30" y="210" font-size="13">UV 1 a 8 · 81 %</text>
+<text x="232" y="124" font-size="15">Oriente</text><text x="232" y="146" font-size="13">UV 15 a 19</text><text x="232" y="166" font-size="13">64 %</text>
+</g>
+</svg>
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{sectors}}" as="x" hint-placeholder-count="3">
+<button onClick="{{x.pick}}" style="{{x.style}}">
+<span style="display: flex; justify-content: space-between; gap: 8px"><b>{{x.name}}</b><span style="font-size: 13px; color: #5A6772">{{x.uv}}</span></span>
+<span style="font-size: 13px; color: #3D4852">{{x.line}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="background: #F6F7F9; border-radius: 12px; padding: 12px 14px; font-size: 14px">{{sectorNote}}</div>
+</div>
+
+<div style="flex: 1 1 380px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Lo más reportado</h2>
+<sc-for list="{{top}}" as="t" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{t.name}}</span><b>{{t.n}}</b></div>
+<div style="height: 12px; border-radius: 6px; background: #EEF1F4; overflow: hidden"><div style="{{t.bar}}"></div></div>
+</div>
+</sc-for>
+<span style="font-size: 12.5px; color: #5A6772">Casos ingresados en el periodo, por categoría.</span>
+</div>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px">Resueltos esta semana</h2>
+<span style="font-size: 13px; color: #5A6772">Fotos difuminadas: no se reconocen personas, patentes ni fachadas</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px">
+<sc-for list="{{done}}" as="d" hint-placeholder-count="4">
+<div style="border: 1px solid #E2E6EA; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 120px">
+<div style="position: relative; overflow: hidden"><div style="{{d.before}}"></div><span style="position: absolute; left: 8px; bottom: 6px; font-size: 12.5px; font-weight: 700; color: #fff">Antes</span></div>
+<div style="position: relative; overflow: hidden"><div style="{{d.after}}"></div><span style="position: absolute; left: 8px; bottom: 6px; font-size: 12.5px; font-weight: 700; color: #fff">Después</span></div>
+</div>
+<div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<b style="font-size: 14.5px">{{d.title}}</b>
+<span style="font-size: 13px; color: #5A6772">{{d.where}} · resuelto en {{d.days}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 18px">Datos abiertos</h2>
+<span style="font-size: 13.5px; color: #5A6772">Licencia CC BY 4.0. Sin datos personales; las coordenadas se redondean a unos 100 m. Transparencia activa, Ley 20.285.</span>
+</div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px">
+<thead><tr style="text-align: left; color: #5A6772; font-size: 13px"><th style="padding: 8px 6px; border-bottom: 1px solid #E2E6EA">Conjunto</th><th style="padding: 8px 6px; border-bottom: 1px solid #E2E6EA">Qué trae</th><th style="padding: 8px 6px; border-bottom: 1px solid #E2E6EA">Actualizado</th><th style="padding: 8px 6px; border-bottom: 1px solid #E2E6EA">Descargar</th></tr></thead>
+<tbody>
+<sc-for list="{{sets}}" as="o" hint-placeholder-count="3">
+<tr>
+<td style="padding: 10px 6px; border-bottom: 1px solid #EEF1F4; font-weight: 600">{{o.name}}</td>
+<td style="padding: 10px 6px; border-bottom: 1px solid #EEF1F4; color: #3D4852">{{o.desc}}</td>
+<td style="padding: 10px 6px; border-bottom: 1px solid #EEF1F4; color: #5A6772; white-space: nowrap">{{o.upd}}</td>
+<td style="padding: 10px 6px; border-bottom: 1px solid #EEF1F4"><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{o.fmts}}" as="f" hint-placeholder-count="3"><button onClick="{{f.get}}" style="{{f.style}}">{{f.label}}</button></sc-for></div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+
+<span style="font-size: 12.5px; color: #5A6772">Cifras de ejemplo para el prototipo. Esta página no requiere cuenta. Para ver tus propios casos, ingresa con tu RUT.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { per: 'mes', sec: 'Oriente', got: {} };
+  }
+  renderVals() {
+    const s = this.state, mes = s.per === 'mes';
+    const tab = (on) => 'border: 0; border-radius: 9px; padding: 9px 16px; min-height: 42px; font-size: 14px; font-weight: 600; ' +
+      (on ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772');
+    const kpis = (mes
+      ? [['Problemas reportados', '252', '+9 % respecto a octubre'], ['Resueltos dentro de plazo', '82 %', 'Meta del año: 85 %'], ['Días promedio para resolver', '6,4', 'Octubre: 7,5 días'], ['Vecinos conformes', '87 %', 'No reabrieron su caso']]
+      : [['Problemas reportados', '2.340', 'Enero a noviembre'], ['Resueltos dentro de plazo', '74 %', 'Meta del año: 85 %'], ['Días promedio para resolver', '8,1', 'Enero: 14,6 días'], ['Vecinos conformes', '84 %', 'No reabrieron su caso']])
+      .map(([name, value, note]) => ({ name, value, note }));
+    const SEC = [['Norte', 'UV 9 a 14', 64, 88, 'El sector con mejor tiempo: 19 horas en promedio hasta la visita del inspector.'],
+      ['Sur', 'UV 1 a 8', 47, 81, 'Cerca de la meta. Lo más reportado son veredas y calles.'],
+      ['Oriente', 'UV 15 a 19', 31, 64, 'El más bajo de la comuna. El municipio informó que sumará un supervisor y dos inspectores en enero.']];
+    const sectors = SEC.map(([name, uv, open, pct]) => ({ name, uv, line: open + ' casos abiertos hoy · ' + pct + ' % en plazo',
+      pick: () => this.setState({ sec: name }),
+      style: 'text-align: left; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; color: #14202B; ' +
+        (s.sec === name ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA') }));
+    const cur = SEC.find((x) => x[0] === s.sec);
+    const TOP = mes ? [['Basura y microbasurales', 81], ['Alumbrado apagado', 53], ['Veredas y calles', 45], ['Plagas y roedores', 39], ['Áreas verdes', 34]]
+      : [['Basura y microbasurales', 748], ['Alumbrado apagado', 499], ['Veredas y calles', 421], ['Áreas verdes', 352], ['Plagas y roedores', 320]];
+    const max = TOP[0][1];
+    const top = TOP.map(([name, n]) => ({ name, n: n.toLocaleString('es-CL'), bar: 'height: 100%; border-radius: 6px; background: #0B5FA5; width: ' + Math.round(n / max * 100) + '%' }));
+    const ph = (a, b) => 'position: absolute; inset: -10px; filter: blur(7px); background: linear-gradient(135deg, ' + a + ', ' + b + ')';
+    const done = [['Luminaria apagada', 'UV 12 · Villa El Sol', '5 días', '#2A3540', '#4A5866', '#E8D9A0', '#7C8A96'],
+      ['Microbasural en esquina', 'UV 6 · Población Los Andes', '4 días', '#6B5B45', '#8E7A5C', '#9BB08A', '#C8C2B4'],
+      ['Poda de árbol sobre cables', 'UV 16 · Villa Oriente', '9 días', '#3E5A2E', '#6E8A4F', '#A9C08E', '#C9D6BD'],
+      ['Bache en calzada', 'UV 3 · Barrio Estación', '7 días', '#5A5F66', '#3D4248', '#8D949C', '#B6BCC2']]
+      .map(([title, where, days, a, b, c, d]) => ({ title, where, days, before: ph(a, b), after: ph(c, d) }));
+    const SETS = [['casos', 'Casos por día y categoría', 'Fecha, categoría, UV, estado y días hasta resolver', 'Hoy, 06:00', ['CSV', 'JSON']],
+      ['uv', 'Indicadores por unidad vecinal', 'Totales, % en plazo y reabiertos de las 19 UV', 'Hoy, 06:00', ['CSV', 'JSON', 'GeoJSON']],
+      ['puntos', 'Puntos de casos abiertos', 'Ubicación redondeada a ~100 m y categoría', 'Hoy, 06:00', ['GeoJSON', 'CSV']]];
+    const sets = SETS.map(([k, name, desc, upd, F]) => ({ name, desc, upd,
+      fmts: F.map((f) => { const id = k + f, on = !!s.got[id]; return { label: on ? f + ' ✓' : f,
+        get: () => this.setState({ got: { ...s.got, [id]: true } }),
+        style: 'min-height: 36px; border-radius: 8px; padding: 4px 12px; font-size: 13px; font-weight: 700; ' + (on ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #fff; color: #0B5FA5; border: 1px solid #0B5FA5') }; }) }));
+    return {
+      periodText: mes ? 'Noviembre de 2026.' : 'Enero a noviembre de 2026.',
+      mesTab: tab(mes), anioTab: tab(!mes),
+      toMes: () => this.setState({ per: 'mes' }), toAnio: () => this.setState({ per: 'anio' }),
+      kpis, sectors, sectorNote: 'Sector ' + cur[0] + ': ' + cur[4], top, done, sets
+    };
+  }
+}
+</script>
+</body>
+</html>

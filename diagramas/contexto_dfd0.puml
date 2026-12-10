@@ -1,0 +1,40 @@
+@startuml
+title Ficha del Vecino - Diagrama de Contexto (DFD nivel 0) v3
+left to right direction
+rectangle Vecino
+rectangle "Dirigente JJVV" as Dir
+rectangle "Público" as Pub
+rectangle "Mesón OIRS" as Mes
+rectangle Inspector
+rectangle "Central de turno" as Cen
+rectangle "Supervisor / Unidad ejecutora" as Sup
+rectangle "Empresa contratista" as Emp
+rectangle "Directivos / Administrador" as Adm
+rectangle "SMS, llamada / ClaveÚnica" as Idp
+rectangle "KMS / Secrets Manager" as Kms
+rectangle "Excel histórico" as Xls
+usecase "0\nFicha del Vecino" as P0
+Vecino --> P0 : 1 a 3 fotos + GPS + hora + categoría
+P0 --> Vecino : casos cercanos, próximo paso, avisos
+Vecino --> P0 : encuesta, reapertura, solicitudes de derechos
+P0 --> Vecino : copia de sus datos (descarga con sesión o correo verificado)
+Dir --> P0 : reportes de la organización
+P0 --> Dir : informe de su unidad vecinal
+P0 --> Pub : mapa con puntos y cifras
+Mes --> P0 : caso presencial (punto en mapa, foto sin GPS)
+P0 --> Inspector : alerta de caso asignado
+Inspector --> P0 : check-in (con advertencia si GPS impreciso), revisita, caso de oficio
+P0 --> Cen : alerta urgente (SMS, llamada, push)
+Cen --> P0 : toma y despacha el caso crítico
+P0 --> Sup : panel del equipo, vencidos, fotos por aprobar
+Sup --> P0 : asigna, deriva, devuelve con motivo, aprueba o devuelve evidencia
+P0 --> Emp : orden de trabajo sin datos del vecino
+Emp --> P0 : fotos del después + comentario, impedimentos
+P0 --> Adm : indicadores por período y meta, exportación con ID y bitácora
+Adm --> P0 : plazos, categorías, diccionario, reglas, usuarios
+P0 --> Idp : verificar RUT y celular, enviar alertas
+Idp --> P0 : identidad verificada
+P0 --> Kms : cifrar RUT
+Kms --> P0 : llave de datos
+Xls --> P0 : importación inicial
+@enduml

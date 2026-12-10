@@ -1,0 +1,57 @@
+@startuml
+title Ficha del Vecino - Diagrama de Despliegue (AWS, propuesta) v2
+cloud Internet {
+  node "Celular vecino\n(PWA)" as V
+  node "Celular inspector\n(App Android + cola Room)" as I
+  node "Celular contratista\n(navegador)" as C
+  node "PC municipal / Mesón OIRS\n(navegador)" as P
+}
+cloud "AWS VPC (cuenta del municipio)" {
+  node "Subred pública" {
+    node "ALB + WAF (HTTPS)" as ALB
+  }
+  node "Subred privada app" {
+    node "EC2/ECS: Gunicorn + Django" as APP
+    node "EC2/ECS: Worker Celery" as W
+    node "ElastiCache Redis" as R
+  }
+  node "Subred privada datos" {
+    database "RDS PostgreSQL + PostGIS\n(cifrado en reposo con KMS)" as DB
+  }
+  storage "S3 privado (evidencias)" as S3
+  storage "S3 público (solo aprobadas)" as S3P
+  component "AWS KMS (llave maestra RUT)" as KMS
+  component "Secrets Manager (pepper HMAC v1..n)" as SM
+  component "CloudTrail (uso de llaves)" as CT
+  component "CloudWatch (logs, alertas)" as CW
+  component "AWS Backup (diario)" as BK
+}
+cloud "Servicios externos" {
+  component "Proveedor SMS y llamada" as SMS
+  component "ClaveÚnica (etapa 2)" as CU
+  component "Firebase Cloud Messaging" as FCM
+}
+V --> ALB : HTTPS
+I --> ALB : HTTPS
+C --> ALB : HTTPS
+P --> ALB : HTTPS
+ALB --> APP
+APP --> DB : TLS
+APP --> R
+W --> R
+W --> DB
+APP --> S3 : URLs firmadas
+W --> S3
+W --> S3P : copia aprobada
+APP --> KMS : cifrado envolvente
+APP --> SM : lee pepper
+KMS --> CT
+SM --> CT
+APP --> SMS
+W --> SMS : alerta urgente
+APP --> CU
+W --> FCM
+APP --> CW
+DB --> BK
+S3 --> BK
+@enduml

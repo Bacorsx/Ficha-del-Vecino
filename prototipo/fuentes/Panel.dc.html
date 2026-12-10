@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel interno</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}a:hover{color:#084a80}
+td,th{padding:10px 12px;border-bottom:1px solid #E2E6EA;text-align:left;white-space:nowrap}
+th{font-size:12.5px;color:#5A6772;font-weight:600}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Panel interno</span></span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap" role="group" aria-label="Vista según rol">
+<button onClick="{{asSup}}" style="{{supTab}}">Supervisor · Sector Norte</button>
+<button onClick="{{asDir}}" style="{{dirTab}}">Directivo · toda la comuna</button>
+</div>
+<a href="Acceso.dc.html" style="color: #fff; font-weight: 600; font-size: 14px; padding: 6px 2px">Salir</a>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{showUrg}}" hint-placeholder-val="{{ true }}">
+<div role="alert" style="background: #FDECEA; border: 2px solid #B42318; border-radius: 14px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 420px"><b style="color: #8A1C12; font-size: 15.5px">Urgente · Cables cortados o caídos · Av. Central 1400 · hace 6 min</b><span style="font-size: 13.5px; color: #14202B">{{urgText}}</span></span>
+<button onClick="{{takeUrg}}" style="border: 0; border-radius: 10px; background: {{urgBg}}; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 44px">{{urgLabel}}</button>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.1">{{headline}}</h1>
+<span style="color: #5A6772; font-size: 14px">{{subline}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: relative">
+<label for="per" style="font-size: 13px; color: #5A6772">Periodo</label>
+<select id="per" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px 10px; background: #fff; min-height: 42px"><option>Últimos 30 días</option><option>Este año</option></select>
+<label for="catf" style="font-size: 13px; color: #5A6772">Categoría</label>
+<select id="catf" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px 10px; background: #fff; min-height: 42px"><option>Todas</option><option>Plagas</option><option>Basura</option><option>Alumbrado</option></select>
+<button onClick="{{toggleExp}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 42px">Exportar</button>
+<sc-if value="{{expOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 0; top: 50px; z-index: 5; width: 300px; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; box-shadow: 0 12px 30px rgba(20,32,43,0.16); padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-weight: 700">Exportar lo filtrado</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{formats}}" as="f" hint-placeholder-count="5">
+<button onClick="{{f.pick}}" style="{{f.style}}">{{f.name}}</button>
+</sc-for>
+</div>
+<label for="niv" style="font-size: 13px; font-weight: 600">Nivel de detalle</label>
+<select id="niv" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; background: #fff"><option>Interno: sin RUT ni nombres</option><option>Público: solo agregados</option><option>Restringido: exige motivo</option></select>
+<span style="font-size: 12.5px; color: #5A6772">La exportación queda registrada en la bitácora con tu usuario, filtros y hora.</span>
+<button onClick="{{toggleExp}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px; min-height: 44px">Descargar {{fmt}}</button>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<div style="{{k.box}}">
+<span style="font-size: 13px; color: {{k.label}}">{{k.name}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">{{k.value}}</span>
+<span style="font-size: 12.5px; color: {{k.label}}">{{k.delta}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px">Dónde se concentran los casos</h2>
+<span style="font-size: 13px; color: #5A6772">Color de la zona: casos abiertos por unidad vecinal</span>
+</div>
+<svg viewBox="0 0 640 400" role="img" aria-label="Mapa de la comuna con las seis unidades vecinales del Sector Norte; las UV 14 y 12 concentran más casos abiertos" style="width: 100%; height: auto; display: block; border-radius: 10px; background: #EEF2F6">
+<g stroke="#fff" stroke-width="3">
+<polygon points="20,20 220,30 230,170 30,160" fill="#DCE8F5"></polygon>
+<polygon points="220,30 430,20 440,150 230,170" fill="#E6EEF7"></polygon>
+<polygon points="430,20 620,40 610,180 440,150" fill="#B9D3EE"></polygon>
+<polygon points="30,160 230,170 220,380 20,370" fill="#9EC2E8"></polygon>
+<polygon points="230,170 440,150 450,380 220,380" fill="#C9DDF1"></polygon>
+<polygon points="440,150 610,180 620,380 450,380" fill="#8FB8E3"></polygon>
+</g>
+<g stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.8"><path d="M0,240 L640,210"></path><path d="M330,0 L345,400"></path><path d="M120,0 L140,400"></path><path d="M0,95 L640,110"></path></g>
+<g font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#14202B">
+<text x="70" y="60">UV 9 · 8</text><text x="270" y="60">UV 10 · 6</text><text x="470" y="70">UV 11 · 12</text>
+<text x="60" y="210">UV 12 · 14</text><text x="270" y="210">UV 13 · 9</text><text x="480" y="210">UV 14 · 15</text>
+</g>
+<g stroke="#fff" stroke-width="1.5">
+<circle cx="300" cy="260" r="7" fill="#C2410C"></circle><circle cx="330" cy="290" r="7" fill="#C2410C"></circle><circle cx="360" cy="250" r="7" fill="#C2410C"></circle>
+<circle cx="390" cy="320" r="7" fill="#C2410C"></circle><circle cx="280" cy="330" r="7" fill="#0B5FA5"></circle><circle cx="410" cy="270" r="7" fill="#0B5FA5"></circle>
+<circle cx="340" cy="350" r="7" fill="#C2410C"></circle><circle cx="260" cy="110" r="7" fill="#C2410C"></circle><circle cx="300" cy="90" r="7" fill="#0B5FA5"></circle>
+<circle cx="380" cy="120" r="7" fill="#C2410C"></circle><circle cx="90" cy="260" r="7" fill="#0B5FA5"></circle><circle cx="150" cy="300" r="7" fill="#C2410C"></circle>
+<circle cx="110" cy="330" r="7" fill="#8A97A3"></circle><circle cx="520" cy="110" r="7" fill="#8A97A3"></circle><circle cx="540" cy="290" r="7" fill="#0B5FA5"></circle>
+<circle cx="90" cy="100" r="7" fill="#8A97A3"></circle><circle cx="560" cy="90" r="7" fill="#C2410C"></circle><circle cx="510" cy="330" r="7" fill="#8A97A3"></circle>
+</g>
+</svg>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #3D4852">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #C2410C"></span>Por verificar</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #0B5FA5"></span>En ejecución</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #8A97A3"></span>Resuelto</span>
+</div>
+</div>
+
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 17px">Se cierran casi tantos como entran</h2>
+<span style="font-size: 13px; color: #5A6772">Casos por semana, últimas 8 semanas</span>
+<svg viewBox="0 0 520 210" role="img" aria-label="Línea de casos que entran, de 9 a 18 por semana, y casos que se cierran, de 7 a 17" style="width: 100%; height: auto; display: block">
+<g stroke="#E2E6EA" stroke-width="1"><line x1="40" y1="130" x2="500" y2="130"></line><line x1="40" y1="80" x2="500" y2="80"></line><line x1="40" y1="30" x2="500" y2="30"></line><line x1="40" y1="180" x2="500" y2="180" stroke="#C9D1D8"></line></g>
+<g font-family="Inter, sans-serif" font-size="11" fill="#5A6772"><text x="32" y="134" text-anchor="end">6</text><text x="32" y="84" text-anchor="end">12</text><text x="32" y="34" text-anchor="end">18</text><text x="40" y="198">sem 1</text><text x="488" y="198" text-anchor="end">sem 8</text></g>
+<polyline points="40,85 104,75 168,52.5 232,62.5 296,42.5 360,57.5 424,35 488,27.5" fill="none" stroke="#C2410C" stroke-width="3"></polyline>
+<polyline points="40,105 104,92.5 168,77.5 232,65 296,70 360,55 424,50 488,37.5" fill="none" stroke="#0B5FA5" stroke-width="3"></polyline>
+<g font-family="Inter, sans-serif" font-size="12" font-weight="700"><text x="494" y="24" fill="#9A3412">18 entran</text><text x="494" y="52" fill="#0B4F8A">17 se cierran</text></g>
+</svg>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Veredas es la categoría más atrasada</h2>
+<span style="font-size: 13px; color: #5A6772">% verificado dentro del plazo de su categoría</span>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 14px">
+<span>{{b.name}}</span>
+<span style="height: 12px; background: #EEF2F6; border-radius: 6px; overflow: hidden"><span style="{{b.bar}}"></span></span>
+<span style="text-align: right; font-weight: 700">{{b.pct}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<sc-if value="{{isSup}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 999 1 640px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Bandeja: vencidos y sin asignar</h2>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Folio</th><th>Categoría</th><th>Lugar</th><th>Estado</th><th>Plazo</th><th>Acción</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<tr><td>{{r.folio}}</td><td>{{r.cat}}</td><td>{{r.place}}</td><td>{{r.state}}</td><td><span style="{{r.dueStyle}}">{{r.due}}</span></td><td><button onClick="{{r.act}}" style="{{r.btn}}">{{r.label}}</button></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="border-top: 1px solid #E2E6EA; padding-top: 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h3 style="margin: 0; font-size: 15.5px">Posibles duplicados</h3>
+<span style="font-size: 12.5px; color: #5A6772">Misma categoría, a menos de 50 m y en los últimos 15 días</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch">
+<div style="flex: 1 1 220px; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<b style="font-size: 14px">FV-2026-00481 · Ratas en la plaza</b>
+<span style="font-size: 13px; color: #5A6772">Plaza Los Aromos · 2 dic · En ejecución · 17 apoyos</span>
+</div>
+<div style="flex: 1 1 220px; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<b style="font-size: 14px">FV-2026-00512 · Ratas en la plaza</b>
+<span style="font-size: 13px; color: #5A6772">Plaza Los Aromos, a 38 m · hoy · Ingresado</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button onClick="{{merge}}" style="{{mergeBtn}}">{{mergeLabel}}</button>
+<button onClick="{{keepApart}}" style="{{apartBtn}}">{{apartLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">{{mergeNote}}</span>
+</div>
+</div>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Mi equipo</h2>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Inspector</th><th style="text-align: right">Asignados</th><th style="text-align: right">A tiempo</th><th style="text-align: right">Reabiertos</th></tr></thead>
+<tbody>
+<tr><td>J. Muñoz</td><td style="text-align: right">12</td><td style="text-align: right">88%</td><td style="text-align: right">1</td></tr>
+<tr><td>A. Pérez</td><td style="text-align: right">15</td><td style="text-align: right">73%</td><td style="text-align: right">3</td></tr>
+<tr><td>C. Rivas</td><td style="text-align: right">9</td><td style="text-align: right">91%</td><td style="text-align: right">0</td></tr>
+</tbody>
+</table>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Solo lo ve la jefatura directa. Mide casos, no ubicación continua.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDir}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Sectores comparados</h2>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Sector</th><th style="text-align: right">Abiertos</th><th style="text-align: right">Vencidos</th><th style="text-align: right">Horas a verificar</th><th style="text-align: right">Vecinos conformes</th></tr></thead>
+<tbody>
+<tr><td>Norte</td><td style="text-align: right">64</td><td style="text-align: right">9</td><td style="text-align: right">19 h</td><td style="text-align: right">89 %</td></tr>
+<tr><td>Sur</td><td style="text-align: right">47</td><td style="text-align: right">3</td><td style="text-align: right">22 h</td><td style="text-align: right">88 %</td></tr>
+<tr><td>Oriente</td><td style="text-align: right">31</td><td style="text-align: right">6</td><td style="text-align: right">31 h</td><td style="text-align: right">81 %</td></tr>
+</tbody>
+</table>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Vista agregada: el directivo no ve el detalle por funcionario.</span>
+</div>
+</sc-if>
+<span style="font-size: 12.5px; color: #5A6772">Cifras de ejemplo para el prototipo.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { role: 'sup', exp: false, fmt: 'CSV', done: {}, dup: '', urg: false };
+  }
+  renderVals() {
+    const s = this.state, sup = s.role === 'sup';
+    const tab = (on) => 'border: 1px solid ' + (on ? '#fff' : '#3A4A57') + '; background: ' + (on ? '#fff' : 'transparent') + '; color: ' + (on ? '#14202B' : '#fff') + '; border-radius: 20px; padding: 8px 14px; min-height: 40px; font-size: 14px; font-weight: 600';
+    const card = 'border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; ';
+    const k = (name, value, delta, hot) => ({ name, value, delta,
+      box: card + (hot ? 'background: #FFF1E6; border: 1px solid #F5C7A4' : 'background: #fff; border: 1px solid #E2E6EA'),
+      label: hot ? '#9A3412' : '#5A6772' });
+    const kpis = sup ? [
+      k('Casos abiertos en el sector', '64', '+7 respecto al mes anterior'),
+      k('Vencidos sin verificar', '9', 'Requieren asignación hoy', true),
+      k('Horas promedio a verificación', '19 h', 'Meta: 48 h · mes anterior 26 h'),
+      k('Resueltos en 30 días', '91', '+11 respecto al mes anterior'),
+      k('Reabiertos por vecinos', '4', '6,9% de los resueltos')
+    ] : [
+      k('Casos abiertos en la comuna', '142', '+12 respecto al mes anterior'),
+      k('Vencidos sin verificar', '18', '12,7% de los abiertos', true),
+      k('Horas promedio a verificación', '21 h', 'Meta: 48 h · mes anterior 29 h'),
+      k('Resueltos en 30 días', '238', '+19 respecto al mes anterior'),
+      k('Vecinos conformes', '87 %', 'no reabrieron su caso')
+    ];
+    const bars = [['Alumbrado', 91], ['Plagas', 82], ['Basura', 74], ['Áreas verdes', 68], ['Veredas', 55]].map(([name, p]) => ({
+      name, pct: p + '%', bar: 'display: block; height: 12px; border-radius: 6px; width: ' + p + '%; background: ' + (p < 60 ? '#C2410C' : '#0B5FA5') }));
+    const dueStyle = (late) => 'font-weight: 700; font-size: 12.5px; border-radius: 20px; padding: 2px 10px; ' + (late ? 'background: #FDE8E7; color: #A12A20' : 'background: #FFF1E6; color: #9A3412');
+    const rows = [
+      { folio: 'FV-2026-00498', cat: 'Veredas', place: 'Av. Central 1500', state: 'Asignado', due: 'Vencido 2 h', late: true, action: 'Reasignar', to: 'Reasignado a C. Rivas', st: 'Asignado' },
+      { folio: 'FV-2026-00512', cat: 'Plagas', place: 'Plaza Los Aromos', state: 'Ingresado', due: 'Vence en 6 h', action: 'Asignar', to: 'Asignado a J. Muñoz', st: 'Asignado' },
+      { folio: 'FV-2026-00509', cat: 'Alumbrado', place: 'Pasaje 4, Villa El Sol', state: 'Ingresado', due: 'Vence en 9 h', action: 'Asignar', to: 'Asignado a C. Rivas', st: 'Asignado' },
+      { folio: 'FV-2026-00471', cat: 'Plagas', place: 'Calle Las Acacias 210', state: 'Verificado', due: 'Derivar hoy', action: 'Derivar', to: 'Derivado a Medio Ambiente', st: 'Derivado' },
+      { folio: 'FV-2026-00469', cat: 'Áreas verdes', place: 'Parque Norte', state: 'Asignado', due: 'Vencido 1 día', late: true, action: 'Reasignar', to: 'Reasignado a A. Pérez', st: 'Asignado' }
+    ].filter((r) => !(s.dup === 'merge' && r.folio === 'FV-2026-00512')).map((r) => {
+      const d = !!s.done[r.folio];
+      return { ...r, state: d ? r.st : r.state, due: d ? 'En curso' : r.due, dueStyle: d ? 'font-weight: 700; font-size: 12.5px; border-radius: 20px; padding: 2px 10px; background: #E3F4EA; color: #1E6B3E' : dueStyle(r.late),
+        label: d ? r.to : r.action,
+        btn: 'border-radius: 8px; padding: 6px 12px; min-height: 36px; font-weight: 600; ' + (d ? 'border: 1px solid #BFE3CC; color: #1E6B3E; background: #E3F4EA' : 'border: 1px solid #0B5FA5; color: #0B5FA5; background: #fff'),
+        act: () => this.setState({ done: { ...s.done, [r.folio]: !d } }) };
+    });
+    const formats = ['CSV', 'XLSX', 'JSON', 'GeoJSON', 'PDF'].map((name) => ({ name,
+      pick: () => this.setState({ fmt: name }),
+      style: 'min-height: 38px; border-radius: 8px; font-size: 13px; font-weight: 600; ' + (s.fmt === name ? 'background: #E6F0FA; border: 2px solid #0B5FA5; color: #0B4F8A' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B') }));
+    return {
+      supTab: tab(sup), dirTab: tab(!sup),
+      asSup: () => this.setState({ role: 'sup' }), asDir: () => this.setState({ role: 'dir' }),
+      showUrg: true, takeUrg: () => this.setState({ urg: true }),
+      urgText: s.urg ? 'Tomado por ti 14:38. Cuadrilla de turno de Alumbrado en camino; la empresa eléctrica fue avisada. La verificación se hace en paralelo, no antes.' : 'Prioridad crítica: no espera la fila de verificación. Ya se avisó por SMS y llamada a la central municipal de turno. Meta: equipo en el lugar en 2 horas.',
+      urgLabel: s.urg ? 'Tomado' : 'Tomar el caso', urgBg: s.urg ? '#1E6B3E' : '#B42318',
+      headline: sup ? '9 casos vencidos esperan asignación' : 'La comuna verifica en 21 h, bajo la meta de 48 h',
+      subline: sup ? 'Sector Norte · últimos 30 días' : 'Toda la comuna · últimos 30 días',
+      merge: () => this.setState({ dup: s.dup === 'merge' ? '' : 'merge' }), keepApart: () => this.setState({ dup: s.dup === 'apart' ? '' : 'apart' }),
+      mergeLabel: s.dup === 'merge' ? 'Unidos en FV-2026-00481 · deshacer' : 'Unir en el caso más antiguo',
+      apartLabel: s.dup === 'apart' ? 'Marcados como distintos · deshacer' : 'Son problemas distintos',
+      mergeBtn: 'border-radius: 8px; padding: 6px 14px; min-height: 38px; font-weight: 600; ' + (s.dup === 'merge' ? 'border: 1px solid #BFE3CC; color: #1E6B3E; background: #E3F4EA' : 'border: 0; color: #fff; background: #0B5FA5'),
+      apartBtn: 'border-radius: 8px; padding: 6px 14px; min-height: 38px; font-weight: 600; ' + (s.dup === 'apart' ? 'border: 1px solid #BFE3CC; color: #1E6B3E; background: #E3F4EA' : 'border: 1px solid #C9D1D8; color: #14202B; background: #fff'),
+      mergeNote: s.dup === 'merge' ? 'El vecino del 00512 queda sumado al 00481 y recibe un aviso. Su foto se guarda como evidencia.' : s.dup === 'apart' ? 'Quedan como casos separados. La decisión queda en la bitácora.' : 'Unir no borra nada: el caso nuevo queda vinculado al antiguo.',
+      isSup: sup, isDir: !sup, kpis, bars, rows, formats, fmt: s.fmt,
+      expOpen: s.exp, toggleExp: () => this.setState({ exp: !s.exp })
+    };
+  }
+}
+</script>
+</body>
+</html>

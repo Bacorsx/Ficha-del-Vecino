@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Jefatura de unidad en el celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 10px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Jefatura · Aseo y Ornato</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.1">Asignar y revisar</h1>
+<button onClick="{{toExp}}" style="flex: none; border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700; font-size: 14px; padding: 8px 14px; min-height: 42px">Exportar</button>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">{{unassigned}}</div><div style="font-size: 12.5px; color: #5A6772">sin cuadrilla</div></div>
+<div style="background: #FDE8E7; border: 1px solid #F5C2BE; border-radius: 12px; padding: 10px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">6</div><div style="font-size: 12.5px; color: #7A1A13">fuera de plazo</div></div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">5,8</div><div style="font-size: 12.5px; color: #5A6772">días promedio</div></div>
+</div>
+
+<h2 style="margin: 0; font-size: 16px">Por asignar</h2>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{r.open}}" style="border: 0; background: none; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 4px; color: #14202B">
+<span style="display: flex; justify-content: space-between; gap: 8px; width: 100%"><b style="font-size: 14.5px">{{r.title}}</b><span style="{{r.dueStyle}}">{{r.due}}</span></span>
+<span style="font-size: 13px; color: #5A6772">{{r.place}} · gravedad {{r.sev}} · <span style="color: #0B5FA5; font-weight: 600">Ver detalle</span></span>
+</button>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{r.crews}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.n}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+
+<h2 style="margin: 4px 0 0; font-size: 16px">Carga de las cuadrillas</h2>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{crews}}" as="k" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><b>{{k.name}}</b><span style="{{k.loadStyle}}">{{k.load}} de {{k.cap}}</span></div>
+<div style="height: 10px; border-radius: 5px; background: #EEF1F4; overflow: hidden"><div style="{{k.bar}}"></div></div>
+</div>
+</sc-for>
+</div>
+
+<h2 style="margin: 4px 0 0; font-size: 16px">Llegan y se resuelven por semana</h2>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 14px; font-size: 12.5px; color: #5A6772">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #9AA5AF"></span>Llegan</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1E7A45"></span>Se resuelven</span>
+</div>
+<svg viewBox="0 0 320 150" role="img" aria-label="Ocho semanas: desde la semana 46 la unidad resuelve tantos casos como le llegan o más" style="width: 100%; height: auto; display: block">
+<g stroke="#EEF1F4"><line x1="18" y1="20" x2="316" y2="20"></line><line x1="18" y1="55" x2="316" y2="55"></line><line x1="18" y1="90" x2="316" y2="90"></line></g>
+<line x1="18" y1="125" x2="316" y2="125" stroke="#C9D1D8"></line>
+<g font-size="10" fill="#5A6772" text-anchor="end"><text x="14" y="23">30</text><text x="14" y="58">20</text><text x="14" y="93">10</text><text x="14" y="128">0</text></g>
+<rect x="24" y="41" width="14" height="84" rx="2" fill="#9AA5AF"></rect><rect x="39" y="65.5" width="14" height="59.5" rx="2" fill="#1E7A45"></rect><text x="38.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S42</text>
+<rect x="61" y="30.5" width="14" height="94.5" rx="2" fill="#9AA5AF"></rect><rect x="76" y="58.5" width="14" height="66.5" rx="2" fill="#1E7A45"></rect><text x="75.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S43</text>
+<rect x="98" y="48" width="14" height="77" rx="2" fill="#9AA5AF"></rect><rect x="113" y="62" width="14" height="63" rx="2" fill="#1E7A45"></rect><text x="112.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S44</text>
+<rect x="135" y="34" width="14" height="91" rx="2" fill="#9AA5AF"></rect><rect x="150" y="51.5" width="14" height="73.5" rx="2" fill="#1E7A45"></rect><text x="149.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S45</text>
+<rect x="172" y="37.5" width="14" height="87.5" rx="2" fill="#9AA5AF"></rect><rect x="187" y="37.5" width="14" height="87.5" rx="2" fill="#1E7A45"></rect><text x="186.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S46</text>
+<rect x="209" y="51.5" width="14" height="73.5" rx="2" fill="#9AA5AF"></rect><rect x="224" y="48" width="14" height="77" rx="2" fill="#1E7A45"></rect><text x="223.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S47</text>
+<rect x="246" y="44.5" width="14" height="80.5" rx="2" fill="#9AA5AF"></rect><rect x="261" y="41" width="14" height="84" rx="2" fill="#1E7A45"></rect><text x="260.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S48</text>
+<rect x="283" y="55" width="14" height="70" rx="2" fill="#9AA5AF"></rect><rect x="298" y="44.5" width="14" height="80.5" rx="2" fill="#1E7A45"></rect><text x="297.5" y="141" font-size="10" fill="#5A6772" text-anchor="middle">S49</text>
+</svg>
+<span style="font-size: 13px; color: #3D4852">Desde la semana 46 se resuelven tantos casos como llegan, o más.</span>
+</div>
+
+<h2 style="margin: 4px 0 0; font-size: 16px">Reabiertos por vecinos</h2>
+<sc-for list="{{reopened}}" as="o" hint-placeholder-count="2">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{o.open}}" style="border: 0; background: none; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 4px; color: #14202B">
+<b style="font-size: 14.5px">{{o.title}}</b>
+<span style="font-size: 13px; color: #5A6772">{{o.crew}} · "{{o.why}}" · <span style="color: #0B5FA5; font-weight: 600">Ver detalle</span></span>
+</button>
+<button onClick="{{o.act}}" style="{{o.btn}}">{{o.label}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Asignar y revisar</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<span style="{{sel.chip}}; align-self: flex-start">{{sel.state}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 13px; color: #5A6772">{{sel.folio}} · {{sel.place}} · UV {{sel.uv}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="height: 92px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del vecino</div>
+<div style="{{sel.photo2Style}}">{{sel.photo2}}</div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Plazo para resolver</span><b style="{{sel.dueColor}}">{{sel.due}}</b></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Gravedad</span><b>{{sel.sev}}</b></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #5A6772">Recurso pedido</span><b>{{sel.res}}</b></div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+<b>{{sel.noteTitle}}</b>
+<span style="color: #3D4852">{{sel.note}}</span>
+</div>
+<h3 style="margin: 2px 0 0; font-size: 15px">Seguimiento</h3>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{sel.steps}}" as="st" hint-placeholder-count="4">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 5px 0">
+<span style="{{st.dot}}"></span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{st.name}}</span><span style="font-size: 12.5px; color: #5A6772">{{st.date}}</span></span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">La jefatura no ve el nombre ni el RUT del vecino.</span>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">{{sel.ask}}</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{detCrews}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="{{c.style}}"><b>{{c.n}}</b><span style="{{c.subStyle}}">{{c.sub}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{detMsgOn}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13.5px; font-weight: 600; color: #1E6B3E">{{detMsg}}</span>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Asignar y revisar</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Aseo y Ornato</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">Exportar datos de la unidad</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Periodo</span>
+<div style="display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="group" aria-label="Periodo">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pick}}" style="{{p.style}}">{{p.name}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Qué incluir</span>
+<sc-for list="{{incl}}" as="i" hint-placeholder-count="3">
+<button onClick="{{i.toggle}}" aria-pressed="{{i.on}}" style="{{i.style}}">
+<span style="{{i.box}}">{{i.mark}}</span>
+<span style="display: flex; flex-direction: column; text-align: left"><b style="font-size: 14.5px">{{i.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{i.desc}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Formato</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{fmts}}" as="f" hint-placeholder-count="4">
+<button onClick="{{f.pick}}" style="{{f.style}}"><b style="font-size: 14px">{{f.name}}</b><span style="{{f.subStyle}}">{{f.sub}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="background: #F0F4F8; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3D4852">Nivel interno: sin nombre ni RUT de los vecinos, coordenadas redondeadas. Para datos personales se pide al exportador del escritorio, con motivo.</div>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{download}}" style="{{dlStyle}}">{{dlLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">{{dlNote}}</span>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'home', sel: 'r1', asg: {}, reprog: {}, per: 'mes', inc: { casos: true, cuad: true, reab: false }, fmt: 'xlsx', dl: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const CASES = {
+      r1: { title: 'Microbasural en esquina', folio: 'FV-2026-00444', place: 'Los Olmos con Pasaje 3', uv: 10, sev: 'Alta', due: 'Vencido 2 días', late: true, res: 'Camión tolva',
+        note: 'Unos 5 m³ de bolsas y muebles viejos. Se necesita camión tolva. Hay riesgo de roedores.',
+        steps: [['Ingresado', '1 dic, 07:55'], ['Verificado en terreno', '1 dic, 13:20 · INS-07'], ['Derivado a Aseo y Ornato', '1 dic, 14:05'], ['Orden de trabajo lista', '2 dic · P. Rojas']] },
+      r2: { title: 'Escombros en vereda', folio: 'FV-2026-00451', place: 'Las Acacias 77', uv: 9, sev: 'Media', due: 'Vencido 1 día', late: true, res: 'Camioneta',
+        note: 'Restos de una remodelación, unos 2 m³. Obstruyen el paso de coches y sillas de ruedas.',
+        steps: [['Ingresado', '29 nov, 10:02'], ['Verificado en terreno', '30 nov, 09:15 · INS-11'], ['Derivado a Aseo y Ornato', '30 nov, 11:00'], ['Orden de trabajo lista', 'Hoy · P. Rojas']] },
+      r3: { title: 'Ramas en vereda tras poda', folio: 'FV-2026-00514', place: 'Las Encinas 230', uv: 13, sev: 'Media', due: 'vie 11 dic', late: false, res: 'Camioneta',
+        note: 'Ramas acopiadas en 15 m de vereda. Obligan a caminar por la calzada.',
+        steps: [['Ingresado', '5 dic, 11:30'], ['Verificado en terreno', '5 dic, 17:45 · INS-11'], ['Derivado a Aseo y Ornato', '6 dic, 08:30']] },
+      r4: { title: 'Basura en paradero', folio: 'FV-2026-00511', place: 'Av. Central 1500', uv: 14, sev: 'Baja', due: 'mar 15 dic', late: false, res: 'Camioneta',
+        note: 'Bolsas acumuladas junto al paradero. El basurero está lleno.',
+        steps: [['Ingresado', '5 dic, 19:10'], ['Verificado en terreno', '6 dic, 10:40 · INS-07'], ['Derivado a Aseo y Ornato', '6 dic, 12:15']] },
+      o1: { title: 'Microbasural en pasaje', folio: 'FV-2026-00433', place: 'Pasaje 7, Villa El Sol', uv: 12, sev: 'Media', due: 'Reabierto: 5 días hábiles', late: true, res: 'Camión tolva', crew: 'C1', reopen: true,
+        note: 'Volvieron a botar al día siguiente. Conviene coordinar con Inspección un letrero o vigilancia.',
+        steps: [['Resuelto por Cuadrilla 1', '1 dic · con foto del después'], ['Reabierto por el vecino', '2 dic, 08:15'], ['De vuelta en la unidad', '2 dic, 08:16']] },
+      o2: { title: 'Poda incompleta', folio: 'FV-2026-00398', place: 'Los Aromos 300', uv: 12, sev: 'Baja', due: 'Reabierto: 5 días hábiles', late: false, res: 'Desbrozadora y camioneta', crew: 'C3', reopen: true,
+        note: 'Quedaron ramas en la vereda después de la poda.',
+        steps: [['Resuelto por Cuadrilla 3', '27 nov · con foto del después'], ['Reabierto por el vecino', '29 nov, 19:02'], ['De vuelta en la unidad', '29 nov, 19:03']] }
+    };
+    const CREWS = [['C1', 'Cuadrilla 1', 8], ['C2', 'Cuadrilla 2', 8], ['C3', 'Cuadrilla 3', 6]];
+    const load = { C1: 7, C2: 4, C3: 5 };
+    Object.values(s.asg).filter(Boolean).forEach((c) => { load[c] += 1; });
+    Object.values(s.reprog).filter(Boolean).forEach((c) => { load[c] += 1; });
+    const open = (id) => () => this.setState({ screen: 'det', sel: id });
+    const crewBtn = (on) => 'min-height: 42px; border-radius: 10px; font-weight: 700; font-size: 14px; ' +
+      (on ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8');
+    const rows = ['r1', 'r2', 'r3', 'r4'].map((id) => { const c = CASES[id]; return { title: c.title, place: c.place, sev: c.sev, due: c.due, open: open(id),
+      dueStyle: 'font-size: 12.5px; font-weight: 700; white-space: nowrap; color: ' + (c.late ? '#B42318' : '#5A6772'),
+      crews: CREWS.map(([k]) => {
+        const on = s.asg[id] === k;
+        return { n: k, aria: 'Asignar a ' + k, style: crewBtn(on), pick: () => this.setState({ asg: { ...s.asg, [id]: on ? undefined : k } }) };
+      }) }; });
+    const crews = CREWS.map(([k, name, cap]) => {
+      const l = load[k], full = l >= cap;
+      return { name, load: l, cap, loadStyle: 'font-weight: 600; color: ' + (full ? '#B42318' : '#5A6772'),
+        bar: 'height: 100%; width: ' + Math.min(100, l / cap * 100) + '%; background: ' + (full ? '#B42318' : '#0B5FA5') };
+    });
+    const WHY = { o1: 'volvieron a botar al día siguiente', o2: 'quedaron ramas en la vereda' };
+    const reopened = ['o1', 'o2'].map((id) => {
+      const c = CASES[id], d = !!s.reprog[id];
+      return { title: c.title, crew: 'Cuadrilla ' + c.crew.slice(1), why: WHY[id], open: open(id), label: d ? 'Reprogramado' : 'Reprogramar',
+        btn: 'min-height: 42px; border-radius: 10px; font-weight: 700; ' + (d ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #fff; color: #0B5FA5; border: 1px solid #0B5FA5'),
+        act: () => this.setState({ reprog: { ...s.reprog, [id]: s.reprog[id] || c.crew } }) };
+    });
+    const id = s.sel, c = CASES[id], isRe = !!c.reopen;
+    const cur = isRe ? s.reprog[id] : s.asg[id];
+    const stepList = c.steps.concat(cur ? [[isRe ? 'Reprogramado con Cuadrilla ' + cur.slice(1) : 'Asignado a Cuadrilla ' + cur.slice(1), 'Ahora · tú']] : []);
+    const steps = stepList.map(([name, date], i) => ({ name, date,
+      dot: 'width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; flex: none; ' + (i === stepList.length - 1 ? 'background: #C2410C; box-shadow: 0 0 0 4px #FFE2CC' : 'background: #14202B') }));
+    const stateTxt = isRe ? (cur ? 'Reprogramado' : 'Reabierto') : (cur ? 'Asignado' : 'Por asignar');
+    const stateCh = isRe ? (cur ? 'background: #E6F0FA; color: #0B4F8A' : 'background: #FFF1E6; color: #9A3412') : (cur ? 'background: #E6F0FA; color: #0B4F8A' : 'background: #EEF2F6; color: #3D4852');
+    const sel = { ...c, steps, state: stateTxt, chip: chipBase + stateCh,
+      dueColor: c.late ? 'color: #B42318' : '',
+      photo2: isRe ? 'Foto del después (reclamada)' : 'Foto del inspector',
+      photo2Style: 'height: 92px; border-radius: 12px; color: #DDEBE1; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box; background: ' + (isRe ? '#3E5A47' : '#34495A'),
+      noteTitle: isRe ? 'Lo que dice el vecino' : 'Informe del inspector',
+      ask: isRe ? '¿Qué cuadrilla vuelve a ir?' : '¿Qué cuadrilla lo hace?' };
+    const detCrews = CREWS.map(([k, name, cap]) => {
+      const on = cur === k, l = load[k], full = l >= cap;
+      return { n: k, aria: (isRe ? 'Reprogramar con ' : 'Asignar a ') + name,
+        sub: l + ' de ' + cap,
+        subStyle: 'font-size: 12.5px; font-weight: 600; color: ' + (on ? '#DCE9F7' : full ? '#B42318' : '#5A6772'),
+        style: crewBtn(on) + '; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0',
+        pick: () => this.setState(isRe ? { reprog: { ...s.reprog, [id]: on ? undefined : k } } : { asg: { ...s.asg, [id]: on ? undefined : k } }) };
+    });
+    return {
+      isHome: s.screen === 'home', isDet: s.screen === 'det', isExp: s.screen === 'exp',
+      toExp: () => this.setState({ screen: 'exp', dl: false }),
+      periods: [['sem', 'Esta semana'], ['mes', 'Noviembre'], ['anio', 'Año 2026']].map(([k, name]) => ({ name,
+        style: 'flex: 1; border: 0; border-radius: 9px; padding: 8px 4px; min-height: 42px; font-size: 13.5px; font-weight: 600; ' +
+          (s.per === k ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772'),
+        pick: () => this.setState({ per: k, dl: false }) })),
+      incl: [['casos', 'Casos de la unidad', 'Folio, categoría, UV, estado, plazo y días abiertos'], ['cuad', 'Trabajos por cuadrilla', 'Asignados, a tiempo, atrasados y reabiertos'], ['reab', 'Reabiertos por vecinos', 'Con el reclamo y la cuadrilla que lo trabajó']].map(([k, name, desc]) => {
+        const on = !!s.inc[k];
+        return { name, desc, on: on ? 'true' : 'false', mark: on ? '✓' : '',
+          style: 'display: flex; gap: 12px; align-items: center; border-radius: 12px; padding: 10px 12px; min-height: 56px; color: #14202B; ' + (on ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+          box: 'width: 22px; height: 22px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0B5FA5; color: #fff' : 'background: #fff; border: 2px solid #9AA5AF'),
+          toggle: () => this.setState({ inc: { ...s.inc, [k]: !on }, dl: false }) };
+      }),
+      fmts: [['xlsx', 'Excel', 'una hoja por tema'], ['csv', 'CSV', 'para análisis'], ['json', 'JSON', 'para otros sistemas'], ['pdf', 'PDF resumen', 'para la reunión']].map(([k, name, sub]) => {
+        const on = s.fmt === k;
+        return { name, sub, subStyle: 'font-size: 12.5px; color: ' + (on ? '#DCE9F7' : '#5A6772'),
+          style: 'border-radius: 12px; padding: 8px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; ' + (on ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+          pick: () => this.setState({ fmt: k, dl: false }) };
+      }),
+      download: () => { if (Object.values(s.inc).some(Boolean)) this.setState({ dl: true }); },
+      dlStyle: 'min-height: 50px; border: 0; border-radius: 12px; color: #fff; font-weight: 700; font-size: 15px; background: ' + (!Object.values(s.inc).some(Boolean) ? '#6B7782' : s.dl ? '#1E7A45' : '#0B5FA5'),
+      dlLabel: !Object.values(s.inc).some(Boolean) ? 'Elige qué incluir' : s.dl ? 'Descargado' : 'Descargar aseo_ornato_' + ({ sem: '2026-S49', mes: '2026-11', anio: '2026' })[s.per] + '.' + s.fmt,
+      dlNote: s.dl ? 'Registrado en la bitácora con tu usuario, nivel interno y hora.' : 'La descarga queda registrada en la bitácora.',
+      home: () => this.setState({ screen: 'home' }),
+      rows, crews, reopened, sel, detCrews,
+      detMsgOn: !!cur,
+      detMsg: cur ? 'Listo: aparece en el celular de la Cuadrilla ' + cur.slice(1) + ' y el vecino recibe el aviso.' : '',
+      unassigned: 12 - Object.values(s.asg).filter(Boolean).length
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Exportar datos en el celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 26px 20px 10px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Analista · Secplan</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.1">Exportar datos</h1>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Qué datos</span>
+<sc-for list="{{sets}}" as="d" hint-placeholder-count="4">
+<button onClick="{{d.pick}}" style="{{d.style}}"><b style="font-size: 14.5px">{{d.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{d.rows}}</span></button>
+</sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Periodo
+<select style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 10px; background: #fff; min-height: 46px"><option>Noviembre 2026</option><option>Últimos 30 días</option><option>Año 2026</option></select></label>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Nivel de detalle</span>
+<div style="display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+<button onClick="{{l.pick}}" style="{{l.style}}">{{l.name}}</button>
+</sc-for>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">{{lvlNote}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Formato</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{fmts}}" as="f" hint-placeholder-count="5">
+<button onClick="{{f.pick}}" style="{{f.style}}">{{f.name}}</button>
+</sc-for>
+</div>
+</div>
+<pre style="margin: 0; background: #0E151C; color: #DCE6EE; border-radius: 12px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.5; overflow-x: auto; white-space: pre">{{preview}}</pre>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{download}}" style="{{dlStyle}}">{{dlLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">{{dlNote}}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { set: 'casos', lvl: 'int', fmt: 'csv', done: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const SETS = { casos: ['Casos', '252 filas', 'casos'], estados: ['Historial de estados', '1.290 filas', 'historial_estados'], visitas: ['Visitas a terreno', '274 filas', 'visitas_terreno'], uv: ['Indicadores por unidad vecinal', '19 filas', 'indicadores_uv'] };
+    const sets = Object.entries(SETS).map(([k, [name, rows]]) => ({ name, rows,
+      style: 'text-align: left; border-radius: 12px; padding: 10px 12px; min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #14202B; ' +
+        (s.set === k ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+      pick: () => this.setState({ set: k, done: false }) }));
+    const levels = [['pub', 'Público'], ['int', 'Interno'], ['res', 'Restringido']].map(([k, name]) => ({ name,
+      style: 'flex: 1; border: 0; border-radius: 9px; padding: 8px 4px; min-height: 42px; font-size: 13.5px; font-weight: 600; ' +
+        (s.lvl === k ? 'background: #fff; color: ' + (k === 'res' ? '#9B1C14' : '#14202B') + '; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772'),
+      pick: () => this.setState({ lvl: k, done: false }) }));
+    const fmts = [['csv', 'CSV'], ['json', 'JSON'], ['geojson', 'GeoJSON'], ['xlsx', 'Excel'], ['parquet', 'Parquet']].map(([k, name]) => ({ name,
+      style: 'border-radius: 10px; padding: 8px; min-height: 44px; font-weight: 600; font-size: 14px; ' +
+        (s.fmt === k ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+      pick: () => this.setState({ fmt: k, done: false }) }));
+    const P = {
+      csv: 'folio;fecha_ingreso;categoria;uv;estado\nFV-2026-00437;2026-11-28T08:40;basura;12;derivado\nFV-2026-00481;2026-12-02T09:14;plagas;12;en_ejecucion\n…',
+      json: '[\n  {\n    "folio": "FV-2026-00437",\n    "categoria": "basura",\n    "uv": 12,\n    "estado": "derivado"\n  },\n  …\n]',
+      geojson: '{ "type": "FeatureCollection",\n  "features": [{\n    "geometry": { "type": "Point",\n      "coordinates": [-70.601, -33.452] },\n    "properties": { "folio": "FV-2026-00437" }\n  }, …] }',
+      xlsx: '[Hoja "datos"] folio │ categoria │ uv │ estado\nFV-2026-00437 │ basura │ 12 │ derivado\n[Hoja "diccionario"] …',
+      parquet: '[Vista tabular] folio │ categoria │ uv │ estado\nFV-2026-00437 │ basura │ 12 │ derivado\n…'
+    };
+    const res = s.lvl === 'res';
+    const file = SETS[s.set][2] + '_2026-11.' + s.fmt;
+    return {
+      sets, levels, fmts, preview: P[s.fmt],
+      lvlNote: s.lvl === 'pub' ? 'Solo totales y datos sin personas. Se puede publicar.' : s.lvl === 'int' ? 'Sin nombres ni RUT. Coordenadas redondeadas.' : 'Con datos personales: el motivo se pide en el escritorio.',
+      download: () => { if (!res) this.setState({ done: true }); },
+      dlStyle: 'min-height: 50px; border: 0; border-radius: 12px; color: #fff; font-weight: 700; font-size: 15px; background: ' + (res ? '#6B7782' : s.done ? '#1E7A45' : '#0B5FA5'),
+      dlLabel: res ? 'Restringido: solo desde el escritorio' : s.done ? 'Descargado' : 'Descargar ' + file,
+      dlNote: 'Cada descarga queda en la bitácora.'
+    };
+  }
+}
+</script>
+</body>
+</html>

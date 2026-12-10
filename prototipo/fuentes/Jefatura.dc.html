@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Jefatura de unidad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+td,th{padding:10px 12px;border-bottom:1px solid #E2E6EA;text-align:left;white-space:nowrap}
+th{font-size:12.5px;color:#5A6772;font-weight:600}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Panel de unidad</span></span>
+<span style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Jefatura · Aseo y Ornato · V. Soto</span><a href="Acceso.dc.html" style="color: #fff; font-weight: 600; font-size: 14px; padding: 6px 2px">Salir</a></span>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.1">Aseo y Ornato</h1>
+<span style="color: #5A6772; font-size: 14px">Casos derivados a la unidad, cuadrillas y calidad del trabajo · últimos 30 días</span>
+</div>
+<button onClick="{{exp}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 42px">{{expLabel}}</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772">Casos abiertos</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">41</span>
+<span style="font-size: 12.5px; color: #5A6772">{{unassigned}} sin cuadrilla</span>
+</div>
+<div style="background: #FDE8E7; border: 1px solid #F5C2BE; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #7A1A13">Fuera de plazo</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">6</span>
+<span style="font-size: 12.5px; color: #7A1A13">3 esperan camión tolva</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772">Resueltos</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">88</span>
+<span style="font-size: 12.5px; color: #1E6B3E">+14 respecto al mes anterior</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772">Días promedio para resolver</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">5,8</span>
+<span style="font-size: 12.5px; color: #5A6772">meta de la unidad: 7 días</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772">Reabiertos por vecinos</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">4</span>
+<span style="font-size: 12.5px; color: #5A6772">4,5 % de los resueltos</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 999 1 680px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px">Por asignar a una cuadrilla</h2>
+<span style="font-size: 13px; color: #5A6772">Ordenados por plazo</span>
+</div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Folio</th><th>Problema</th><th>Lugar</th><th>Gravedad</th><th>Plazo</th><th>Cuadrilla</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<tr><td>{{r.folio}}</td><td>{{r.title}}</td><td>{{r.place}}</td><td><span style="{{r.sevChip}}">{{r.sev}}</span></td><td><span style="{{r.dueStyle}}">{{r.due}}</span></td>
+<td><span style="display: inline-flex; gap: 6px">
+<sc-for list="{{r.crews}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.n}}</button>
+</sc-for>
+</span></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Al asignar, el trabajo aparece en el celular de la cuadrilla y el vecino recibe el aviso de que está programado.</span>
+</div>
+
+<div style="flex: 1 1 340px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 17px">Cuadrillas esta semana</h2>
+<sc-for list="{{crews}}" as="k" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><b>{{k.name}}</b><span style="{{k.loadStyle}}">{{k.load}} de {{k.cap}} trabajos</span></div>
+<div style="height: 10px; border-radius: 5px; background: #EEF1F4; overflow: hidden"><div style="{{k.bar}}"></div></div>
+<span style="font-size: 12.5px; color: #5A6772">{{k.note}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px">Llegan y se resuelven por semana</h2>
+<span style="display: flex; gap: 14px; font-size: 12.5px; color: #5A6772">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #9AA5AF"></span>Llegan</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1E7A45"></span>Se resuelven</span>
+</span>
+</div>
+<svg viewBox="0 0 560 220" role="img" aria-label="Ocho semanas: los casos resueltos alcanzan a los que llegan desde la semana 5" style="width: 100%; height: auto; display: block">
+<g stroke="#EEF1F4"><line x1="30" y1="20" x2="555" y2="20"></line><line x1="30" y1="80" x2="555" y2="80"></line><line x1="30" y1="140" x2="555" y2="140"></line></g>
+<line x1="30" y1="190" x2="555" y2="190" stroke="#C9D1D8"></line>
+<g font-size="11" fill="#5A6772" text-anchor="end"><text x="24" y="24">30</text><text x="24" y="84">20</text><text x="24" y="144">10</text><text x="24" y="194">0</text></g>
+<rect x="50" y="46" width="24" height="144" rx="3" fill="#9AA5AF"></rect><rect x="76" y="88" width="24" height="102" rx="3" fill="#1E7A45"></rect><text x="75" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S42</text>
+<rect x="114" y="28" width="24" height="162" rx="3" fill="#9AA5AF"></rect><rect x="140" y="76" width="24" height="114" rx="3" fill="#1E7A45"></rect><text x="139" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S43</text>
+<rect x="178" y="58" width="24" height="132" rx="3" fill="#9AA5AF"></rect><rect x="204" y="82" width="24" height="108" rx="3" fill="#1E7A45"></rect><text x="203" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S44</text>
+<rect x="242" y="34" width="24" height="156" rx="3" fill="#9AA5AF"></rect><rect x="268" y="64" width="24" height="126" rx="3" fill="#1E7A45"></rect><text x="267" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S45</text>
+<rect x="306" y="40" width="24" height="150" rx="3" fill="#9AA5AF"></rect><rect x="332" y="40" width="24" height="150" rx="3" fill="#1E7A45"></rect><text x="331" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S46</text>
+<rect x="370" y="64" width="24" height="126" rx="3" fill="#9AA5AF"></rect><rect x="396" y="58" width="24" height="132" rx="3" fill="#1E7A45"></rect><text x="395" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S47</text>
+<rect x="434" y="52" width="24" height="138" rx="3" fill="#9AA5AF"></rect><rect x="460" y="46" width="24" height="144" rx="3" fill="#1E7A45"></rect><text x="459" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S48</text>
+<rect x="498" y="70" width="24" height="120" rx="3" fill="#9AA5AF"></rect><rect x="524" y="52" width="24" height="138" rx="3" fill="#1E7A45"></rect><text x="523" y="208" font-size="11" fill="#5A6772" text-anchor="middle">S49</text>
+</svg>
+</div>
+
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Reabiertos por vecinos</h2>
+<sc-for list="{{reopened}}" as="o" hint-placeholder-count="3">
+<div style="border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0">
+<b style="font-size: 14.5px">{{o.title}}</b>
+<span style="font-size: 13px; color: #5A6772">{{o.folio}} · {{o.crew}} · el vecino dice: "{{o.why}}"</span>
+</span>
+<button onClick="{{o.act}}" style="{{o.btn}}">{{o.label}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px">Evidencia de ejecución por revisar</h2>
+<span style="font-size: 13px; color: #5A6772">Un caso solo pasa a Resuelto con evidencia Aprobada. Devolver exige elegir el motivo.</span>
+</div>
+<sc-for list="{{evid}}" as="e" hint-placeholder-count="3">
+<div style="border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<div style="width: 110px; height: 68px; border-radius: 10px; background: #3E5A47; color: #DDEBE1; font-size: 12px; display: flex; align-items: flex-end; padding: 6px 8px; box-sizing: border-box">{{e.photos}}</div>
+<span style="display: flex; flex-direction: column; gap: 3px; flex: 1 1 300px; min-width: 0">
+<span style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center"><b style="font-size: 14.5px">{{e.title}}</b><span style="{{e.chip}}">{{e.st}}</span></span>
+<span style="font-size: 13px; color: #5A6772">{{e.folio}} · {{e.who}} · <span style="{{e.gpsStyle}}">{{e.gps}}</span></span>
+<span style="font-size: 12.5px; color: #3D4852">Historial: {{e.log}}</span>
+</span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
+<sc-if value="{{e.canReview}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{e.ok}}" style="border: 0; border-radius: 10px; background: #1E6B3E; color: #fff; font-weight: 700; padding: 8px 12px; min-height: 40px">Aprobar</button>
+<button onClick="{{e.foto}}" style="border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700; padding: 8px 12px; min-height: 40px">Devolver a ejecución: foto</button>
+<button onClick="{{e.gpsBack}}" style="border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #B42318; font-weight: 700; padding: 8px 12px; min-height: 40px">Devolver a ejecución: ubicación</button>
+</sc-if>
+<button onClick="{{e.close}}" style="{{e.closeBtn}}">{{e.closeLabel}}</button>
+</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Cifras, cuadrillas y personas de ejemplo. La jefatura ve los casos de su unidad sin el nombre ni el RUT del vecino.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { asg: {}, reprog: {}, exported: false, ev: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const SEV = { Alta: 'background: #FDE8E7; color: #9B1C14', Media: 'background: #FFF1E6; color: #9A3412', Baja: 'background: #EEF2F6; color: #3D4852' };
+    const ROWS = [
+      ['r1', 'FV-2026-00444', 'Microbasural en esquina', 'Los Olmos con Pasaje 3', 'Alta', 'Vencido hace 2 días', true],
+      ['r2', 'FV-2026-00451', 'Escombros en vereda', 'Las Acacias 77', 'Media', 'Vencido hace 1 día', true],
+      ['r3', 'FV-2026-00514', 'Ramas en vereda tras poda', 'Las Encinas 230', 'Media', 'vie 11 dic', false],
+      ['r4', 'FV-2026-00511', 'Basura en paradero', 'Av. Central 1500', 'Baja', 'mar 15 dic', false],
+      ['r5', 'FV-2026-00516', 'Basura en bandejón', 'Av. Los Pinos 900', 'Baja', 'mié 16 dic', false]
+    ];
+    const CREWS = [['C1', 'Cuadrilla 1', 8, 'Camión tolva'], ['C2', 'Cuadrilla 2', 8, 'Camioneta'], ['C3', 'Cuadrilla 3', 6, 'Áreas verdes, con desbrozadora']];
+    const base = { C1: 7, C2: 4, C3: 5 };
+    const load = { ...base };
+    Object.values(s.asg).filter(Boolean).forEach((c) => { load[c] += 1; });
+    const rows = ROWS.map(([id, folio, title, place, sev, due, late]) => ({
+      folio, title, place, sev, due,
+      sevChip: chipBase + SEV[sev],
+      dueStyle: 'font-weight: 600; color: ' + (late ? '#B42318' : '#14202B'),
+      crews: CREWS.map(([k]) => {
+        const on = s.asg[id] === k;
+        return { n: k, aria: 'Asignar ' + folio + ' a ' + k,
+          style: 'min-width: 40px; min-height: 34px; border-radius: 8px; font-size: 13px; font-weight: 700; ' +
+            (on ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+          pick: () => this.setState({ asg: { ...s.asg, [id]: on ? undefined : k } }) };
+      })
+    }));
+    const crews = CREWS.map(([k, name, cap, note]) => {
+      const l = load[k], full = l >= cap;
+      return { name, load: l, cap, note,
+        loadStyle: 'font-weight: 600; color: ' + (full ? '#B42318' : '#5A6772'),
+        bar: 'height: 100%; width: ' + Math.min(100, l / cap * 100) + '%; background: ' + (full ? '#B42318' : '#0B5FA5') };
+    });
+    const RE = [
+      ['o1', 'Microbasural en pasaje', 'FV-2026-00433', 'Cuadrilla 1', 'volvieron a botar al día siguiente'],
+      ['o2', 'Poda incompleta', 'FV-2026-00398', 'Cuadrilla 3', 'quedaron ramas en la vereda'],
+      ['o3', 'Contenedor no reemplazado', 'FV-2026-00420', 'Cuadrilla 2', 'se llevaron el viejo y no trajeron otro']
+    ];
+    const reopened = RE.map(([id, title, folio, crew, why]) => {
+      const done = !!s.reprog[id];
+      return { title, folio, crew, why,
+        label: done ? 'Reprogramado' : 'Reprogramar',
+        btn: 'border-radius: 10px; padding: 8px 14px; min-height: 40px; font-weight: 700; ' +
+          (done ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #fff; color: #0B5FA5; border: 1px solid #0B5FA5'),
+        act: () => this.setState({ reprog: { ...s.reprog, [id]: true } }) };
+    });
+    const EVD = [
+      ['e1', 'Microbasural en sitio eriazo', 'FV-2026-00437', 'Cuadrilla 1', '2 fotos del después', 'GPS real · a 12 m del punto', 'pend', 'subida hoy 09:15'],
+      ['e2', 'Pasto alto en bandejón', 'FV-2026-00490', 'Cuadrilla 3', '3 fotos del después', 'GPS real · a 140 m del punto', 'pend', 'subida hoy 08:02'],
+      ['e3', 'Poda incompleta', 'FV-2026-00398', 'Cuadrilla 3', '1 foto del después', 'GPS real · a 6 m del punto', 'foto', 'devuelta ayer por V. Soto: la foto no muestra la vereda despejada']
+    ];
+    const EST = {
+      pend: ['Por validar', 'background: #E6F0FA; color: #0B4F8A'],
+      ok: ['Aprobada', 'background: #E3F4EA; color: #1E6B3E'],
+      foto: ['Devuelta · foto', 'background: #FDE8E7; color: #9B1C14'],
+      gps: ['Devuelta · ubicación', 'background: #FDE8E7; color: #9B1C14'],
+      closed: ['Resuelto · esperando al vecino', 'background: #EEF2F6; color: #3D4852']
+    };
+    const evid = EVD.map(([id, title, folio, who, photos, gps, st0, log0]) => {
+      const st = s.ev[id] || st0;
+      const far = gps.indexOf('140') >= 0;
+      const LOG = { ok: 'aprobada por V. Soto, hoy 11:02', foto: s.ev[id] ? 'devuelta a la cuadrilla por V. Soto, hoy 11:02: la foto no muestra el trabajo terminado' : log0,
+        gps: 'devuelta a la cuadrilla por V. Soto, hoy 11:02: la ubicación no coincide con el punto reportado', closed: 'marcado resuelto por V. Soto, hoy 11:05 · el vecino tiene 7 días para confirmar o reabrir', pend: log0 };
+      const set = (v) => this.setState({ ev: { ...s.ev, [id]: v } });
+      const can = st === 'ok';
+      return { title, folio, who, photos, gps, st: EST[st][0], chip: chipBase + EST[st][1], log: LOG[st],
+        gpsStyle: far ? 'color: #9B1C14; font-weight: 600' : '',
+        canReview: st === 'pend',
+        ok: () => set('ok'), foto: () => set('foto'), gpsBack: () => set('gps'),
+        close: () => { if (can) set('closed'); },
+        closeLabel: st === 'closed' ? 'Marcado resuelto' : can ? 'Marcar resuelto' : 'Marcar resuelto (requiere evidencia aprobada)',
+        closeBtn: 'border-radius: 10px; font-weight: 700; padding: 8px 12px; min-height: 40px; ' +
+          (st === 'closed' ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : can ? 'background: #0B5FA5; color: #fff; border: 0' : 'background: #EEF1F4; color: #6B7782; border: 1px solid #D5DBE0') };
+    });
+    const assigned = Object.values(s.asg).filter(Boolean).length;
+    return {
+      rows, crews, reopened, evid,
+      unassigned: (12 - assigned),
+      exp: () => this.setState({ exported: true }),
+      expLabel: s.exported ? 'Exportado (XLSX, nivel interno)' : 'Exportar casos de la unidad'
+    };
+  }
+}
+</script>
+</body>
+</html>

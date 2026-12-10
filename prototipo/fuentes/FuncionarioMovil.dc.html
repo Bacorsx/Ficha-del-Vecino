@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Funcionario de unidad en el celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 10px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Funcionaria · Aseo y Ornato</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.1">Bandeja de la unidad</h1>
+<button onClick="{{toExp}}" style="flex: none; border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700; font-size: 14px; padding: 8px 14px; min-height: 42px">Exportar</button>
+</div>
+</div>
+<div style="margin: 0 20px 10px; display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="tablist">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button>
+</sc-for>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{list}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.open}}" style="border: 1px solid #E2E6EA; background: #fff; border-radius: 14px; padding: 13px 16px; text-align: left; display: flex; flex-direction: column; gap: 5px; color: #14202B">
+<b style="font-size: 15px">{{c.title}}</b>
+<span style="font-size: 13px; color: #5A6772">{{c.folio}} · {{c.place}}</span>
+<span style="{{c.dueStyle}}">{{c.due}}</span>
+</button>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 30px 10px; text-align: center; color: #5A6772; font-size: 14px">No hay casos en esta bandeja.</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Bandeja</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 13px; color: #5A6772">{{sel.folio}} · {{sel.place}}</span>
+<span style="{{sel.dueStyle}}">Plazo: {{sel.due}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="height: 90px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del vecino</div>
+<div style="height: 90px; border-radius: 12px; background: #34495A; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del inspector</div>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+<b>Informe del inspector · gravedad {{sel.sev}}</b>
+<span style="color: #3D4852">{{sel.note}}</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<b style="font-size: 14px">Avisar al vecino</b>
+<sc-for list="{{tpls}}" as="m" hint-placeholder-count="2">
+<button onClick="{{m.pick}}" style="{{m.style}}">{{m.text}}</button>
+</sc-for>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<span style="display: flex; flex-direction: column; font-size: 13px"><b style="font-size: 14px">Teléfono del vecino</b><span style="font-family: ui-monospace, monospace">{{phone}}</span></span>
+<button onClick="{{reveal}}" style="{{revealBtn}}">{{revealLabel}}</button>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Ver el teléfono pide un motivo y queda en la bitácora.</span>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; gap: 8px">
+<button onClick="{{primary}}" style="{{primBtn}}">{{primLabel}}</button>
+<sc-if value="{{showBack}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{giveBack}}" style="flex: 1; min-height: 50px; border: 1px solid #B42318; border-radius: 12px; background: #fff; color: #B42318; font-weight: 700">No es nuestro</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Bandeja</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Funcionaria · Aseo y Ornato</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">Exportar mi trabajo</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Periodo</span>
+<div style="display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="group" aria-label="Periodo">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pick}}" style="{{p.style}}">{{p.name}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Qué incluir</span>
+<sc-for list="{{incl}}" as="i" hint-placeholder-count="3">
+<button onClick="{{i.toggle}}" aria-pressed="{{i.on}}" style="{{i.style}}">
+<span style="{{i.box}}">{{i.mark}}</span>
+<span style="display: flex; flex-direction: column; text-align: left"><b style="font-size: 14.5px">{{i.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{i.desc}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Formato</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{fmts}}" as="f" hint-placeholder-count="4">
+<button onClick="{{f.pick}}" style="{{f.style}}"><b style="font-size: 14px">{{f.name}}</b><span style="{{f.subStyle}}">{{f.sub}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="background: #F0F4F8; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3D4852">Nivel interno: sin nombre, RUT ni teléfono de los vecinos, aunque los hayas consultado. Para datos personales se pide al exportador del escritorio, con motivo.</div>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{download}}" style="{{dlStyle}}">{{dlLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">{{dlNote}}</span>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'list', tab: 'new', sel: 'n1', moved: {}, back: {}, order: {}, tpl: {}, seen: {}, per: 'mes', inc: { casos: true, ordenes: true, msgs: false }, fmt: 'xlsx', dl: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const DATA = [
+      { id: 'n1', tab: 'new', title: 'Escombros en vereda', folio: 'FV-2026-00451', place: 'Las Acacias 77', due: 'Vencido hace 1 día', late: true, sev: 'Media', note: 'Restos de remodelación, unos 2 m³. Obstruyen el paso.' },
+      { id: 'n2', tab: 'new', title: 'Basura en paradero', folio: 'FV-2026-00511', place: 'Av. Central 1500', due: 'mar 15 dic', late: false, sev: 'Baja', note: 'Bolsas acumuladas detrás del paradero.' },
+      { id: 'w1', tab: 'work', title: 'Microbasural en sitio eriazo', folio: 'FV-2026-00437', place: 'Pasaje 9', due: 'Vencido hace 2 días', late: true, sev: 'Alta', note: 'Unos 6 m³. Se necesita camión tolva.' },
+      { id: 'v1', tab: 'wait', title: 'Contenedor no reemplazado', folio: 'FV-2026-00420', place: 'Pasaje 4', due: 'Vecino confirma hasta el 9 dic', late: false, sev: 'Baja', note: 'Se retiró el quemado; falta instalar el nuevo.' }
+    ];
+    const tabOf = (c) => s.back[c.id] ? 'gone' : (s.moved[c.id] || c.tab);
+    const TABS = [['new', 'Nuevos'], ['work', 'En ejecución'], ['wait', 'Vecino']];
+    const tabs = TABS.map(([k, n]) => ({ name: n + ' · ' + DATA.filter((c) => tabOf(c) === k).length,
+      style: 'flex: 1; border: 0; border-radius: 9px; padding: 8px 4px; min-height: 42px; font-size: 13.5px; font-weight: 600; ' +
+        (s.tab === k ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772'),
+      pick: () => this.setState({ tab: k }) }));
+    const due = (c) => 'font-size: 12.5px; font-weight: 600; color: ' + (c.late ? '#B42318' : '#5A6772');
+    const list = DATA.filter((c) => tabOf(c) === s.tab).map((c) => ({ ...c, dueStyle: due(c), open: () => this.setState({ screen: 'det', sel: c.id }) }));
+    const raw = DATA.find((c) => c.id === s.sel);
+    const st = tabOf(raw), id = raw.id;
+    const sel = { ...raw, dueStyle: due(raw) };
+    const TPL = ['Recibimos su caso. Lo programaremos esta semana.', 'Está programado para mañana en la mañana.'];
+    const tpls = TPL.map((text, i) => ({ text,
+      style: 'text-align: left; border-radius: 10px; padding: 9px 12px; min-height: 44px; font-size: 13.5px; ' +
+        (s.tpl[id] === i ? 'background: #E3F4EA; border: 1px solid #1E7A45; color: #1E6B3E; font-weight: 600' : 'background: #fff; border: 1px solid #C9D1D8; color: #14202B'),
+      pick: () => this.setState({ tpl: { ...s.tpl, [id]: i } }) }));
+    const isNew = st === 'new', sent = !!s.order[id], seen = !!s.seen[id];
+    return {
+      isList: s.screen === 'list', isDet: s.screen === 'det', isExp: s.screen === 'exp',
+      toExp: () => this.setState({ screen: 'exp', dl: false }),
+      periods: [['sem', 'Esta semana'], ['mes', 'Noviembre'], ['anio', 'Año 2026']].map(([k, name]) => ({ name,
+        style: 'flex: 1; border: 0; border-radius: 9px; padding: 8px 4px; min-height: 42px; font-size: 13.5px; font-weight: 600; ' +
+          (s.per === k ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772'),
+        pick: () => this.setState({ per: k, dl: false }) })),
+      incl: [['casos', 'Casos que atendí', 'Folio, categoría, UV, estado, plazo y días en la unidad'], ['ordenes', 'Órdenes de trabajo', 'Recurso pedido, indicaciones y cuadrilla asignada'], ['msgs', 'Avisos a vecinos', 'Qué mensaje se envió y cuándo, sin datos del vecino']].map(([k, name, desc]) => {
+        const on = !!s.inc[k];
+        return { name, desc, on: on ? 'true' : 'false', mark: on ? '✓' : '',
+          style: 'display: flex; gap: 12px; align-items: center; border-radius: 12px; padding: 10px 12px; min-height: 56px; color: #14202B; ' + (on ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+          box: 'width: 22px; height: 22px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0B5FA5; color: #fff' : 'background: #fff; border: 2px solid #9AA5AF'),
+          toggle: () => this.setState({ inc: { ...s.inc, [k]: !on }, dl: false }) };
+      }),
+      fmts: [['xlsx', 'Excel', 'una hoja por tema'], ['csv', 'CSV', 'para análisis'], ['json', 'JSON', 'para otros sistemas'], ['pdf', 'PDF resumen', 'para informar']].map(([k, name, sub]) => {
+        const on = s.fmt === k;
+        return { name, sub, subStyle: 'font-size: 12.5px; color: ' + (on ? '#DCE9F7' : '#5A6772'),
+          style: 'border-radius: 12px; padding: 8px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; ' + (on ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+          pick: () => this.setState({ fmt: k, dl: false }) };
+      }),
+      download: () => { if (Object.values(s.inc).some(Boolean)) this.setState({ dl: true }); },
+      dlStyle: 'min-height: 50px; border: 0; border-radius: 12px; color: #fff; font-weight: 700; font-size: 15px; background: ' + (!Object.values(s.inc).some(Boolean) ? '#6B7782' : s.dl ? '#1E7A45' : '#0B5FA5'),
+      dlLabel: !Object.values(s.inc).some(Boolean) ? 'Elige qué incluir' : s.dl ? 'Descargado' : 'Descargar mis_casos_' + ({ sem: '2026-S49', mes: '2026-11', anio: '2026' })[s.per] + '.' + s.fmt,
+      dlNote: s.dl ? 'Registrado en la bitácora con tu usuario, nivel interno y hora.' : 'La descarga queda registrada en la bitácora.',
+      tabs, list, sel, tpls, empty: list.length === 0,
+      home: () => this.setState({ screen: 'list' }),
+      phone: seen ? '+56 9 6123 4587' : '+56 9 •••• ••87',
+      reveal: () => this.setState({ seen: { ...s.seen, [id]: true } }),
+      revealLabel: seen ? 'Registrado' : 'Ver (con motivo)',
+      revealBtn: 'border-radius: 10px; padding: 8px 12px; min-height: 42px; font-weight: 600; font-size: 13.5px; ' +
+        (seen ? 'background: #F6F7F9; color: #5A6772; border: 1px solid #E2E6EA' : 'background: #fff; color: #0B5FA5; border: 1px solid #0B5FA5'),
+      showBack: isNew,
+      primLabel: isNew ? 'Recibir caso' : sent ? 'Orden enviada' : 'Enviar orden de trabajo',
+      primBtn: 'flex: 1; min-height: 50px; border-radius: 12px; font-weight: 700; ' +
+        (!isNew && sent ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #0B5FA5; color: #fff; border: 0'),
+      primary: () => isNew ? this.setState({ moved: { ...s.moved, [id]: 'work' } }) : this.setState({ order: { ...s.order, [id]: true } }),
+      giveBack: () => this.setState({ back: { ...s.back, [id]: true }, screen: 'list' })
+    };
+  }
+}
+</script>
+</body>
+</html>

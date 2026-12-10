@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Auditor en el celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 26px 20px 10px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Auditor · solo lectura</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.1">Alertas</h1>
+<button onClick="{{toExp}}" style="flex: none; border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700; font-size: 14px; padding: 8px 14px; min-height: 42px">Exportar</button>
+</div>
+</div>
+<div style="margin: 0 20px 12px; display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 10px 12px">
+<span style="width: 30px; height: 30px; border-radius: 50%; background: #E3F4EA; display: flex; align-items: center; justify-content: center; flex: none">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E7A45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<span style="display: flex; flex-direction: column; font-size: 12.5px; flex: 1"><b style="font-size: 14px">Bitácora sin alteraciones</b><span style="color: #5A6772">18.402 eventos · {{checked}}</span></span>
+<button onClick="{{verify}}" style="border: 1px solid #0B5FA5; color: #0B5FA5; background: #fff; border-radius: 10px; padding: 6px 10px; min-height: 40px; font-weight: 600; font-size: 13px">Verificar</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; color: #5A6772">{{openCount}} sin revisar</span>
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="5">
+<button onClick="{{a.open}}" style="border: 1px solid #E2E6EA; background: #fff; border-radius: 14px; padding: 12px 14px; text-align: left; display: flex; flex-direction: column; gap: 5px; color: #14202B">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start"><b style="font-size: 14.5px">{{a.title}}</b><span style="{{a.chip}}">{{a.level}}</span></span>
+<span style="font-size: 13px; color: #5A6772">{{a.who}} · {{a.when}}</span>
+<span style="{{a.stateStyle}}">{{a.state}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Alertas</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="{{sel.chip}}; align-self: flex-start">Gravedad {{sel.level}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 23px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 14px; color: #3D4852">{{sel.why}}</span>
+<h3 style="margin: 6px 0 0; font-size: 15px">Eventos registrados</h3>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 4px 14px">
+<sc-for list="{{sel.events}}" as="e" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; padding: 9px 0; border-bottom: 1px solid #EEF1F4; font-size: 14px">
+<span style="font-size: 12.5px; color: #5A6772">{{e.t}}</span><span>{{e.d}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{selOpen}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{ask}}" style="min-height: 50px; border: 0; border-radius: 12px; background: #0B5FA5; color: #fff; font-weight: 700">Pedir explicación a la jefatura</button>
+<button onClick="{{close}}" style="min-height: 46px; border: 1px solid #C9D1D8; border-radius: 12px; background: #fff; color: #14202B; font-weight: 600">Marcar como revisada</button>
+</div>
+</sc-if>
+<sc-if value="{{selDone}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 20px 24px; border-top: 1px solid #E2E6EA; background: #fff; font-size: 14px; font-weight: 600; color: #1E6B3E">{{doneMsg}}</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Alertas</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Auditor · Dirección de Control</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">Exportar para auditoría</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Periodo</span>
+<div style="display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="group" aria-label="Periodo">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pick}}" style="{{p.style}}">{{p.name}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Qué incluir</span>
+<sc-for list="{{incl}}" as="i" hint-placeholder-count="3">
+<button onClick="{{i.toggle}}" aria-pressed="{{i.on}}" style="{{i.style}}">
+<span style="{{i.box}}">{{i.mark}}</span>
+<span style="display: flex; flex-direction: column; text-align: left"><b style="font-size: 14.5px">{{i.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{i.desc}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Formato</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{fmts}}" as="f" hint-placeholder-count="3">
+<button onClick="{{f.pick}}" style="{{f.style}}"><b style="font-size: 14px">{{f.name}}</b><span style="{{f.subStyle}}">{{f.sub}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="background: #F0F4F8; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3D4852; display: flex; flex-direction: column; gap: 4px">
+<b style="color: #14202B">Con comprobante de integridad</b>
+<span>Cada evento lleva su huella SHA-256 encadenada, y el archivo trae la huella final. Con ella cualquiera puede comprobar que nada se cambió después de exportar.</span>
+<span>Incluye nombres de funcionarios, que el control necesita. Los vecinos van solo con código interno.</span>
+</div>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{download}}" style="{{dlStyle}}">{{dlLabel}}</button>
+<span style="{{dlNoteStyle}}">{{dlNote}}</span>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'list', sel: 'gps', done: {}, verified: false, per: 'mes', inc: { bit: true, alertas: true, export: false }, fmt: 'csv', dl: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const lv = { alta: 'background: #FDE8E7; color: #9B1C14', media: 'background: #FFF1E6; color: #9A3412', baja: 'background: #EEF2F6; color: #3D4852' };
+    const A = [
+      { id: 'gps', title: 'Ubicación simulada al llegar a terreno', level: 'alta', who: 'Inspector J. Muñoz', when: '4 dic, 16:12',
+        why: 'El teléfono informó una ubicación falsa en FV-2026-00470. El sistema rechazó la llegada.',
+        events: [{ t: '4 dic 16:12', d: 'Llegada con ubicación simulada. Rechazada.' }, { t: '4 dic 16:13', d: 'Segundo intento a 2,4 km. Rechazado.' }, { t: '4 dic 17:40', d: 'Llegada válida a 11 m con GPS real.' }] },
+      { id: 'exp', title: 'Exportación grande fuera de horario', level: 'alta', who: 'Supervisor R. Tapia', when: '3 dic, 22:47',
+        why: '412 casos en nivel restringido desde una red externa. Motivo: "revisión".',
+        events: [{ t: '3 dic 22:41', d: 'Ingreso con segundo factor desde IP externa.' }, { t: '3 dic 22:47', d: 'Exporta CSV restringido del Sector Norte.' }] },
+      { id: 'rut', title: 'Consulta sin caso asignado', level: 'media', who: 'Funcionaria P. Rojas', when: '2 dic, 10:05',
+        why: 'Abrió la ficha con RUT de un vecino de otro sector sin un caso de su unidad.',
+        events: [{ t: '2 dic 10:04', d: 'Busca por RUT.' }, { t: '2 dic 10:05', d: 'Abre la ficha completa de un vecino de la UV 3.' }] },
+      { id: 'foto', title: 'Caso cerrado sin foto del después', level: 'media', who: 'Unidad de Obras', when: '1 dic, 18:30',
+        why: 'FV-2026-00455 pasó a Resuelto sin foto del trabajo terminado.',
+        events: [{ t: '28 nov', d: 'Derivado a Obras.' }, { t: '1 dic 18:30', d: 'Resuelto sin foto del después.' }] },
+      { id: 'reas', title: 'Caso reasignado 4 veces', level: 'baja', who: 'Supervisión Sector Sur', when: '30 nov',
+        why: 'FV-2026-00402 cambió de inspector cuatro veces y sigue vencido.',
+        events: [{ t: '24 a 28 nov', d: 'Cuatro reasignaciones.' }, { t: '30 nov', d: 'Sigue en "Asignado".' }] }
+    ];
+    const alerts = A.map((a) => { const d = s.done[a.id]; return { ...a, chip: chipBase + lv[a.level],
+      state: d === 'ok' ? 'Revisada' : d === 'ask' ? 'Explicación pedida' : 'Sin revisar',
+      stateStyle: 'font-size: 12.5px; font-weight: 600; color: ' + (d ? '#1E6B3E' : '#9B1C14'),
+      open: () => this.setState({ screen: 'det', sel: a.id }) }; });
+    const sel = alerts.find((a) => a.id === s.sel), d = s.done[sel.id];
+    return {
+      isList: s.screen === 'list', isDet: s.screen === 'det', isExp: s.screen === 'exp',
+      toExp: () => this.setState({ screen: 'exp', dl: false }),
+      periods: [['sem', 'Esta semana'], ['mes', 'Noviembre'], ['anio', 'Año 2026']].map(([k, name]) => ({ name,
+        style: 'flex: 1; border: 0; border-radius: 9px; padding: 8px 4px; min-height: 42px; font-size: 13.5px; font-weight: 600; ' +
+          (s.per === k ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772'),
+        pick: () => this.setState({ per: k, dl: false }) })),
+      incl: [['bit', 'Bitácora completa', 'Cada acción: quién, rol, qué, sobre qué, desde dónde y motivo'], ['alertas', 'Alertas y su revisión', 'Gravedad, eventos, explicaciones pedidas y respuestas'], ['export', 'Solo exportaciones', 'Quién descargó datos, en qué nivel y con qué motivo']].map(([k, name, desc]) => {
+        const on = !!s.inc[k];
+        return { name, desc, on: on ? 'true' : 'false', mark: on ? '✓' : '',
+          style: 'display: flex; gap: 12px; align-items: center; border-radius: 12px; padding: 10px 12px; min-height: 56px; color: #14202B; ' + (on ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+          box: 'width: 22px; height: 22px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; ' + (on ? 'background: #0B5FA5; color: #fff' : 'background: #fff; border: 2px solid #9AA5AF'),
+          toggle: () => this.setState({ inc: { ...s.inc, [k]: !on }, dl: false }) };
+      }),
+      fmts: [['csv', 'CSV', 'análisis'], ['json', 'JSON', 'sistemas'], ['pdf', 'PDF', 'para Contraloría']].map(([k, name, sub]) => {
+        const on = s.fmt === k;
+        return { name, sub, subStyle: 'font-size: 12.5px; color: ' + (on ? '#DCE9F7' : '#5A6772'),
+          style: 'border-radius: 12px; padding: 8px 4px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; ' + (on ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+          pick: () => this.setState({ fmt: k, dl: false }) };
+      }),
+      download: () => { if (Object.values(s.inc).some(Boolean)) this.setState({ dl: true }); },
+      dlStyle: 'min-height: 50px; border: 0; border-radius: 12px; color: #fff; font-weight: 700; font-size: 15px; background: ' + (!Object.values(s.inc).some(Boolean) ? '#6B7782' : s.dl ? '#1E7A45' : '#0B5FA5'),
+      dlLabel: !Object.values(s.inc).some(Boolean) ? 'Elige qué incluir' : s.dl ? 'Descargado' : 'Descargar auditoria_' + ({ sem: '2026-S49', mes: '2026-11', anio: '2026' })[s.per] + '.' + s.fmt,
+      dlNote: s.dl ? 'Huella del archivo: 7f3a…c91e. Tu exportación también quedó en la bitácora.' : 'Tu exportación también queda en la bitácora.',
+      dlNoteStyle: 'font-size: 12.5px; text-align: center; ' + (s.dl ? 'color: #1E6B3E; font-weight: 600' : 'color: #5A6772'),
+      alerts, sel, openCount: A.filter((a) => !s.done[a.id]).length,
+      checked: s.verified ? 'verificada ahora' : 'hoy 03:00',
+      verify: () => this.setState({ verified: true }),
+      home: () => this.setState({ screen: 'list' }),
+      selOpen: !d, selDone: !!d,
+      doneMsg: d === 'ok' ? 'Revisada. Quedó en la bitácora.' : 'Explicación pedida. Plazo: 5 días hábiles.',
+      ask: () => this.setState({ done: { ...s.done, [sel.id]: 'ask' } }),
+      close: () => this.setState({ done: { ...s.done, [sel.id]: 'ok' } })
+    };
+  }
+}
+</script>
+</body>
+</html>

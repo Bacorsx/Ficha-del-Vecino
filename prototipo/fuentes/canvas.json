@@ -1,0 +1,385 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T03:40:00Z"
+  },
+  "title": "Ficha del Vecino: prototipo",
+  "launch": {
+    "view": "canvas",
+    "page": "inicio"
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "name": "Inicio"
+    },
+    {
+      "id": "ciudadania",
+      "name": "Ciudadanía"
+    },
+    {
+      "id": "terreno",
+      "name": "Terreno"
+    },
+    {
+      "id": "gestion",
+      "name": "Gestión"
+    },
+    {
+      "id": "control",
+      "name": "Control"
+    }
+  ],
+  "boards": {
+    "Registro.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Vecino · Registro con RUT",
+      "is_interactive": true,
+      "page": "ciudadania"
+    },
+    "Main.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Vecino · Reportar y seguir mis casos",
+      "is_interactive": true,
+      "page": "ciudadania"
+    },
+    "Inspector.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Inspector · App de terreno",
+      "is_interactive": true,
+      "page": "terreno"
+    },
+    "Panel.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1380,
+      "title": "Panel interno · Supervisor y directivos",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "Dirigente.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Dirigente · Junta de vecinos",
+      "is_interactive": true,
+      "page": "ciudadania"
+    },
+    "Auditor.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1340,
+      "title": "Auditor · Bitácora y alertas",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "control"
+    },
+    "Admin.dc.html": {
+      "x": 1540,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "Administrador · Usuarios, juntas y plazos",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "control"
+    },
+    "Unidad.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Funcionario de unidad · Ejecutar y cerrar",
+      "is_interactive": true,
+      "page": "terreno"
+    },
+    "Jefatura.dc.html": {
+      "x": 1540,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "title": "Jefatura de unidad · Cuadrillas y calidad",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "FuncionarioWeb.dc.html": {
+      "x": 3080,
+      "y": 0,
+      "w": 1440,
+      "h": 860,
+      "title": "Funcionario de unidad · Escritorio",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "Autoridades.dc.html": {
+      "x": 0,
+      "y": 1500,
+      "w": 1440,
+      "h": 1400,
+      "title": "Dashboard para autoridades",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "Exportador.dc.html": {
+      "x": 1540,
+      "y": 1500,
+      "w": 1440,
+      "h": 1300,
+      "title": "Exportador para análisis",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "PanelMovil.dc.html": {
+      "x": 0,
+      "y": 3460,
+      "w": 390,
+      "h": 844,
+      "title": "Supervisor y directivo · smartphone",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "JefaturaMovil.dc.html": {
+      "x": 470,
+      "y": 3460,
+      "w": 390,
+      "h": 844,
+      "title": "Jefatura de unidad · smartphone",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "FuncionarioMovil.dc.html": {
+      "x": 940,
+      "y": 3460,
+      "w": 390,
+      "h": 844,
+      "title": "Funcionario de unidad · smartphone",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "AuditorMovil.dc.html": {
+      "x": 0,
+      "y": 1740,
+      "w": 390,
+      "h": 844,
+      "title": "Auditor · smartphone",
+      "is_interactive": true,
+      "page": "control"
+    },
+    "AdminMovil.dc.html": {
+      "x": 470,
+      "y": 1740,
+      "w": 390,
+      "h": 844,
+      "title": "Administrador · smartphone",
+      "is_interactive": true,
+      "page": "control"
+    },
+    "AutoridadesMovil.dc.html": {
+      "x": 1410,
+      "y": 3460,
+      "w": 390,
+      "h": 844,
+      "title": "Autoridades · smartphone",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "ExportadorMovil.dc.html": {
+      "x": 1880,
+      "y": 3460,
+      "w": 390,
+      "h": 844,
+      "title": "Exportador · smartphone",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "Portada.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1240,
+      "title": "Portada · índice del prototipo",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "inicio"
+    },
+    "Acceso.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Ingreso, 2FA, recuperación y salida",
+      "is_interactive": true,
+      "page": "ciudadania"
+    },
+    "PublicoMovil.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Vista pública · smartphone",
+      "is_interactive": true,
+      "page": "ciudadania"
+    },
+    "PublicoWeb.dc.html": {
+      "x": 0,
+      "y": 964,
+      "w": 1440,
+      "h": 1700,
+      "title": "Vista pública · escritorio",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "ciudadania"
+    },
+    "ErroresMovil.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Vecino · Errores, límite diario y restricciones",
+      "is_interactive": true,
+      "page": "ciudadania"
+    },
+    "Diccionario.dc.html": {
+      "x": 3080,
+      "y": 0,
+      "w": 1440,
+      "h": 2300,
+      "title": "Diccionario de problemas, palabras y consejos",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "control"
+    },
+    "Meson.dc.html": {
+      "x": 3080,
+      "y": 1500,
+      "w": 1440,
+      "h": 1100,
+      "title": "Mesón OIRS · ingreso presencial y telefónico",
+      "expand": "fill",
+      "is_interactive": true,
+      "page": "gestion"
+    },
+    "Contratista.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Empresa contratista · órdenes y foto del después",
+      "is_interactive": true,
+      "page": "terreno"
+    }
+  },
+  "order": [
+    "Portada.dc.html",
+    "Registro.dc.html",
+    "Main.dc.html",
+    "Inspector.dc.html",
+    "Dirigente.dc.html",
+    "Unidad.dc.html",
+    "Acceso.dc.html",
+    "PublicoMovil.dc.html",
+    "ErroresMovil.dc.html",
+    "Panel.dc.html",
+    "Jefatura.dc.html",
+    "Auditor.dc.html",
+    "Admin.dc.html",
+    "FuncionarioWeb.dc.html",
+    "Autoridades.dc.html",
+    "Exportador.dc.html",
+    "PublicoWeb.dc.html",
+    "PanelMovil.dc.html",
+    "JefaturaMovil.dc.html",
+    "FuncionarioMovil.dc.html",
+    "AuditorMovil.dc.html",
+    "AdminMovil.dc.html",
+    "AutoridadesMovil.dc.html",
+    "ExportadorMovil.dc.html",
+    "Diccionario.dc.html",
+    "Meson.dc.html",
+    "Contratista.dc.html"
+  ],
+  "notes": {
+    "ejemplo": {
+      "x": 1520,
+      "y": 0,
+      "w": 320,
+      "text": "Datos de ejemplo: folios, calles, nombres y cifras son ficticios. Categorías, plazos y textos deben validarse con la unidad municipal.\n\nUse Play en cada pantalla para recorrer el flujo.\n\nPara probar: en Registro, el RUT 12.345.678-5 aparece como ya registrado. En el vecino, al elegir Plagas o Basura aparece el caso cercano para sumarse antes de enviar.\n\nEn el buscador del vecino prueba: hoyo, foco, guarén, me robaron o cables cortados (aviso urgente). El límite diario y las restricciones están en Vecino · Errores.",
+      "fill": "orange",
+      "page": "inicio"
+    },
+    "t_ciud": {
+      "x": 0,
+      "y": -300,
+      "text": "Ciudadanía · vecinos, dirigentes y público",
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "ciudadania",
+      "w": 240
+    },
+    "t_terr": {
+      "x": 0,
+      "y": -300,
+      "text": "Terreno · inspección y cuadrillas",
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "terreno",
+      "w": 240
+    },
+    "t_gest": {
+      "x": 0,
+      "y": -300,
+      "text": "Gestión municipal · escritorio",
+      "kind": "title1",
+      "maxW": 4520,
+      "page": "gestion",
+      "w": 240
+    },
+    "t_gest_m": {
+      "x": 0,
+      "y": 3180,
+      "text": "Gestión municipal · smartphone",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "gestion",
+      "w": 240
+    },
+    "t_ctrl": {
+      "x": 0,
+      "y": -300,
+      "text": "Control · auditoría y administración",
+      "kind": "title1",
+      "maxW": 4520,
+      "page": "control",
+      "w": 240
+    },
+    "t_ctrl_m": {
+      "x": 0,
+      "y": 1460,
+      "text": "Control · smartphone",
+      "kind": "title1",
+      "maxW": 860,
+      "page": "control",
+      "w": 240
+    }
+  },
+  "designSystems": [],
+  "attachments": {}
+}

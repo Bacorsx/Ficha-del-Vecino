@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Autoridades en el celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 26px 20px 10px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772; font-weight: 600">Alcaldía y Concejo · cifras agregadas</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.1">¿Cómo está respondiendo el municipio?</h1>
+</div>
+<div style="display: flex; background: #E9EDF1; border-radius: 12px; padding: 4px" role="group" aria-label="Periodo">
+<button onClick="{{toMes}}" style="{{mesTab}}">Noviembre</button>
+<button onClick="{{toAnio}}" style="{{anioTab}}">Año 2026</button>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #14202B; color: #fff; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #C9D3DB">Resueltos dentro de plazo · meta 85 %</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; line-height: 1">{{goal}} %</span>
+<div style="position: relative; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.18); overflow: hidden">
+<div style="{{goalBar}}"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 85%; width: 3px; background: #fff"></div>
+</div>
+<span style="font-size: 13px; color: #C9D3DB">{{goalNote}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12.5px; color: #5A6772">{{k.name}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1">{{k.value}}</span>
+<span style="font-size: 12.5px; color: #1E6B3E; font-weight: 600">{{k.delta}}</span>
+</div>
+</sc-for>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 16px">Unidades municipales</h2>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{units}}" as="u" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><b>{{u.name}}</b><span style="color: #5A6772">{{u.pct}} %</span></div>
+<div style="height: 10px; border-radius: 5px; background: #EEF1F4; overflow: hidden"><div style="{{u.bar}}"></div></div>
+</div>
+</sc-for>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 16px">Sectores</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #1E7A45; color: #fff; border-radius: 12px; padding: 10px"><b>Norte</b><div style="font-size: 20px; font-weight: 700">88 %</div></div>
+<div style="background: #6FB58A; color: #14202B; border-radius: 12px; padding: 10px"><b>Sur</b><div style="font-size: 20px; font-weight: 700">81 %</div></div>
+<div style="background: #E8A87C; color: #14202B; border-radius: 12px; padding: 10px"><b>Oriente</b><div style="font-size: 20px; font-weight: 700">64 %</div></div>
+</div>
+<span style="font-size: 13px; color: #3D4852">Oriente: 3 inspectores para 5 unidades vecinales y sin supervisor.</span>
+</div>
+<div style="padding: 12px 20px 22px; border-top: 1px solid #E2E6EA; background: #fff">
+<button onClick="{{pdf}}" style="width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: #0B5FA5; color: #fff; font-weight: 700; font-size: 15px">{{pdfLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { p: 'mes', pdf: false };
+  }
+  renderVals() {
+    const s = this.state, mes = s.p === 'mes';
+    const tab = (on) => 'flex: 1; border: 0; border-radius: 9px; padding: 9px; min-height: 42px; font-size: 14px; font-weight: 600; ' +
+      (on ? 'background: #fff; color: #14202B; box-shadow: 0 1px 3px rgba(20,32,43,0.12)' : 'background: none; color: #5A6772');
+    const kpis = (mes ? [['Reportados', '252', '+9 % vs octubre'], ['Días a resolver', '6,4', '−1,1 días'], ['Vecinos conformes', '87 %', 'sin reabrir'], ['Vecinos inscritos', '6.820', '41 juntas']]
+      : [['Reportados', '2.340', 'ene a nov'], ['Días a resolver', '8,1', 'enero: 14,6'], ['Vecinos conformes', '84 %', 'sin reabrir'], ['Vecinos inscritos', '6.820', '41 juntas']])
+      .map(([name, value, delta]) => ({ name, value, delta }));
+    const units = (mes ? [['Alumbrado', 93], ['Medio Ambiente', 85], ['Aseo y Ornato', 80], ['Obras', 63]] : [['Alumbrado', 89], ['Medio Ambiente', 78], ['Aseo y Ornato', 74], ['Obras', 58]])
+      .map(([name, pct]) => ({ name, pct, bar: 'height: 100%; width: ' + pct + '%; background: ' + (pct >= 85 ? '#1E7A45' : pct >= 70 ? '#0B5FA5' : '#C2410C') }));
+    const goal = mes ? 82 : 74;
+    return {
+      kpis, units, goal,
+      goalBar: 'height: 100%; width: ' + goal + '%; background: #7CC4F5',
+      goalNote: mes ? '+6 puntos respecto a octubre' : 'Enero partió en 61 %, con planillas Excel',
+      mesTab: tab(mes), anioTab: tab(!mes),
+      toMes: () => this.setState({ p: 'mes' }), toAnio: () => this.setState({ p: 'anio' }),
+      pdf: () => this.setState({ pdf: true }),
+      pdfLabel: s.pdf ? 'Informe descargado (PDF)' : 'Informe para el Concejo (PDF)'
+    };
+  }
+}
+</script>
+</body>
+</html>

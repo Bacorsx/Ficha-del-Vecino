@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vecino: reportar y seguir casos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}a:hover{color:#084a80}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{isInicio}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 28px 20px 8px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 10px; align-items: center"><span aria-label="Espacio para el logo del municipio" role="img" style="width: 34px; height: 34px; border-radius: 9px; border: 1px dashed #6B7782; color: #5A6772; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none">LOGO</span><span style="font-size: 13px; color: #5A6772; font-weight: 600">Ficha del Vecino · Municipalidad</span></div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.1">¿Viste un problema en tu barrio?</h1>
+</div>
+<sc-if value="{{hasQueue}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin: 4px 20px 0; background: #FFF4D6; border: 1px solid #E8CF7A; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #4A3B00; display: flex; flex-direction: column; gap: 2px"><b>{{queueTitle}}</b><span>{{queueText}}</span></div>
+</sc-if>
+<div style="padding: 12px 20px">
+<button onClick="{{toCam}}" style="width: 100%; border: 0; border-radius: 18px; background: #C2410C; color: #fff; padding: 22px 20px; display: flex; align-items: center; gap: 16px; text-align: left">
+<span style="width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; flex: none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+</span>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 19px; font-weight: 700">Reportar con una foto</span>
+<span style="font-size: 13.5px; opacity: 0.92">La ubicación y la hora se agregan solas · {{quotaShort}}</span>
+</span>
+</button>
+</div>
+<div style="padding: 14px 20px 6px; display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px">Mis casos</h2>
+<span style="font-size: 13px; color: #5A6772">4 casos</span>
+</div>
+<div style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px; overflow: auto; flex: 1; min-height: 0">
+<sc-for list="{{cases}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.open}}" style="border: 1px solid #E2E6EA; background: #fff; border-radius: 14px; padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 6px; color: #14202B">
+<span style="display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="font-weight: 600; font-size: 15.5px">{{c.title}}</span>
+<span style="{{c.chip}}">{{c.status}}</span>
+</span>
+<span style="font-size: 13px; color: #5A6772">{{c.place}} · {{c.folio}} · {{c.date}}</span>
+</button>
+</sc-for>
+</div>
+<nav style="display: flex; border-top: 1px solid #E2E6EA; background: #fff; padding: 6px 8px 14px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="3"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{isMapa}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 24px 20px 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #5A6772; font-weight: 600">UV 12 · Villa El Sol</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Mapa de mi barrio</h1>
+</div>
+<div style="padding: 0 20px 8px; display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{mapCats}}" as="m" hint-placeholder-count="4"><button onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></sc-for>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 0 20px 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 10px">
+<svg viewBox="0 0 330 260" role="img" aria-label="Mapa de la UV 12 con los casos abiertos del barrio marcados como puntos de color" style="width: 100%; height: auto; display: block; border-radius: 10px; background: #EEF2F6">
+<g stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0,90 L330,80"></path><path d="M0,190 L330,200"></path><path d="M110,0 L120,260"></path><path d="M230,0 L220,260"></path></g>
+<g stroke="#fff" stroke-width="4" fill="none"><path d="M0,140 L330,140"></path><path d="M170,0 L170,260"></path></g>
+<rect x="126" y="96" width="88" height="38" rx="6" fill="#CFE5D6"></rect>
+<g font-family="Inter, sans-serif" font-size="10" fill="#3D4852"><text x="131" y="128">Plaza Los Aromos</text><text x="8" y="84">Av. Central</text><text x="8" y="216">Pasaje 4</text><text x="236" y="252">Pasaje 9</text></g>
+<g stroke="#fff" stroke-width="2">
+<g style="{{pinBasura}}"><circle cx="60" cy="196" r="9" fill="#C2410C"></circle><circle cx="250" cy="230" r="9" fill="#C2410C"></circle><circle cx="290" cy="120" r="9" fill="#C2410C"></circle></g>
+<g style="{{pinLuz}}"><circle cx="40" cy="176" r="9" fill="#B08900"></circle><circle cx="200" cy="60" r="9" fill="#B08900"></circle></g>
+<g style="{{pinPlagas}}"><circle cx="152" cy="107" r="9" fill="#7A3E9D"></circle><circle cx="190" cy="107" r="9" fill="#7A3E9D"></circle></g>
+</g>
+<circle cx="150" cy="170" r="7" fill="#0B5FA5" stroke="#fff" stroke-width="3"></circle><text x="162" y="174" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#0B4F8A">Estás aquí</text>
+</svg>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: #3D4852">
+<span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #C2410C"></span> Basura</span>
+<span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #B08900"></span> Alumbrado</span>
+<span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #7A3E9D"></span> Plagas</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<b style="font-size: 15px">{{mapCount}}</b>
+<span style="font-size: 13px; color: #5A6772">Antes de reportar, mira si ya está en el mapa: puedes sumarte al caso en vez de crear uno nuevo.</span>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Los puntos muestran la ubicación aproximada. No se ve quién reportó ni las fotos con personas.</span>
+</div>
+<nav style="display: flex; border-top: 1px solid #E2E6EA; background: #fff; padding: 6px 8px 14px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="3"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{isPerfil}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 24px 20px 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; color: #5A6772; font-weight: 600">Tu cuenta</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Perfil y avisos</h1>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto"><div style="padding: 4px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<b style="font-size: 16px">Vecina de ejemplo</b>
+<span style="font-size: 13.5px; color: #5A6772">RUT 12.***.***-5 · UV 12, Villa El Sol</span>
+<span style="font-size: 13.5px; color: #5A6772">Teléfono +56 9 **** 4821 · verificado por SMS</span>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 16px">Avisos</h2>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; display: flex; flex-direction: column">
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="3">
+<button onClick="{{a.toggle}}" role="switch" aria-checked="{{a.on}}" style="border: 0; border-bottom: 1px solid #EEF1F4; background: none; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; color: #14202B; min-height: 56px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14.5px">{{a.name}}</span><span style="font-size: 12.5px; color: #5A6772">{{a.desc}}</span></span>
+<span style="{{a.track}}"><span style="{{a.knob}}"></span></span>
+</button>
+</sc-for>
+</div>
+<button onClick="{{toDirig}}" style="min-height: 52px; border: 1px solid #E2E6EA; border-radius: 14px; background: #fff; color: #14202B; text-align: left; padding: 10px 16px; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Soy dirigente de una junta de vecinos</b><span style="font-size: 12.5px; color: #5A6772">{{dirigHint}}</span></button>
+<h2 style="margin: 4px 0 0; font-size: 16px">Tus datos</h2>
+<button onClick="{{toLegal}}" style="min-height: 48px; border: 1px solid #C9D1D8; border-radius: 12px; background: #fff; color: #14202B; font-weight: 600; text-align: left; padding: 0 14px">¿Cómo se usan tus datos?</button>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{askData}}" style="min-height: 48px; border: 1px solid #C9D1D8; border-radius: 12px; background: #fff; color: #14202B; font-weight: 600; text-align: left; padding: 0 14px">Pedir una copia de mis datos</button>
+<button onClick="{{askDelete}}" style="min-height: 48px; border: 1px solid #F5C2BE; border-radius: 12px; background: #fff; color: #B42318; font-weight: 600; text-align: left; padding: 0 14px">Eliminar mi cuenta</button>
+<sc-if value="{{dataMsg}}" hint-placeholder-val="{{ false }}"><div style="background: #E6F0FA; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #0B4F8A">{{dataMsg}}</div></sc-if>
+<span style="font-size: 12.5px; color: #5A6772">Derechos de acceso, rectificación y supresión según la Ley 21.719. Tus casos quedan en el registro municipal sin tu nombre.</span>
+</div>
+<a href="Acceso.dc.html" style="align-self: flex-start; font-weight: 600; padding: 8px 0">Cerrar sesión</a>
+</div></div>
+<nav style="display: flex; border-top: 1px solid #E2E6EA; background: #fff; padding: 6px 8px 14px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="3"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{isCam}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; background: #0E151C; color: #fff; display: flex; flex-direction: column">
+<div style="padding: 20px; display: flex; justify-content: space-between; align-items: center">
+<button onClick="{{home}}" style="border: 0; background: none; color: #fff; font-size: 15px; padding: 10px 4px">Cancelar</button>
+<span style="background: rgba(255,255,255,0.14); border-radius: 20px; padding: 7px 12px; font-size: 13px; display: flex; gap: 6px; align-items: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7CE3A1" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+Ubicación lista · ±8 m · 14:32</span>
+</div>
+<div style="flex: 1; margin: 0 16px; border-radius: 18px; background: #1C2731; border: 1px dashed #3A4A57; display: flex; align-items: center; justify-content: center; color: #9FB0BE; font-size: 14px">Vista de la cámara</div>
+<div style="margin: 12px 16px 0; display: flex; gap: 8px; align-items: center">
+<sc-for list="{{shotList}}" as="h" hint-placeholder-count="3"><div style="{{h.style}}">{{h.label}}</div></sc-for>
+</div>
+<p style="margin: 10px 24px 0; text-align: center; font-size: 13px; color: #C9D3DB">{{camHint}}</p>
+<div style="padding: 16px 20px 26px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
+<span></span>
+<button onClick="{{shoot}}" aria-label="Tomar foto" style="width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff; background: {{shutterBg}}"></button>
+<sc-if value="{{hasShots}}" hint-placeholder-val="{{ false }}"><button onClick="{{toCat}}" style="justify-self: end; min-height: 48px; border: 0; border-radius: 12px; background: #fff; color: #14202B; font-weight: 700; padding: 0 16px">Listo ›</button></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCat}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 16px 20px 6px; display: flex; gap: 12px; align-items: center; justify-content: space-between">
+<button onClick="{{backCam}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Fotos</button>
+<span style="display: flex; gap: 6px; align-items: center"><button onClick="{{toggleNet}}" aria-pressed="{{offlineAria}}" style="{{netStyle}}">{{netLabel}}</button><span style="font-size: 12.5px; font-weight: 600; color: #3D4852; background: #EEF2F6; border-radius: 20px; padding: 5px 10px">{{quotaLabel}}</span></span>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto"><div style="padding: 0 20px 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 12px; align-items: center">
+<div style="width: 64px; height: 64px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; flex: none">{{shotsLabel}}</div>
+<div style="font-size: 13px; color: #5A6772; display: flex; flex-direction: column; gap: 2px">
+<span style="color: #14202B; font-weight: 600">Plaza Los Aromos (aprox.)</span>
+<span>Precisión ±8 m · Hoy 14:32 · UV 12</span>
+</div>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 18px">¿Qué problema es?</h2>
+<sc-if value="{{noCat}}" hint-placeholder-val="{{ true }}">
+<label for="buscaCat" style="font-size: 13.5px; color: #5A6772; margin-top: -6px">Escríbelo con tus palabras o elige uno de la lista</label>
+<input id="buscaCat" value="{{q}}" onInput="{{onQ}}" placeholder="Ej.: hoyo, poste, ratas, perro" autocomplete="off" style="min-height: 50px; border: 1px solid #9AA6B1; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px; background: #fff">
+<sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{found}}" as="f" hint-placeholder-count="2">
+<button onClick="{{f.pick}}" style="min-height: 56px; border: 1px solid #E2E6EA; border-radius: 12px; background: #fff; text-align: left; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; color: #14202B"><b style="font-size: 15px">{{f.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{f.ex}}</span></button>
+</sc-for>
+<sc-for list="{{emergs}}" as="m" hint-placeholder-count="1">
+<div role="alert" style="border-radius: 12px; background: #FDECEA; border: 2px solid #B42318; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<b style="font-size: 15px; color: #8A1C12">{{m.name}}: ¿hay riesgo para personas?</b>
+<span style="font-size: 13.5px; color: #14202B">{{m.go}}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="tel:132" style="min-height: 40px; display: inline-flex; align-items: center; border-radius: 10px; background: #B42318; color: #fff; font-weight: 700; padding: 0 12px; text-decoration: none">Llamar al 132</a><a href="tel:133" style="min-height: 40px; display: inline-flex; align-items: center; border-radius: 10px; border: 1px solid #B42318; color: #B42318; font-weight: 700; padding: 0 12px; text-decoration: none">Llamar al 133</a></div>
+<button onClick="{{m.pick}}" style="min-height: 44px; border: 1px solid #B42318; border-radius: 10px; background: #fff; color: #8A1C12; font-weight: 700">Además, avisar al municipio como urgente</button>
+</div>
+</sc-for>
+<sc-for list="{{outs}}" as="o" hint-placeholder-count="1">
+<div role="note" style="border-radius: 12px; background: #FDECEA; border: 1px solid #F5C2BE; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14.5px; color: #8A1C12">{{o.name}}: esto no se reporta aquí</b><span style="font-size: 13.5px; color: #14202B">{{o.go}}</span></div>
+</sc-for>
+<sc-if value="{{noneFound}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 13.5px; color: #3D4852; background: #EEF2F6; border-radius: 12px; padding: 12px 14px">No lo encontramos en la lista. Elige “Otro problema” y cuéntalo con tus palabras.</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{noQ}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; font-weight: 600; color: #5A6772">{{listTitle}}</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{shown}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.pick}}" style="min-height: 54px; border-radius: 12px; padding: 10px 12px; text-align: left; font-size: 14px; font-weight: 600; background: #fff; border: 1px solid #E2E6EA; color: #14202B">{{c.name}}</button>
+</sc-for>
+</div>
+<button onClick="{{toggleAll}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; font-weight: 600; font-size: 14px; padding: 6px 0">{{allLabel}}</button>
+</sc-if>
+<button onClick="{{pickOtro}}" style="min-height: 52px; border-radius: 12px; border: 2px dashed #9DBBD8; background: #fff; color: #0B4F8A; font-size: 15px; font-weight: 700; text-align: left; padding: 0 14px">Otro problema: lo escribo yo</button>
+</sc-if>
+<sc-if value="{{hasCat}}" hint-placeholder-val="{{ false }}">
+<div style="border: 2px solid #0B5FA5; background: #E6F0FA; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<b style="font-size: 15.5px; color: #0B4F8A">{{catName}}</b>
+<button onClick="{{clearCat}}" style="border: 0; background: none; color: #0B5FA5; font-weight: 600; font-size: 14px; padding: 8px 0; min-height: 40px">Cambiar</button>
+</div>
+<sc-if value="{{urgent}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="background: #FDECEA; border: 2px solid #B42318; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #14202B; display: flex; flex-direction: column; gap: 4px"><b style="color: #8A1C12">Aviso urgente</b><span>Avisaremos de inmediato a la central municipal de turno, sin esperar la fila. La app no reemplaza a Bomberos (132) ni a Carabineros (133): si hay riesgo para personas, llama primero.</span></div>
+</sc-if>
+<sc-if value="{{showNear}}" hint-placeholder-val="{{ false }}">
+<div style="background: #fff; border: 2px solid #0B5FA5; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<b style="font-size: 14.5px">Hay un caso abierto igual a {{near.dist}} de ti</b>
+<svg viewBox="0 0 300 110" role="img" aria-label="Mapa con tu ubicación y el caso abierto cercano" style="width: 100%; height: auto; border-radius: 8px; background: #EEF2F6; display: block">
+<path d="M0,40 L300,34 M0,88 L300,92 M120,0 L126,110" stroke="#fff" stroke-width="8" fill="none"></path>
+<circle cx="150" cy="60" r="44" fill="#0B5FA5" fill-opacity="0.08" stroke="#0B5FA5" stroke-dasharray="4 3"></circle>
+<circle cx="150" cy="60" r="7" fill="#0B5FA5" stroke="#fff" stroke-width="3"></circle><text x="160" y="76" font-size="10" font-family="Inter, sans-serif" fill="#0B4F8A" font-weight="700">Tú</text>
+<circle cx="176" cy="44" r="8" fill="#C2410C" stroke="#fff" stroke-width="2"></circle><text x="188" y="40" font-size="10" font-family="Inter, sans-serif" fill="#14202B" font-weight="700">{{near.folio}}</text>
+</svg>
+<span style="font-size: 13px; color: #3D4852"><b>{{near.title}}</b> · {{near.status}} · {{near.support}}</span>
+<div style="display: flex; gap: 8px">
+<button onClick="{{joinDup}}" style="flex: 1; min-height: 46px; border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700">Es el mismo: sumarme</button>
+<button onClick="{{notDup}}" style="flex: 1; min-height: 46px; border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600">Es otro</button>
+</div>
+<span style="font-size: 12px; color: #5A6772">Buscamos casos de la misma categoría a menos de {{dupM}} m, abiertos en los últimos 30 días. Sumarte no gasta tu límite diario.</span>
+</div>
+</sc-if>
+<sc-if value="{{isKnown}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; font-weight: 600">¿Cuál de estos se parece más? <span style="font-weight: 400; color: #5A6772">(opcional)</span></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{subs}}" as="u" hint-placeholder-count="4"><button onClick="{{u.pick}}" aria-pressed="{{u.on}}" style="{{u.style}}">{{u.name}}</button></sc-for>
+</div>
+<div role="note" style="background: #FFF8E1; border: 1px solid #F1DFA6; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #4A3B00"><b>Consejo:</b> {{tip}}</div>
+<label for="desc" style="font-size: 14px; font-weight: 600">Descripción <span style="font-weight: 400; color: #5A6772">(la escribimos por ti, puedes cambiarla)</span></label>
+<textarea id="desc" rows="2" value="{{desc}}" onInput="{{onDesc}}" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font: inherit; font-size: 16px; resize: none"></textarea>
+</sc-if>
+<sc-if value="{{isOtro}}" hint-placeholder-val="{{ false }}">
+<label for="otroTxt" style="font-size: 14px; font-weight: 600">Cuéntanos qué pasa, en pocas palabras</label>
+<textarea id="otroTxt" rows="3" value="{{otro}}" onInput="{{onOtro}}" placeholder="Ej.: se cayó la reja de la multicancha y los niños pueden salir a la calle" style="border: 1px solid #9AA6B1; border-radius: 12px; padding: 12px; font: inherit; font-size: 16px; resize: none"></textarea>
+<span style="font-size: 12.5px; color: #5A6772">{{otroHint}}</span>
+</sc-if>
+</sc-if>
+</div></div>
+<div style="padding: 10px 20px 24px; border-top: 1px solid #E2E6EA; background: #fff; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">{{sendNote}}</span>
+<button onClick="{{send}}" style="width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: {{sendBg}}; color: #fff; font-size: 17px; font-weight: 700">{{sendLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDup}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 24px 20px 26px; gap: 14px">
+<button onClick="{{toCat}}" style="align-self: flex-start; border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Volver</button>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Ya hay un reporte parecido a 40 m</h1>
+<p style="margin: 0; color: #3D4852">Si es el mismo problema, súmate a ese caso: sube en la prioridad y te avisamos de cada avance, sin crear uno nuevo.</p>
+<div style="background: #fff; border: 2px solid #0B5FA5; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 12px; align-items: center">
+<div style="width: 64px; height: 64px; border-radius: 10px; background: #3B4A3A; flex: none"></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<b style="font-size: 16px">Ratas en la plaza</b>
+<span style="font-size: 13px; color: #5A6772">Plaza Los Aromos · FV-2026-00481</span>
+<span style="font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 2px 10px; background: #FFF1E6; color: #9A3412; align-self: flex-start">En ejecución</span>
+</div>
+</div>
+<span style="font-size: 13.5px; color: #3D4852">Reportado el 2 dic. 17 vecinos y la junta lo apoyan. Desratización programada para el 9 dic.</span>
+</div>
+<div style="flex: 1"></div>
+<button onClick="{{joinDup}}" style="min-height: 54px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 17px; font-weight: 700">Es el mismo: sumarme</button>
+<button onClick="{{sendAnyway}}" style="min-height: 50px; border: 1px solid #C9D1D8; border-radius: 14px; background: #fff; color: #14202B; font-weight: 600">Es otro problema: enviar igual</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">Si lo envías igual y es el mismo, el supervisor los unirá y te avisaremos.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isJoined}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; padding: 60px 28px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<div style="width: 88px; height: 88px; border-radius: 50%; background: #E6F0FA; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: #0B4F8A">+1</div>
+<h2 style="margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">Te sumaste al caso</h2>
+<div style="font-size: 15px; color: #5A6772">Folio <b style="color: #14202B">FV-2026-00481</b> · ahora 18 vecinos</div>
+<p style="margin: 6px 0 0; max-width: 310px">Tu foto quedó como evidencia en el mismo caso. No se creó un folio nuevo y no gastaste tu límite diario.</p>
+<div style="width: 100%; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; text-align: left; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: #3D4852">
+<span>✓ Recibirás los avisos de este caso, igual que quien lo reportó. Puedes apagarlos en Perfil y avisos.</span>
+<span>✓ Lo verás en Mis casos con la marca “Te sumaste”.</span>
+<label for="extra" style="font-weight: 600; color: #14202B; margin-top: 4px">¿Quieres agregar algo? <span style="font-weight: 400; color: #5A6772">(opcional)</span></label>
+<textarea id="extra" rows="2" value="{{extra}}" onInput="{{onExtra}}" placeholder="Ej.: ahora también hay ratas en la cancha" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 10px; font: inherit; font-size: 16px; resize: none"></textarea>
+<sc-if value="{{extraSent}}" hint-placeholder-val="{{ false }}"><span role="status" style="color: #1E6B3E; font-weight: 600">Comentario agregado al caso FV-2026-00481.</span></sc-if>
+<sc-if value="{{canSendExtra}}" hint-placeholder-val="{{ false }}"><button onClick="{{sendExtra}}" style="min-height: 44px; border: 1px solid #0B5FA5; border-radius: 10px; background: #fff; color: #0B5FA5; font-weight: 700">Agregar al caso</button></sc-if>
+</div>
+<div style="flex: 1"></div>
+<button onClick="{{openJoined}}" style="width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 16px; font-weight: 700">Ver el caso</button>
+<button onClick="{{home}}" style="width: 100%; min-height: 48px; border: 1px solid #C9D1D8; border-radius: 14px; background: #fff; color: #14202B; font-size: 15px">Volver al inicio</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isDirig}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{toPerfil}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Perfil</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Registrarme como dirigente</h1>
+<p style="margin: 0; color: #3D4852; font-size: 14.5px">Con la directiva validada podrás ver los casos de tu unidad vecinal, apoyarlos como junta y descargar el resumen para la asamblea.</p>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 13.5px">Como vecino</b><span>Reportas y sigues tus casos.</span><span>Ves el mapa del barrio.</span></div>
+<div style="background: #E6F0FA; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; color: #0B4F8A"><b style="font-size: 13.5px">Como dirigente</b><span>Ves todos los casos de tu UV y reportas a nombre de la junta.</span><span>Nunca ves nombres, RUT ni teléfonos de vecinos.</span></div>
+</div>
+<label for="junta" style="font-weight: 600; font-size: 14px">Junta de vecinos</label>
+<select id="junta" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; background: #fff; min-height: 48px"><option>Villa El Sol · UV 12</option><option>Población Los Andes · UV 6</option><option>Villa Oriente · UV 16</option></select>
+<label for="cargo" style="font-weight: 600; font-size: 14px">Cargo en la directiva</label>
+<select id="cargo" style="border: 1px solid #C9D1D8; border-radius: 12px; padding: 12px; font-size: 16px; background: #fff; min-height: 48px"><option>Presidencia</option><option>Secretaría</option><option>Tesorería</option></select>
+<span style="font-weight: 600; font-size: 14px">Certificado de vigencia de la directiva</span>
+<button onClick="{{shootCert}}" style="{{certBox}}">{{certLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772">Lo entrega la Secretaría Municipal o el Registro Civil (Ley 19.418). Debe tener menos de 60 días.</span>
+<button onClick="{{sendCert}}" style="{{certBtn}}">{{certSend}}</button>
+<sc-if value="{{certDone}}" hint-placeholder-val="{{ false }}">
+<div style="background: #E6F0FA; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #0B4F8A">En revisión. El administrador municipal lo valida en hasta 3 días hábiles y te avisaremos por SMS. Mientras tanto sigues usando la app como vecino.</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLegal}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{toPerfil}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Perfil</button>
+</div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">¿Cómo se usan tus datos?</h1>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; display: flex; flex-direction: column; font-size: 13.5px">
+<div style="padding: 10px 14px; border-bottom: 1px solid #EEF1F4"><b>El municipio ve</b><br>Tu nombre y teléfono, solo quien atiende tu caso. Queda anotado cada vez que alguien los mira.</div>
+<div style="padding: 10px 14px; border-bottom: 1px solid #EEF1F4"><b>La comunidad y el mapa ven</b><br>Un punto aproximado y la categoría. Sin tu nombre y sin fotos.</div>
+<div style="padding: 10px 14px"><b>Nadie más ve</b><br>Tu RUT: se guarda cifrado y no se muestra en ninguna pantalla.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Quién es responsable</b><span style="font-size: 14px; color: #3D4852">La Municipalidad. Puedes escribir a su encargado de datos personales desde esta pantalla o en la oficina de atención.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Qué datos guardamos</b><span style="font-size: 14px; color: #3D4852">Tu RUT, nombre y celular. De cada reporte: la foto, la ubicación y la hora en que la tomaste, y lo que comentes.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Para qué</b><span style="font-size: 14px; color: #3D4852">Solo para recibir, verificar y resolver tus reportes, y avisarte cómo van. Con los totales, sin nombres, el municipio mide su trabajo y publica estadísticas.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Quién los ve</b><span style="font-size: 14px; color: #3D4852">Tu nombre y teléfono solo los ve quien gestiona tu caso, y cada vez que alguien los mira queda registrado. Dirigentes y público ven el caso sin tus datos y con las fotos difuminadas.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Cuánto tiempo</b><span style="font-size: 14px; color: #3D4852">Tu cuenta, mientras la uses; tras 2 años sin uso te avisamos y la eliminamos. Las fotos originales, 2 años desde que se cierra el caso; después queda solo la versión difuminada. El registro de quién hizo qué, 5 años, por control interno.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Tus derechos</b><span style="font-size: 14px; color: #3D4852">Pedir una copia de tus datos, corregirlos, eliminarlos, oponerte a un uso o pedir que se bloqueen (Ley 21.719). Respondemos en 30 días como máximo. Si no quedas conforme, puedes reclamar ante la Agencia de Protección de Datos Personales.</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14.5px">Tu consentimiento</b><span style="font-size: 14px; color: #3D4852">Al crear la cuenta aceptas este uso. Puedes retirarlo cuando quieras eliminando tu cuenta; los casos que reportaste siguen, sin tu nombre.</span></div>
+<div style="background: #FFF7E6; border: 1px solid #F3D9A4; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #6B4A00">Texto de ejemplo para el prototipo: la versión final la redacta y aprueba el área jurídica del municipio.</div>
+<button onClick="{{toPerfil}}" style="min-height: 50px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 16px; font-weight: 700">Volver a Perfil y avisos</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSent}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; padding: 60px 28px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<div style="width: 88px; height: 88px; border-radius: 50%; background: #E3F4EA; display: flex; align-items: center; justify-content: center">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1E7A45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<h2 style="margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px">{{sentTitle}}</h2>
+<div style="font-size: 15px; color: #5A6772">{{sentFolio}}</div>
+<p style="margin: 6px 0 0; max-width: 300px">{{sentText}}</p>
+<p style="margin: 0; max-width: 300px; color: #5A6772; font-size: 14px">{{sentAfter}}</p>
+<div style="flex: 1"></div>
+<button onClick="{{openNew}}" style="width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: #0B5FA5; color: #fff; font-size: 16px; font-weight: 700">Ver mi caso</button>
+<button onClick="{{home}}" style="width: 100%; min-height: 48px; border: 1px solid #C9D1D8; border-radius: 14px; background: #fff; color: #14202B; font-size: 15px">Volver al inicio</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="padding: 18px 20px 4px">
+<button onClick="{{home}}" style="border: 0; background: none; color: #0B5FA5; font-size: 15px; padding: 8px 0">← Mis casos</button>
+</div>
+<div style="padding: 4px 20px 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="{{sel.chip}}; align-self: flex-start">{{sel.status}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 25px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 13px; color: #5A6772">{{sel.place}} · {{sel.folio}}</span>
+</div>
+<div style="padding: 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="height: 96px; border-radius: 12px; background: #2B3A46; color: #C9D3DB; font-size: 12.5px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">Foto del reporte</div>
+<div style="{{sel.afterStyle}}">{{sel.afterLabel}}</div>
+</div>
+<sc-if value="{{hasNext}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 12px 20px 0; background: #E6F0FA; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13.5px; color: #0B4F8A">Próximo paso</b><span style="font-size: 13.5px; color: #14202B">{{nextText}}</span></div>
+</sc-if>
+<h3 style="margin: 14px 20px 8px; font-size: 15px">Seguimiento</h3>
+<div style="padding: 0 20px; display: flex; flex-direction: column; overflow: auto; flex: 1; min-height: 0">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="7">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 5px 0">
+<span style="{{s.dot}}"></span>
+<span style="display: flex; flex-direction: column">
+<span style="{{s.nameStyle}}">{{s.name}}</span>
+<span style="font-size: 12.5px; color: #5A6772">{{s.date}}</span>
+</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{showNoProc}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 12px 20px 22px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #E2E6EA; background: #fff">
+<span style="font-size: 14px; font-weight: 700">Por qué no procede</span>
+<span style="font-size: 13.5px; color: #3D4852">El auto tiene patente y revisión técnica al día y está bien estacionado. La ordenanza lo considera abandonado solo después de 30 días sin moverse. Si sigue ahí el 25 de diciembre, repórtalo de nuevo.</span>
+<sc-if value="{{canClaim}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{claim}}" style="min-height: 48px; border: 1px solid #0B5FA5; border-radius: 12px; background: #fff; color: #0B5FA5; font-weight: 700">No estoy de acuerdo: pedir revisión</button>
+<span style="font-size: 12.5px; color: #5A6772">Puedes pedirla hasta el 9 dic. La revisa un supervisor distinto del inspector.</span>
+</sc-if>
+<sc-if value="{{claimed}}" hint-placeholder-val="{{ false }}">
+<div style="background: #E6F0FA; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #0B4F8A">Revisión pedida. Tendrás respuesta en 5 días hábiles, con fotos.</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{showConfirm}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 12px 20px 22px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #E2E6EA; background: #fff">
+<span style="font-size: 14px; font-weight: 600">¿Se solucionó el problema?</span>
+<span style="font-size: 12.5px; color: #5A6772">Puedes responder hasta el 12 dic. Si dices “Sigue igual”, el caso se reabre con el mismo folio y vuelve al inspector con prioridad. Si no respondes, se cierra solo ese día.</span>
+<div style="display: flex; gap: 10px">
+<button onClick="{{confirm}}" style="flex: 1; min-height: 48px; border: 0; border-radius: 12px; background: #0B5FA5; color: #fff; font-weight: 700">Sí, confirmar</button>
+<button onClick="{{reopen}}" style="flex: 1; min-height: 48px; border: 1px solid #C2410C; border-radius: 12px; background: #fff; color: #C2410C; font-weight: 700">Sigue igual</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{showMsg}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 20px 22px; background: #fff; border-top: 1px solid #E2E6EA; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">{{msg}}</span>
+<sc-if value="{{askRate}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13.5px; color: #3D4852">¿Cómo te atendimos? (opcional)</span>
+<div role="group" aria-label="Nota de la atención" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{rates}}" as="r" hint-placeholder-count="5"><button onClick="{{r.pick}}" aria-label="{{r.aria}}" style="min-height: 48px; border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; font-size: 12px; font-weight: 600; color: #14202B; display: flex; flex-direction: column; align-items: center; justify-content: center"><b style="font-size: 16px">{{r.n}}</b>{{r.label}}</button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{rated}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13.5px; color: #1E6B3E">Gracias. Tu nota llega a la jefatura de Alumbrado Público.</span></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'inicio', sel: 'a', cat: null, answer: null, mcat: 'todos', al: { caso: true, barrio: false, sms: true }, data: '', dupSeen: false, cert: false, certSent: false, claim: false, q: '', all: false, sub: null, desc: '', otro: '', shots: 0, urgent: false, dupNo: false, rate: 0, offline: false, queued: 0, extra: '', extraSent: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const go = (v) => () => this.setState({ screen: v });
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const chips = {
+      'Ingresado': 'background: #EEF2F6; color: #3D4852',
+      'Verificado': 'background: #E6F0FA; color: #0B4F8A',
+      'En ejecución': 'background: #FFF1E6; color: #9A3412',
+      'Resuelto': 'background: #E3F4EA; color: #1E6B3E',
+      'Cerrado': 'background: #E9ECEF; color: #3D4852',
+      'Reabierto': 'background: #FFF1E6; color: #9A3412',
+      'No procede': 'background: #EEE7F3; color: #5B2C83',
+      'En revisión': 'background: #E6F0FA; color: #0B4F8A',
+      'Derivado': 'background: #E6F0FA; color: #0B4F8A',
+      'Asignado': 'background: #EEF2F6; color: #3D4852'
+    };
+    const DATA = [
+      { id: 'a', title: 'Ratas en la plaza', place: 'Plaza Los Aromos', folio: 'FV-2026-00481', date: '2 dic', status: 'En ejecución', joined: true,
+        ev: [['Ingresado', '2 dic, 09:14'], ['Asignado a inspector', '2 dic, 09:15'], ['Verificado en terreno', '3 dic, 11:40 · con foto'], ['Derivado a Medio Ambiente', '3 dic, 12:05'], ['En ejecución', '5 dic · primera desratización'], ['Reprogramado', '6 dic · la 2ª aplicación pasa del 7 al 9 dic por lluvia', 'warn']],
+        todo: ['Resuelto, con foto del después', 'Cerrado: lo confirmas tú'], next: 'Segunda desratización el 9 dic. Si cambia la fecha, te avisamos.' },
+      { id: 'b', title: 'Microbasural en pasaje', place: 'Pasaje 4, Villa El Sol', folio: 'FV-2026-00463', date: '28 nov', status: 'Derivado',
+        ev: [['Ingresado', '28 nov, 18:02'], ['Asignado a inspector', '28 nov, 18:03'], ['Verificado en terreno', '29 nov, 10:21 · con foto'], ['Derivado a Aseo y Ornato', '29 nov, 11:00'], ['Devuelto al inspector', '30 nov · faltaba una foto del contenedor', 'warn'], ['Derivado de nuevo a Aseo y Ornato', '1 dic, 09:30 · con la foto']],
+        todo: ['En ejecución', 'Resuelto, con foto del después', 'Cerrado: lo confirmas tú'], next: 'Retiro estimado: 10 dic.' },
+      { id: 'c', title: 'Luminaria apagada', place: 'Calle Los Robles 880', folio: 'FV-2026-00410', date: '19 nov', status: 'Resuelto',
+        ev: [['Ingresado', '19 nov, 21:30'], ['Asignado a inspector', '19 nov, 21:31'], ['Verificado en terreno', '20 nov, 10:05 · con foto'], ['Derivado a Alumbrado Público', '20 nov'], ['En ejecución', '3 dic · empresa contratista'], ['Resuelto', '5 dic · foto del después aprobada por Alumbrado']],
+        todo: ['Cerrado: lo confirmas tú o se cierra el 12 dic'] },
+      { id: 'x', title: 'Auto abandonado', place: 'Calle Los Robles 1100', folio: 'FV-2026-00455', date: '25 nov', status: 'No procede',
+        ev: [['Ingresado', '25 nov, 19:40'], ['Asignado a inspector', '25 nov, 19:41'], ['Visitado en terreno: no procede', '26 nov, 11:05 · con foto', 'np']], todo: [] },
+      { id: 'n', title: 'Ratas en la plaza', place: 'Plaza Los Aromos', folio: 'FV-2026-00512', date: 'hoy', status: 'Ingresado',
+        ev: [['Ingresado', 'Hoy, 14:32']], todo: ['Asignado a inspector', 'Verificado en terreno', 'Derivado a unidad municipal', 'En ejecución', 'Resuelto, con foto del después', 'Cerrado: lo confirmas tú'], next: 'Un inspector lo verificará antes del 9 dic, 14:32.' }
+    ];
+    const withChip = (c) => ({ ...c, chip: chipBase + chips[c.status] });
+    const cases = DATA.filter((c) => c.id !== 'n').map((c) => ({ ...withChip(c), place: c.joined ? 'Te sumaste · ' + c.place : c.place, open: () => this.setState({ screen: 'detalle', sel: c.id, answer: null }) }));
+    let sel = withChip(DATA.find((c) => c.id === s.sel));
+    if (sel.id === 'c' && s.answer === 'ok') sel = withChip({ ...sel, status: 'Cerrado', ev: sel.ev.concat([['Cerrado', 'Hoy · confirmado por ti']]), todo: [] });
+    if (sel.id === 'c' && s.answer === 'no') sel = withChip({ ...sel, status: 'Reabierto', ev: sel.ev.concat([['Reabierto por ti', 'Hoy · mismo folio, vuelve al inspector con prioridad', 'warn']]), todo: ['Verificado en terreno', 'En ejecución', 'Resuelto, con foto del después', 'Cerrado: lo confirmas tú'], next: 'Un inspector volverá a revisar antes del 9 dic.' });
+    if (sel.id === 'x' && s.claim) sel = withChip({ ...sel, status: 'En revisión', ev: sel.ev.concat([['Revisión pedida por ti', 'Hoy · la revisa otro supervisor']]) });
+    const hasAfter = sel.ev.some((e) => e[0] === 'Resuelto');
+    sel.afterStyle = 'height: 96px; border-radius: 12px; box-sizing: border-box; padding: 8px; display: flex; align-items: flex-end; font-size: 12.5px; ' +
+      (hasAfter ? 'background: #3E5A47; color: #DDEBE1' : 'background: #fff; border: 1px dashed #C9D1D8; color: #5A6772');
+    sel.afterLabel = hasAfter ? 'Foto del después' : sel.id === 'x' ? 'Foto del inspector · 26 nov' : 'Foto del después: pendiente';
+    const DOT = 'width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; flex: none; box-sizing: border-box; ';
+    const steps = sel.ev.map((e, i) => { const last = i === sel.ev.length - 1; const k = e[2];
+      return { name: e[0], date: e[1],
+        dot: DOT + (k === 'np' ? 'background: #5B2C83; box-shadow: 0 0 0 4px #EEE7F3' : k === 'warn' ? 'background: #B08900; box-shadow: 0 0 0 4px #FFF4D6' : last ? 'background: #C2410C; box-shadow: 0 0 0 4px #FFE2CC' : 'background: #14202B'),
+        nameStyle: 'font-size: 14.5px; font-weight: 600; color: #14202B' }; })
+      .concat(sel.todo.map((n) => ({ name: n, date: 'Pendiente', dot: DOT + 'background: #fff; border: 2px solid #C9D1D8', nameStyle: 'font-size: 14.5px; color: #5A6772' })));
+    const DIC = [{"k": "basura", "name": "Basura o microbasural", "words": "basura microbasural escombro escombros cachureo cachureos colchón mueble bolsa bolsas desecho desechos vertedero cajas", "subs": ["Microbasural", "Escombros", "Muebles o colchones", "Contenedor lleno o roto"], "tip": "Si los muebles o escombros son tuyos, pide un retiro de voluminosos: no es un reporte.", "fill": "Basura acumulada", "top": true}, {"k": "luz", "name": "Alumbrado público", "words": "luz luces foco focos poste postes luminaria luminarias ampolleta oscuro apagado apagada farol", "subs": ["Apagada", "Prende y apaga", "Encendida de día", "Poste dañado", "Cables cortados o caídos"], "tip": "Si ves cables cortados o chispas, aléjate y llama a la empresa eléctrica. Si falta luz dentro de tu casa, no es alumbrado público.", "fill": "Luminaria con falla", "top": true}, {"k": "calle", "name": "Veredas y calles", "words": "hoyo hoyos bache baches eventual vereda veredas pavimento calle tapa cámara solera cuneta asfalto", "subs": ["Hoyo o bache", "Vereda rota", "Tapa de cámara faltante", "Solera dañada"], "tip": "Una tapa de cámara faltante es peligrosa: elígela así y el caso pasa a prioridad alta.", "fill": "Daño en la vía", "top": true}, {"k": "verde", "name": "Árboles y áreas verdes", "words": "árbol árboles rama ramas poda podar pasto plaza plazas juego juegos riego parque maleza", "subs": ["Rama caída", "Poda", "Pasto alto", "Juego infantil dañado", "Árbol a punto de caer"], "tip": "Si una rama está sobre cables eléctricos, no la toques ni intentes moverla.", "fill": "Problema en área verde", "top": true}, {"k": "plagas", "name": "Plagas o roedores", "words": "rata ratas ratón ratones guarén guarenes laucha plaga plagas paloma palomas zancudo zancudos cucaracha cucarachas avispa avispas", "subs": ["Ratas o ratones", "Palomas", "Zancudos", "Avispas"], "tip": "No toques nidos de avispas ni cebos para ratas. Indica si hay niños cerca.", "fill": "Presencia de plagas", "top": true}, {"k": "animal", "name": "Animales en la calle", "words": "perro perros gato gatos jauría animal animales abandonado suelto muerto mordida", "subs": ["Perro suelto o jauría", "Animal abandonado", "Animal muerto"], "tip": "Si un animal te mordió, ve al centro de salud más cercano. Este reporte sirve para el animal en la calle.", "fill": "Animal en la vía pública", "top": true}, {"k": "senal", "name": "Señales y semáforos", "words": "semáforo semáforos señal señales letrero pare ceda demarcación paso cebra lomo toro", "subs": ["Semáforo apagado", "Señal caída o tapada", "Demarcación borrada"], "tip": "Si un semáforo está apagado en un cruce con mucho tráfico, avisa también a Carabineros al 133.", "fill": "Problema de señalización", "top": false}, {"k": "rayado", "name": "Rayados y grafitis", "words": "rayado rayados grafiti grafitis graffiti pintura muro muralla tag", "subs": ["En espacio público", "Con mensajes ofensivos"], "tip": "Los rayados con mensajes ofensivos o amenazas se atienden primero.", "fill": "Rayado en espacio público", "top": false}, {"k": "auto", "name": "Auto abandonado", "words": "auto autos abandonado chatarra vehículo vehículos camioneta carro", "subs": ["Sin patente", "Con patente", "Desarmado o quemado"], "tip": "Se considera abandonado si lleva varios días sin moverse y está deteriorado. Si puedes, anota la patente en el comentario.", "fill": "Vehículo abandonado", "top": false}, {"k": "agua", "name": "Agua y sumideros", "words": "agua fuga sumidero sumideros alcantarilla inundación aniego anegado charco grifo", "subs": ["Sumidero tapado", "Calle inundada", "Fuga de agua en la calle"], "tip": "Las fugas de agua potable las repara la empresa sanitaria: el municipio le deriva el caso.", "fill": "Problema de agua en la vía", "top": false}, {"k": "ruido", "name": "Ruidos, olores o humo", "words": "ruido ruidos olor olores humo quema hedor música parlante taller fiesta", "subs": ["Ruido de local o taller", "Olores", "Quema o humo"], "tip": "Si hay una fiesta o pelea en este momento, llama a Seguridad Municipal o a Carabineros 133.", "fill": "Molestia por ruido, olor o humo", "top": false}, {"k": "espacio", "name": "Uso indebido de la vía", "words": "comercio ambulante vereda tapada autos vereda construcción obra cierre reja estacionado", "subs": ["Vereda bloqueada", "Obra sin cierre", "Comercio en la vereda"], "tip": "Indica si la vereda bloqueada obliga a caminar por la calle.", "fill": "Vía pública ocupada", "top": false}];
+    const OUT = [{"words": "robo robaron asalto delito droga drogas balazo disparo pelea amenaza", "name": "Delito o persona en peligro", "go": "Llama a Carabineros al 133 o a la PDI al 134."}, {"words": "incendio fuego llamas", "name": "Incendio", "go": "Llama a Bomberos al 132."}, {"words": "herido herida accidente choque desmayo", "name": "Persona herida o accidente", "go": "Llama al SAMU al 131."}, {"words": "gas balón cañería", "name": "Olor o fuga de gas", "go": "Sal del lugar, no enciendas luces ni fósforos. Llama a Bomberos al 132 y a tu distribuidora de gas."}, {"words": "corte medidor boleta casa", "name": "Corte de luz o agua en tu casa", "go": "Avisa a tu empresa eléctrica o sanitaria: el teléfono está en tu boleta."}, {"words": "vecino vecina vecinos deslinde pandereta conflicto", "name": "Conflicto entre vecinos", "go": "Pide hora en mediación vecinal del municipio. La app no atiende problemas entre particulares."}];
+    const EMERG = [{"words": "cable cables cortado cortados energizado chispa chispas tendido", "cat": "luz", "sub": "Cables cortados o caídos", "name": "Cables cortados o caídos", "go": "Aléjate al menos 10 metros y no los toques. Llama a la emergencia de tu empresa eléctrica (está en tu boleta) o a Bomberos al 132."}, {"words": "caer cayendo inclinado derrumbe muro", "cat": "verde", "sub": "Árbol a punto de caer", "name": "Árbol o muro a punto de caer", "go": "Si puede caer sobre personas o autos, aleja a la gente y llama a Bomberos al 132."}, {"words": "socavón socavon hundimiento profundo", "cat": "calle", "sub": "Tapa de cámara faltante", "name": "Hoyo profundo o socavón", "go": "Si alguien puede caer, señalízalo como puedas y llama a Carabineros al 133."}];
+    const URG = ["Cables cortados o caídos", "Tapa de cámara faltante", "Árbol a punto de caer"];
+    const LIMIT = 3, USED = 1;
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const qn = norm(s.q.trim());
+    const hit = (words) => { if (qn.length < 2) return false; const ws = norm(words).split(' '); return qn.split(/\s+/).some((w) => w.length >= 3 && ws.some((x) => x.startsWith(w) || (w.length >= 4 && w.startsWith(x)))); };
+    const choose = (d) => () => this.setState({ cat: d.k, sub: null, q: '', urgent: false, dupNo: false, desc: d.fill + ' en Plaza Los Aromos' });
+    const emergs = EMERG.filter((e) => hit(e.words)).map((e) => ({ name: e.name, go: e.go,
+      pick: () => this.setState({ cat: e.cat, sub: e.sub, q: '', urgent: true, dupNo: true, desc: e.sub + ' en Plaza Los Aromos' }) }));
+    const NEAR = { plagas: { dist: '18 m', folio: 'FV-2026-00481', title: 'Ratas en la plaza', status: 'En ejecución', support: '17 vecinos lo apoyan' },
+      basura: { dist: '26 m', folio: 'FV-2026-00470', title: 'Bolsas acumuladas en la esquina', status: 'Verificado', support: '4 vecinos lo apoyan' } };
+    const near = NEAR[s.cat] || NEAR.plagas;
+    const LABELS = ['Plano general', 'Detalle', 'Otra'];
+    const shotList = LABELS.map((l, i) => ({ label: i < s.shots ? '✓ ' + l : l,
+      style: 'flex: 1; height: 54px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; ' + (i < s.shots ? 'background: #3E5A47; color: #DDEBE1' : 'border: 1px dashed #3A4A57; color: #7F92A1') }));
+    const found = DIC.filter((d) => hit(d.words + ' ' + norm(d.name))).slice(0, 4).map((d) => ({ name: d.name, ex: d.subs.slice(0, 3).join(' · '), pick: choose(d) }));
+    const outs = OUT.filter((o) => hit(o.words));
+    const shown = DIC.filter((d) => s.all || d.top).map((d) => ({ name: d.name, pick: choose(d) }));
+    const cur = DIC.find((d) => d.k === s.cat);
+    const subs = cur ? cur.subs.map((n) => { const on = s.sub === n; return { name: n, on: on ? 'true' : 'false',
+      pick: () => this.setState({ sub: on ? null : n, urgent: !on && URG.includes(n), desc: (on ? cur.fill : n) + ' en Plaza Los Aromos' }),
+      style: 'min-height: 40px; border-radius: 20px; padding: 6px 14px; font-size: 14px; font-weight: 600; ' + (on ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8') }; }) : [];
+    const otroOk = s.otro.trim().length >= 10;
+    const ready = !!cur || (s.cat === 'otro' && otroOk);
+    const left = LIMIT - USED;
+    const NAVS = [['inicio', 'Inicio'], ['mapa', 'Mapa de mi barrio'], ['perfil', 'Perfil y avisos']];
+    const nav = NAVS.map(([k, label]) => ({ label, cur: s.screen === k ? 'page' : 'false', go: () => this.setState({ screen: k }),
+      style: 'flex: 1; border: 0; background: none; padding: 10px; min-height: 44px; font-size: 12.5px; ' + (s.screen === k ? 'font-weight: 700; color: #0B5FA5' : 'color: #5A6772') }));
+    const MC = [['todos', 'Todos', 7], ['basura', 'Basura', 3], ['luz', 'Alumbrado', 2], ['plagas', 'Plagas', 2]];
+    const mapCats = MC.map(([k, label]) => ({ label, pick: () => this.setState({ mcat: k }),
+      style: 'min-height: 38px; border-radius: 20px; padding: 6px 14px; font-size: 13.5px; font-weight: 600; ' + (s.mcat === k ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8') }));
+    const mc = MC.find((m) => m[0] === s.mcat);
+    const AL = [['caso', 'Cuando cambia mi caso', 'Te avisamos cada paso, hasta la foto del después'], ['barrio', 'Avisos de mi barrio', 'Cortes, operativos y obras en tu unidad vecinal'], ['sms', 'También por SMS', 'Si no tienes datos móviles']];
+    const alerts = AL.map(([k, name, desc]) => { const on = !!s.al[k]; return { name, desc, on: on ? 'true' : 'false',
+      toggle: () => this.setState({ al: { ...s.al, [k]: !on } }),
+      track: 'flex: none; width: 46px; height: 28px; border-radius: 14px; position: relative; background: ' + (on ? '#1E7A45' : '#C9D1D8'),
+      knob: 'position: absolute; top: 3px; left: ' + (on ? '21px' : '3px') + '; width: 22px; height: 22px; border-radius: 50%; background: #fff' }; });
+    return {
+      isMapa: s.screen === 'mapa', isPerfil: s.screen === 'perfil', nav, mapCats,
+      pinBasura: (s.mcat === 'todos' || s.mcat === 'basura') ? '' : 'display: none', pinLuz: (s.mcat === 'todos' || s.mcat === 'luz') ? '' : 'display: none', pinPlagas: (s.mcat === 'todos' || s.mcat === 'plagas') ? '' : 'display: none',
+      mapCount: mc[2] + (mc[2] === 1 ? ' caso abierto' : ' casos abiertos') + ' cerca de ti' + (s.mcat === 'todos' ? '' : ' en ' + mc[1].toLowerCase()),
+      alerts, dataMsg: s.data,
+      askData: () => this.setState({ data: 'Solicitud registrada · folio SD-2026-0031. Primero confirmas que eres tú con un código. Luego la descargas aquí, con tu sesión iniciada, o te la enviamos a tu correo verificado. Plazo máximo: 30 días.' }),
+      askDelete: () => this.setState({ data: 'Te pediremos un código por SMS. Borramos tu nombre, RUT y teléfono en 15 días hábiles; tus casos quedan como “vecino anónimo” para que el municipio termine el trabajo y las estadísticas no cambien.' }),
+      isInicio: s.screen === 'inicio', isCam: s.screen === 'camara', isCat: s.screen === 'categoria',
+      isSent: s.screen === 'enviado', isDet: s.screen === 'detalle',
+      toCam: () => this.setState({ screen: 'camara', shots: 0 }), toCat: go('categoria'), home: () => this.setState({ screen: 'inicio', extra: '', extraSent: false, cat: null, dupSeen: false, q: '', sub: null, desc: '', otro: '', all: false, shots: 0, urgent: false, dupNo: false, rate: 0 }),
+      send: () => { if (!ready) return; this.setState({ screen: 'enviado', queued: s.offline ? s.queued + 1 : s.queued }); },
+      toggleNet: () => this.setState({ offline: !s.offline, queued: s.offline ? 0 : s.queued }),
+      offlineAria: s.offline ? 'true' : 'false', netLabel: s.offline ? 'Sin señal' : 'En línea',
+      netStyle: 'min-height: 32px; border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 700; ' + (s.offline ? 'background: #FFF4D6; color: #6B4A00; border: 1px solid #E8CF7A' : 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC'),
+      sendNote: s.offline ? 'Sin señal: se guarda en tu teléfono y se envía solo cuando vuelva.' : 'Toca “En línea” para probar qué pasa sin señal.',
+      hasQueue: s.queued > 0 && s.screen === 'inicio', queueTitle: s.queued + (s.queued === 1 ? ' reporte espera señal' : ' reportes esperan señal'),
+      queueText: 'Está guardado en tu teléfono y se enviará solo al volver la conexión, aunque cierres la app. El folio llega al enviarse.',
+      sentFolio: s.offline ? 'Guardado en tu teléfono · sin folio todavía' : 'Folio FV-2026-00512',
+      sentAfter: s.offline ? 'Si borras la app antes de que vuelva la señal, el reporte se pierde.' : 'Te avisaremos cada vez que cambie el estado del caso.',
+      extra: s.extra, onExtra: (e) => this.setState({ extra: e.target.value }), extraSent: s.extraSent, canSendExtra: !s.extraSent && s.extra.trim().length > 0,
+      sendExtra: () => this.setState({ extraSent: true }),
+      isLegal: s.screen === 'legal', toLegal: () => this.setState({ screen: 'legal' }),
+      isDup: s.screen === 'duplicado', isJoined: s.screen === 'sumado', isDirig: s.screen === 'dirigente',
+      joinDup: () => this.setState({ screen: 'sumado' }), sendAnyway: () => this.setState({ screen: 'enviado' }),
+      openJoined: () => this.setState({ screen: 'detalle', sel: 'a', answer: null }),
+      toDirig: () => this.setState({ screen: 'dirigente' }), toPerfil: () => this.setState({ screen: 'perfil' }),
+      dirigHint: s.certSent ? 'Certificado en revisión municipal' : 'Sube el certificado de vigencia de tu directiva',
+      shootCert: () => this.setState({ cert: true }),
+      certLabel: s.cert ? 'Certificado fotografiado · 1 página · legible' : 'Fotografiar el certificado',
+      certBox: 'min-height: 96px; border-radius: 14px; font-weight: 700; ' + (s.cert ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #fff; color: #0B5FA5; border: 2px dashed #9DBBD8'),
+      sendCert: () => { if (s.cert) this.setState({ certSent: true }); },
+      certSend: s.certSent ? 'Enviado' : (s.cert ? 'Enviar para validación' : 'Falta el certificado'),
+      certBtn: 'min-height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; color: #fff; background: ' + (s.cert && !s.certSent ? '#0B5FA5' : '#6B7782'),
+      certDone: s.certSent,
+      showNoProc: sel.id === 'x', canClaim: sel.id === 'x' && !s.claim, claimed: sel.id === 'x' && s.claim,
+      claim: () => this.setState({ claim: true }),
+      sendBg: !ready ? '#6B7782' : (s.urgent ? '#B42318' : '#C2410C'),
+      emergs, urgent: !!s.urgent && !!cur, showNear: !!NEAR[s.cat] && !s.dupNo, near, dupM: 30,
+      notDup: () => this.setState({ dupNo: true }),
+      shotList, hasShots: s.shots > 0, shutterBg: s.shots >= 3 ? '#6B7782' : '#C2410C',
+      shoot: () => { if (s.shots < 3) this.setState({ shots: s.shots + 1 }); },
+      camHint: s.shots === 0 ? 'Toma 1 a 3 fotos: una general y una de cerca. Solo cámara, sin galería.' : (s.shots < 3 ? 'Puedes tomar otra foto o seguir con “Listo”.' : 'Listo: 3 fotos es el máximo.'),
+      backCam: go('camara'), shotsLabel: s.shots === 1 ? '1 foto' : s.shots + ' fotos',
+      sentTitle: s.offline ? 'Reporte guardado' : (s.urgent ? 'Aviso urgente recibido' : 'Reporte recibido'),
+      sentText: s.offline ? 'No hay señal. Lo enviaremos apenas vuelva la conexión y te mostraremos el folio.' : s.urgent ? 'La central municipal de turno ya tiene tu aviso. Un equipo irá en menos de 2 horas.' : 'Un inspector irá a verificarlo. Plazo para esta categoría: 48 horas.',
+      hasNext: !!sel.next, nextText: sel.next || '',
+      askRate: sel.id === 'c' && s.answer === 'ok' && !s.rate, rated: sel.id === 'c' && s.answer === 'ok' && !!s.rate,
+      rates: [['1', 'Mal'], ['2', ''], ['3', 'Regular'], ['4', ''], ['5', 'Bien']].map(([n, label]) => ({ n, label, aria: 'Nota ' + n + ' de 5', pick: () => this.setState({ rate: +n }) })),
+      sendLabel: ready ? (s.urgent ? 'Enviar aviso urgente' : 'Enviar reporte') : (s.cat === 'otro' ? 'Escribe al menos 10 letras' : 'Elige qué problema es'),
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }), hasQ: qn.length >= 2, noQ: qn.length < 2,
+      found, outs, noneFound: qn.length >= 2 && found.length === 0 && outs.length === 0 && emergs.length === 0,
+      shown, toggleAll: () => this.setState({ all: !s.all }), allLabel: s.all ? 'Ver solo los más reportados' : 'Ver todos los problemas (' + DIC.length + ')',
+      listTitle: s.all ? 'Todos los problemas' : 'Los más reportados en tu barrio',
+      noCat: !s.cat, hasCat: !!s.cat, isKnown: !!cur, isOtro: s.cat === 'otro',
+      catName: cur ? cur.name : 'Otro problema', clearCat: () => this.setState({ cat: null, sub: null }),
+      pickOtro: () => this.setState({ cat: 'otro', otro: s.otro || (outs.length ? '' : s.q) }),
+      subs, tip: cur ? cur.tip : '', desc: s.desc, onDesc: (e) => this.setState({ desc: e.target.value }),
+      otro: s.otro, onOtro: (e) => this.setState({ otro: e.target.value }),
+      otroHint: otroOk ? 'Un funcionario lo clasificará en 2 días hábiles. Si muchos vecinos reportan lo mismo, lo sumamos a la lista.' : 'Mínimo 10 letras · ' + s.otro.trim().length + ' de 10',
+      quotaLabel: 'Hoy: ' + USED + ' de ' + LIMIT, quotaShort: 'hoy llevas ' + USED + ' de ' + LIMIT + ' reportes · sumarte a uno existente no cuenta',
+      openNew: () => this.setState({ screen: 'detalle', sel: 'n', answer: null }),
+      cases, sel, steps,
+      showConfirm: sel.id === 'c' && !s.answer,
+      showMsg: sel.id === 'c' && !!s.answer,
+      msg: s.answer === 'ok' ? 'Gracias. El caso quedó cerrado.' : 'Listo. El caso se reabrió con el mismo folio y vuelve al inspector con prioridad. Puedes agregar una foto nueva desde Reportar.',
+      confirm: () => this.setState({ answer: 'ok' }), reopen: () => this.setState({ answer: 'no' })
+    };
+  }
+}
+</script>
+</body>
+</html>

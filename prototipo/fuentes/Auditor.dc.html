@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Auditoría y trazabilidad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+td,th{padding:10px 12px;border-bottom:1px solid #E2E6EA;text-align:left;white-space:nowrap}
+th{font-size:12.5px;color:#5A6772;font-weight:600}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Auditoría</span></span>
+<span style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Auditor interno · Dirección de Control · solo lectura</span><a href="Acceso.dc.html" style="color: #fff; font-weight: 600; font-size: 14px; padding: 6px 2px">Salir</a></span>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.1">Auditoría y trazabilidad</h1>
+<span style="color: #5A6772; font-size: 14px">Quién hizo qué, cuándo y desde dónde. Aquí no se puede editar ni borrar ningún registro.</span>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 10px 14px">
+<span style="width: 34px; height: 34px; border-radius: 50%; background: #E3F4EA; display: flex; align-items: center; justify-content: center; flex: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<span style="display: flex; flex-direction: column; font-size: 13px">
+<b style="font-size: 14px">Bitácora sin alteraciones</b>
+<span style="color: #5A6772">18.402 eventos encadenados · {{checkedAt}}</span>
+</span>
+<button onClick="{{verify}}" style="border: 1px solid #0B5FA5; color: #0B5FA5; background: #fff; border-radius: 10px; padding: 8px 14px; min-height: 40px; font-weight: 600">Verificar ahora</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+<div style="background: #FDE8E7; border: 1px solid #F5C2BE; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #7A1A13">Alertas sin revisar</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">{{openAlerts}}</span>
+<span style="font-size: 12.5px; color: #7A1A13">2 de gravedad alta</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772">Exportaciones restringidas</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">7</span>
+<span style="font-size: 12.5px; color: #5A6772">últimos 30 días · todas con motivo</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772">Consultas a datos personales</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">112</span>
+<span style="font-size: 12.5px; color: #5A6772">últimos 30 días · 1 sin caso asignado</span>
+</div>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5A6772">Llegadas a terreno rechazadas</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1">3</span>
+<span style="font-size: 12.5px; color: #5A6772">GPS simulado o fuera de rango</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 420px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px">Alertas para revisar</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="5">
+<button onClick="{{a.open}}" style="{{a.box}}">
+<span style="display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="font-weight: 600">{{a.title}}</span>
+<span style="{{a.chip}}">{{a.level}}</span>
+</span>
+<span style="font-size: 13px; color: #5A6772">{{a.who}} · {{a.when}}</span>
+<span style="{{a.stateStyle}}">{{a.state}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="{{sel.chip}}; align-self: flex-start">Gravedad {{sel.level}}</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.15">{{sel.title}}</h2>
+<span style="font-size: 14px; color: #5A6772">{{sel.why}}</span>
+</div>
+<h3 style="margin: 4px 0 0; font-size: 15px">Eventos registrados</h3>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{sel.events}}" as="e" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid #EEF1F4; font-size: 14px">
+<span style="color: #5A6772; font-variant-numeric: tabular-nums">{{e.t}}</span>
+<span>{{e.d}}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: #F6F7F9; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #3D4852">El auditor no cambia casos ni usuarios. Puede anotar la alerta y pedir una explicación; ambas acciones quedan en la bitácora.</div>
+<sc-if value="{{selOpen}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{ask}}" style="border: 0; border-radius: 10px; background: #0B5FA5; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 44px">Pedir explicación a {{sel.boss}}</button>
+<button onClick="{{close}}" style="border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 10px 16px; min-height: 44px">Marcar como revisada</button>
+</div>
+</sc-if>
+<sc-if value="{{selDone}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; font-weight: 600; color: #1E6B3E">{{selDoneMsg}}</div>
+</sc-if>
+</div>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 17px">Bitácora</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px" role="group" aria-label="Filtrar bitácora">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+<button onClick="{{f.pick}}" style="{{f.style}}">{{f.name}}</button>
+</sc-for>
+</div>
+<button onClick="{{exportLog}}" style="border: 0; border-radius: 10px; background: #14202B; color: #fff; font-weight: 700; padding: 10px 16px; min-height: 42px">{{exportLabel}}</button>
+</div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Sobre qué</th><th>Desde</th><th>Motivo declarado</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<tr><td style="font-variant-numeric: tabular-nums">{{r.t}}</td><td>{{r.u}}</td><td>{{r.rol}}</td><td><span style="{{r.chip}}">{{r.acc}}</span></td><td>{{r.obj}}</td><td style="color: #5A6772">{{r.ori}}</td><td style="color: #5A6772">{{r.mot}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Cifras y personas de ejemplo. La exportación de la bitácora también queda registrada en ella.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'gps', done: {}, filter: 'todo', verified: false, exported: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const chipBase = 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ';
+    const lv = { alta: 'background: #FDE8E7; color: #9B1C14', media: 'background: #FFF1E6; color: #9A3412', baja: 'background: #EEF2F6; color: #3D4852' };
+    const ALERTS = [
+      { id: 'gps', title: 'Ubicación simulada al llegar a terreno', level: 'alta', who: 'Inspector J. Muñoz', when: '4 dic, 16:12', boss: 'la jefatura de Inspección',
+        why: 'El teléfono informó una ubicación falsa al registrar la llegada al caso FV-2026-00470. El sistema rechazó la llegada.',
+        events: [
+          { t: '4 dic 15:58', d: 'J. Muñoz marca "Voy en camino" en FV-2026-00470 (Plaza Las Encinas).' },
+          { t: '4 dic 16:12', d: 'Intento de llegada: el teléfono reporta ubicación simulada. Rechazado.' },
+          { t: '4 dic 16:13', d: 'Segundo intento a 2,4 km del punto del reporte. Rechazado por distancia.' },
+          { t: '4 dic 17:40', d: 'Llegada válida a 11 m, GPS real. Informe enviado con foto.' }
+        ] },
+      { id: 'exp', title: 'Exportación grande fuera de horario', level: 'alta', who: 'Supervisor R. Tapia', when: '3 dic, 22:47', boss: 'la Dirección de Operaciones',
+        why: 'Se descargaron 412 casos en nivel restringido (con nombre y dirección del vecino) a las 22:47, desde una red externa.',
+        events: [
+          { t: '3 dic 22:41', d: 'Ingreso con segundo factor desde IP externa (no municipal).' },
+          { t: '3 dic 22:47', d: 'Exporta CSV restringido: Sector Norte, 412 casos. Motivo: "revisión".' },
+          { t: '3 dic 22:47', d: 'El sistema marca la alerta: más de 200 registros y fuera de horario.' }
+        ] },
+      { id: 'rut', title: 'Consulta a datos de un vecino sin caso asignado', level: 'media', who: 'Funcionaria P. Rojas', when: '2 dic, 10:05', boss: 'la jefatura de Aseo y Ornato',
+        why: 'Se abrió la ficha con RUT de un vecino de otro sector, sin un caso derivado a su unidad.',
+        events: [
+          { t: '2 dic 10:04', d: 'Busca por RUT en la ficha de vecinos.' },
+          { t: '2 dic 10:05', d: 'Abre la ficha completa de un vecino de la UV 3. No tiene casos de Aseo y Ornato.' }
+        ] },
+      { id: 'foto', title: 'Caso cerrado sin foto del después', level: 'media', who: 'Unidad de Obras', when: '1 dic, 18:30', boss: 'la jefatura de Obras',
+        why: 'FV-2026-00455 (vereda levantada) pasó a Resuelto sin foto del trabajo terminado.',
+        events: [
+          { t: '28 nov 09:12', d: 'Derivado a Obras.' },
+          { t: '1 dic 18:30', d: 'Marcado como Resuelto sin adjuntar foto del después.' },
+          { t: '2 dic 08:00', d: 'El vecino aún no confirma. Revisita programada a 7 días.' }
+        ] },
+      { id: 'reas', title: 'Caso reasignado 4 veces', level: 'baja', who: 'Supervisión Sector Sur', when: '30 nov, 12:20', boss: 'la supervisión del Sector Sur',
+        why: 'FV-2026-00402 cambió de inspector cuatro veces en 6 días y sigue sin verificar.',
+        events: [
+          { t: '24 nov', d: 'Asignado a inspector A.' },
+          { t: '26 nov', d: 'Reasignado a inspector B.' },
+          { t: '28 nov', d: 'Reasignado a inspector C, luego a D.' },
+          { t: '30 nov', d: 'Sigue en "Asignado", con el plazo vencido.' }
+        ] }
+    ];
+    const alerts = ALERTS.map((a) => {
+      const on = a.id === s.sel, d = s.done[a.id];
+      return { ...a, chip: chipBase + lv[a.level],
+        box: 'text-align: left; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: #14202B; ' +
+          (on ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+        state: d === 'ok' ? 'Revisada' : d === 'ask' ? 'Explicación pedida' : 'Sin revisar',
+        stateStyle: 'font-size: 12.5px; font-weight: 600; color: ' + (d ? '#1E6B3E' : '#9B1C14'),
+        open: () => this.setState({ sel: a.id }) };
+    });
+    const sel = alerts.find((a) => a.id === s.sel);
+    const d = s.done[sel.id];
+    const KIND = { exp: 'Exportación', dat: 'Datos personales', est: 'Estado de caso', ing: 'Ingreso' };
+    const kc = { exp: 'background: #E6F0FA; color: #0B4F8A', dat: 'background: #FFF1E6; color: #9A3412', est: 'background: #EEF2F6; color: #3D4852', ing: 'background: #E9ECEF; color: #3D4852' };
+    const ROWS = [
+      ['7 dic 09:41', 'C. Fuentes', 'Supervisor', 'est', 'Asigna FV-2026-00512 a J. Muñoz', 'Red municipal', '—'],
+      ['7 dic 09:30', 'C. Fuentes', 'Supervisor', 'ing', 'Ingreso con segundo factor', 'Red municipal', '—'],
+      ['6 dic 17:02', 'M. Lagos', 'Directivo', 'exp', 'PDF público · toda la comuna', 'Red municipal', 'Concejo municipal'],
+      ['6 dic 11:15', 'P. Rojas', 'Funcionaria', 'dat', 'Ve dirección del vecino en FV-2026-00498', 'Red municipal', 'Coordinar retiro'],
+      ['5 dic 16:40', 'J. Muñoz', 'Inspector', 'est', 'Verifica FV-2026-00481 · llegada a 12 m', 'App · GPS real', '—'],
+      ['4 dic 16:12', 'J. Muñoz', 'Inspector', 'est', 'Llegada rechazada · ubicación simulada', 'App · GPS simulado', '—'],
+      ['3 dic 22:47', 'R. Tapia', 'Supervisor', 'exp', 'CSV restringido · 412 casos', 'IP externa', 'revisión'],
+      ['2 dic 10:05', 'P. Rojas', 'Funcionaria', 'dat', 'Abre ficha por RUT · vecino UV 3', 'Red municipal', '—']
+    ];
+    const FIL = [['todo', 'Todo'], ['exp', 'Exportaciones'], ['dat', 'Datos personales'], ['est', 'Estados de caso'], ['ing', 'Ingresos']];
+    const filters = FIL.map(([k, name]) => ({ name,
+      style: 'border-radius: 20px; padding: 7px 14px; min-height: 38px; font-size: 13.5px; font-weight: 600; ' +
+        (s.filter === k ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+      pick: () => this.setState({ filter: k }) }));
+    const rows = ROWS.filter((r) => s.filter === 'todo' || r[3] === s.filter).map((r) => ({
+      t: r[0], u: r[1], rol: r[2], acc: KIND[r[3]], chip: chipBase + kc[r[3]], obj: r[4], ori: r[5], mot: r[6] }));
+    const open = ALERTS.filter((a) => !s.done[a.id]).length;
+    return {
+      alerts, sel, filters, rows,
+      openAlerts: open,
+      selOpen: !d, selDone: !!d,
+      selDoneMsg: d === 'ok' ? 'Alerta marcada como revisada. Quedó registrado en la bitácora.' : 'Se pidió explicación a ' + sel.boss + '. Plazo de respuesta: 5 días hábiles.',
+      ask: () => this.setState({ done: { ...s.done, [sel.id]: 'ask' } }),
+      close: () => this.setState({ done: { ...s.done, [sel.id]: 'ok' } }),
+      checkedAt: s.verified ? 'verificada ahora' : 'última verificación hoy 03:00',
+      verify: () => this.setState({ verified: true }),
+      exportLabel: s.exported ? 'Bitácora exportada (CSV)' : 'Exportar bitácora',
+      exportLog: () => this.setState({ exported: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

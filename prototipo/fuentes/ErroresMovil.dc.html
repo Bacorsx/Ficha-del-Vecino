@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estados de error del vecino</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+a{color:#0B5FA5}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column; overflow: hidden">
+<div style="background: #FFF7E6; border-bottom: 1px solid #F3D9A4; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12.5px; font-weight: 700; color: #6B4A00; letter-spacing: 0.03em">PROTOTIPO · ELIGE QUÉ ERROR VER</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="9"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+</div>
+
+<sc-if value="{{isCam}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; background: #0E151C; color: #fff; display: flex; flex-direction: column; padding: 40px 26px 30px; gap: 14px">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="4"></circle><path d="M3 3l18 18" stroke="#F08A5D"></path></svg>
+</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 27px; line-height: 1.15">La app no tiene permiso para usar la cámara</h1>
+<p style="margin: 0; color: #C9D3DB">Los reportes se hacen con una foto tomada en el momento. Así el inspector sabe que el problema es actual y está donde dices.</p>
+<div style="background: rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: #E3E9EE; display: flex; flex-direction: column; gap: 4px">
+<b>Para activarlo</b>
+<span>Ajustes → Aplicaciones → Ficha del Vecino → Permisos → Cámara → Permitir</span>
+</div>
+<div style="flex: 1"></div>
+<button onClick="{{fix}}" style="{{fixBtnDark}}">{{camLabel}}</button>
+<span style="font-size: 12.5px; color: #9FB0BE; text-align: center">No se pueden subir fotos de la galería. Si no puedes usar la cámara, acércate a la oficina de atención.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isGpsOff}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 40px 26px 30px; gap: 14px">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: #FFF1E6; display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle><path d="M4 4l16 16"></path></svg>
+</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 27px; line-height: 1.15">Activa la ubicación del teléfono</h1>
+<p style="margin: 0; color: #3D4852">Sin ubicación no sabemos dónde está el problema. Solo la usamos al tomar la foto, no te seguimos después.</p>
+<div style="flex: 1"></div>
+<button onClick="{{fix}}" style="{{fixBtn}}">{{gpsLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">Si la ubicación está activa y aun así falla, prueba al aire libre: dentro de edificios la señal es débil.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isGpsWeak}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; background: #0E151C; color: #fff; display: flex; flex-direction: column">
+<div style="padding: 20px; display: flex; justify-content: flex-end">
+<span style="{{chip}}">{{chipText}}</span>
+</div>
+<div style="flex: 1; margin: 0 16px; border-radius: 18px; background: #1C2731; border: 1px dashed #3A4A57; display: flex; align-items: center; justify-content: center; color: #9FB0BE; font-size: 14px">Vista de la cámara</div>
+<div style="margin: 14px 16px 0; background: {{weakBg}}; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; color: #14202B">{{weakText}}</div>
+<div style="padding: 16px 20px 26px; display: flex; gap: 10px">
+<button onClick="{{fix}}" style="flex: 1; min-height: 50px; border: 1px solid #3A4A57; border-radius: 12px; background: transparent; color: #fff; font-weight: 600">Esperar mejor señal</button>
+<a href="Main.dc.html" style="flex: 1; min-height: 50px; border-radius: 12px; background: #C2410C; color: #fff; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Tomar foto igual</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isOff}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<div style="background: {{offBarBg}}; color: {{offBarInk}}; font-size: 13px; font-weight: 600; padding: 8px 20px">{{offBar}}</div>
+<div style="flex: 1; padding: 36px 26px 30px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 27px; line-height: 1.15">{{offTitle}}</h1>
+<p style="margin: 0; color: #3D4852">{{offText}}</p>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<span style="display: flex; flex-direction: column"><b>Ratas en la plaza</b><span style="font-size: 13px; color: #5A6772">Foto de hoy, 14:32 · ±8 m</span></span>
+<span style="{{offChip}}">{{offChipText}}</span>
+</div>
+<div style="flex: 1"></div>
+<button onClick="{{fix}}" style="{{fixBtn}}">{{offLabel}}</button>
+<span style="font-size: 12.5px; color: #5A6772; text-align: center">La foto se guarda cifrada en el teléfono hasta enviarse. Si la app se cierra, no se pierde.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCodeBad}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 36px 22px 26px; gap: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 1.1">Revisa tus mensajes</h1>
+<p style="margin: 0; color: #5A6772">Enviamos un código de 6 dígitos al <b style="color: #14202B">+56 9 •••• 4821</b>.</p>
+<label for="cbad" style="font-weight: 600; font-size: 14px; margin-top: 8px">Código</label>
+<input id="cbad" value="{{badVal}}" readonly style="border: 2px solid {{badBorder}}; border-radius: 12px; padding: 14px; font-size: 28px; letter-spacing: 12px; text-align: center; background: #fff">
+<span style="font-size: 13.5px; font-weight: 600; color: {{badInk}}">{{badMsg}}</span>
+<div style="flex: 1"></div>
+<button onClick="{{fix}}" style="{{fixBtn}}">{{badLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isCodeOld}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 36px 22px 26px; gap: 12px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 1.1">{{oldTitle}}</h1>
+<p style="margin: 0; color: #3D4852">{{oldText}}</p>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #5A6772">Los códigos duran 10 minutos y sirven una sola vez. Puedes pedir hasta 3 por hora.</div>
+<div style="flex: 1"></div>
+<button onClick="{{fix}}" style="{{fixBtn}}">{{oldLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isLimit}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow: auto"><div style="min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 28px 24px 26px; gap: 12px">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: #EEF2F6; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3D4852" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Ya enviaste {{limitTitle}}</h1>
+<p style="margin: 0; color: #3D4852">Cada vecino puede enviar 3 reportes al día. A medianoche vuelves a tener 3.</p>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 4px"><b>Esto sí puedes hacer hoy</b><span>Sumarte a un caso que ya existe: no cuenta en el límite.</span><span>Si es peligroso ahora mismo, llama a Carabineros al 133.</span></div>
+<div style="font-size: 13px; color: #5A6772">¿Por qué hay un límite? Para que los inspectores alcancen a visitar todos los casos del barrio.</div>
+<div style="flex: 1"></div>
+<sc-if value="{{ok}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E3F4EA; color: #1E6B3E; border-radius: 12px; padding: 10px 12px; font-size: 14px">Guardamos tu foto. Mañana a las 8:00 te avisamos para enviarla (la foto sirve por 24 horas).</div></sc-if>
+<button onClick="{{fix}}" style="{{fixBtn}}">{{limitLabel}}</button>
+<a href="Main.dc.html" style="text-align: center; font-weight: 600; padding: 8px">Ver casos cerca de mí</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRepeat}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow: auto"><div style="min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 28px 24px 26px; gap: 12px">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: #EEE7F3; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5B2C83" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"></path><path d="M4 4v4h4"></path></svg></div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Este lugar ya fue revisado</h1>
+<p style="margin: 0; color: #3D4852">El 26 nov un inspector visitó Calle Los Robles 1100 por <b>Auto abandonado</b> y vio que no procede: el auto tiene dueño y se mueve.</p>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 4px"><b>Por eso no abrimos un caso nuevo</b><span style="color: #3D4852">Durante 30 días no se reciben reportes del mismo problema a menos de 50 m. Si la situación cambió o crees que se equivocaron, pide una revisión: la hace otra persona.</span></div>
+<div style="flex: 1"></div>
+<sc-if value="{{ok}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E6F0FA; color: #0B4F8A; border-radius: 12px; padding: 10px 12px; font-size: 14px">Revisión pedida. Te avisamos el resultado en 5 días hábiles. Tu foto nueva se suma al caso.</div></sc-if>
+<button onClick="{{fix}}" style="{{fixBtn}}">{{repeatLabel}}</button>
+<a href="Main.dc.html" style="text-align: center; font-weight: 600; padding: 8px">Es otro problema: elegir de nuevo</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow: auto"><div style="min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 24px 24px 24px; gap: 12px">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: #FFF1E6; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4"></path><path d="M12 17h.01"></path></svg></div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.15">Tus próximos reportes pasarán por revisión</h1>
+<p style="margin: 0; color: #3D4852">En los últimos 30 días, 5 de tus reportes no correspondían. Puedes seguir reportando: hasta el 6 ene un funcionario revisará cada uno antes de abrir el caso (1 día hábil).</p>
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 12px; display: flex; flex-direction: column">
+<sc-for list="{{rejected}}" as="r" hint-placeholder-count="3"><div style="padding: 9px 14px; border-bottom: 1px solid #EEF1F4; display: flex; flex-direction: column"><b style="font-size: 14px">{{r.t}}</b><span style="font-size: 12.5px; color: #5A6772">{{r.why}}</span></div></sc-for>
+</div>
+<div style="font-size: 13px; color: #3D4852; background: #EEF2F6; border-radius: 12px; padding: 10px 12px"><b>Cómo funciona:</b> a los 3 reportes que no corresponden te avisamos; a los 5, revisión previa por 30 días. Nunca se borra tu cuenta por esto.</div>
+<div style="flex: 1"></div>
+<sc-if value="{{ok}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #E6F0FA; color: #0B4F8A; border-radius: 12px; padding: 10px 12px; font-size: 14px">Recibimos tu solicitud. Otra persona revisará los 5 casos y te responde en 5 días hábiles.</div></sc-if>
+<button onClick="{{fix}}" style="{{fixBtn}}">{{reviewLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'cam', ok: false };
+  }
+  renderVals() {
+    const s = this.state, ok = s.ok;
+    const T = [['cam', 'Cámara'], ['gpsoff', 'Ubicación apagada'], ['gpsweak', 'Ubicación imprecisa'], ['off', 'Sin conexión'], ['bad', 'Código incorrecto'], ['old', 'Código vencido'], ['limit', 'Límite diario'], ['repeat', 'Ya revisado'], ['review', 'Revisión previa']];
+    const tabs = T.map(([k, label]) => ({ label, pick: () => this.setState({ tab: k, ok: false }),
+      style: 'min-height: 32px; border-radius: 16px; padding: 3px 10px; font-size: 12.5px; font-weight: 600; ' + (s.tab === k ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #E3CF9E') }));
+    const btn = (done) => 'min-height: 54px; border-radius: 14px; font-size: 16px; font-weight: 700; ' + (done ? 'background: #E3F4EA; color: #1E6B3E; border: 1px solid #BFE3CC' : 'background: #0B5FA5; color: #fff; border: 0');
+    return {
+      tabs, fix: () => this.setState({ ok: !ok }),
+      isCam: s.tab === 'cam', isGpsOff: s.tab === 'gpsoff', isGpsWeak: s.tab === 'gpsweak', isOff: s.tab === 'off', isCodeBad: s.tab === 'bad', isCodeOld: s.tab === 'old', isLimit: s.tab === 'limit', isRepeat: s.tab === 'repeat', isReview: s.tab === 'review', ok,
+      limitTitle: '3 reportes hoy', limitLabel: ok ? 'Foto guardada para mañana' : 'Guardar la foto para mañana',
+      repeatLabel: ok ? 'Revisión pedida' : 'Pedir revisión del caso FV-2026-00455',
+      reviewLabel: ok ? 'Solicitud enviada' : 'No estoy de acuerdo: pedir revisión',
+      rejected: [{ t: 'Ruidos molestos · 2 dic', why: 'Era una fiesta: corresponde a Carabineros' }, { t: 'Basura · 28 nov', why: 'Foto de un patio particular' }, { t: 'Auto abandonado · 25 nov', why: 'El auto tiene dueño y se mueve' }, { t: 'Auto abandonado · 27 nov', why: 'Mismo lugar, ya revisado' }, { t: 'Otro · 20 nov', why: 'Sin problema visible en la foto' }],
+      fixBtn: btn(ok),
+      fixBtnDark: 'min-height: 54px; border-radius: 14px; font-size: 16px; font-weight: 700; ' + (ok ? 'background: #E3F4EA; color: #1E6B3E; border: 0' : 'background: #fff; color: #14202B; border: 0'),
+      camLabel: ok ? 'Permiso activado · abrir la cámara' : 'Abrir ajustes del teléfono',
+      gpsLabel: ok ? 'Ubicación activada · ±9 m' : 'Activar ubicación',
+      chip: 'border-radius: 20px; padding: 7px 12px; font-size: 13px; font-weight: 600; ' + (ok ? 'background: rgba(124,227,161,0.18); color: #7CE3A1' : 'background: rgba(240,138,93,0.2); color: #F5B08F'),
+      chipText: ok ? 'Ubicación lista · ±9 m' : 'Ubicación aproximada · ±85 m',
+      weakBg: ok ? '#E3F4EA' : '#FFF1E6',
+      weakText: ok ? 'Listo: la ubicación es precisa. Ya puedes tomar la foto.' : 'La ubicación es poco precisa. Espera unos segundos al aire libre, o toma la foto igual: el inspector buscará en un radio de 100 m.',
+      offBar: ok ? 'Conexión recuperada' : 'Sin conexión a internet',
+      offBarBg: ok ? '#E3F4EA' : '#FFF1E6', offBarInk: ok ? '#1E6B3E' : '#9A3412',
+      offTitle: ok ? 'Tu reporte se envió' : 'Tu reporte quedó guardado',
+      offText: ok ? 'Recibimos el reporte con la hora y el lugar de cuando tomaste la foto. Folio FV-2026-00512.' : 'Lo enviaremos solo apenas vuelva la señal. Conserva la hora y el lugar de cuando tomaste la foto.',
+      offChip: 'font-size: 12.5px; font-weight: 700; border-radius: 20px; padding: 3px 10px; white-space: nowrap; ' + (ok ? 'background: #E3F4EA; color: #1E6B3E' : 'background: #FFF1E6; color: #9A3412'),
+      offChipText: ok ? 'Enviado' : 'En espera',
+      offLabel: ok ? 'Ver mi caso' : 'Reintentar ahora',
+      badVal: ok ? '' : '482913', badBorder: ok ? '#C9D1D8' : '#B42318', badInk: ok ? '#5A6772' : '#B42318',
+      badMsg: ok ? 'Escribe el código nuevo.' : 'El código no coincide. Te quedan 2 intentos; después el registro se bloquea 15 minutos.',
+      badLabel: ok ? 'Verificar' : 'Intentar de nuevo',
+      oldTitle: ok ? 'Código nuevo enviado' : 'El código venció',
+      oldText: ok ? 'Revisa tus mensajes: llegó un código nuevo al +56 9 •••• 4821. Los anteriores ya no sirven.' : 'Pasaron más de 10 minutos desde que lo enviamos. Pide uno nuevo para continuar.',
+      oldLabel: ok ? 'Escribir el código' : 'Enviar un código nuevo'
+    };
+  }
+}
+</script>
+</body>
+</html>

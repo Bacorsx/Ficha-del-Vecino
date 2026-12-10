@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Exportador de datos para análisis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0B5FA5;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F7F9; color: #14202B; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="background: #14202B; color: #fff">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-weight: 700">Ficha del Vecino <span style="font-weight: 400; color: #B8C4CE">· Exportar datos</span></span>
+<span style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px">Analista · Secplan</span><a href="Acceso.dc.html" style="color: #fff; font-weight: 600; font-size: 14px; padding: 6px 2px">Salir</a></span>
+</div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.1">Exportar datos para análisis</h1>
+<span style="color: #5A6772; font-size: 14px">Elige qué datos, con qué detalle y en qué formato. La vista previa se actualiza con cada cambio.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">1. Conjunto de datos</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{sets}}" as="d" hint-placeholder-count="4">
+<button onClick="{{d.pick}}" style="{{d.style}}">
+<b style="font-size: 14.5px">{{d.name}}</b>
+<span style="font-size: 12.5px; color: #5A6772">{{d.desc}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">2. Filtros</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Desde<input type="date" value="2026-11-01" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; min-height: 42px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Hasta<input type="date" value="2026-11-30" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; min-height: 42px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Sector<select style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; background: #fff; min-height: 42px"><option>Toda la comuna</option><option>Norte</option><option>Sur</option><option>Oriente</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Categoría<select style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; background: #fff; min-height: 42px"><option>Todas</option><option>Plagas y roedores</option><option>Basura y microbasurales</option><option>Alumbrado</option></select></label>
+</div>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">3. Nivel de detalle</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+<button onClick="{{l.pick}}" style="{{l.style}}"><b style="font-size: 14px">{{l.name}}</b><span style="font-size: 12.5px; color: #5A6772">{{l.desc}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{isRes}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Motivo (obligatorio, queda en la bitácora)
+<select onChange="{{setMot}}" style="border: 1px solid #C9D1D8; border-radius: 10px; padding: 9px; background: #fff; min-height: 42px"><option value="">Elige un motivo</option><option value="1">Solicitud de Contraloría</option><option value="2">Sumario administrativo</option><option value="3">Requerimiento judicial</option></select></label>
+</sc-if>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">4. Columnas</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="8">
+<button onClick="{{c.toggle}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Las columnas tachadas no están disponibles en este nivel.</span>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px">5. Formato</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{fmts}}" as="f" hint-placeholder-count="5">
+<button onClick="{{f.pick}}" style="{{f.style}}">{{f.name}}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #3D4852">{{fmtNote}}</span>
+<sc-if value="{{isCsv}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+<span style="font-size: 13px; font-weight: 600">Separador</span>
+<button onClick="{{sepSemi}}" style="{{semiStyle}}">Punto y coma (Excel en español)</button>
+<button onClick="{{sepComma}}" style="{{commaStyle}}">Coma</button>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px">Vista previa · {{fileName}}</h2>
+<span style="font-size: 13px; color: #5A6772">{{rowsText}} · {{colCount}} columnas · UTF-8 · fechas ISO 8601</span>
+</div>
+<pre style="margin: 0; background: #0E151C; color: #DCE6EE; border-radius: 12px; padding: 14px 16px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre; min-height: 220px">{{preview}}</pre>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button onClick="{{download}}" style="{{dlStyle}}">{{dlLabel}}</button>
+<span style="font-size: 13px; color: #5A6772; flex: 1 1 260px">{{dlNote}}</span>
+</div>
+<div style="border-top: 1px solid #EEF1F4; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px">
+<b>Qué lleva el archivo en nivel {{lvlName}}</b>
+<span><span style="{{tagIn}}">Incluidas</span> {{colsIn}}</span>
+<span><span style="{{tagAnon}}">Anonimizadas</span> {{colsAnon}}</span>
+<span><span style="{{tagOut}}">Omitidas</span> {{colsOut}}</span>
+</div>
+</div>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #E3F4EA; border: 1px solid #BFE3CC; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<b style="font-size: 16px; color: #1E6B3E">Exportación lista · {{expId}}</b>
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 12px; font-size: 13.5px; color: #14202B">
+<span style="color: #3D4852">Archivo</span><span>{{fileName}}</span>
+<span style="color: #3D4852">Conjunto</span><span>{{setName}} · {{rowsText}} · nov 2026</span>
+<span style="color: #3D4852">Nivel</span><span>{{lvlCap}}{{motText}}</span>
+<span style="color: #3D4852">Bitácora</span><span>Registro {{logId}} · M. Fuentes · hoy 11:24 · filtros, columnas y nivel guardados. El auditor puede verlo en su bandeja.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{again}}" style="border: 1px solid #1E6B3E; border-radius: 10px; background: #fff; color: #1E6B3E; font-weight: 700; padding: 8px 14px; min-height: 42px">Nueva exportación</button>
+<a href="Portada.dc.html" style="border: 1px solid #C9D1D8; border-radius: 10px; background: #fff; color: #14202B; font-weight: 600; padding: 8px 14px; min-height: 42px; box-sizing: border-box; display: inline-flex; align-items: center; text-decoration: none">Volver al inicio</a>
+</div>
+</div>
+</sc-if>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px">Para análisis repetidos: la misma consulta por API</h2>
+<pre style="margin: 0; background: #F6F7F9; border: 1px solid #E2E6EA; border-radius: 10px; padding: 12px 14px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; overflow-x: auto; white-space: pre">{{api}}</pre>
+<span style="font-size: 12.5px; color: #5A6772">Cada llamada usa una llave personal con fecha de vencimiento y queda en la bitácora igual que una descarga. El nivel público puede publicarse como datos abiertos.</span>
+</div>
+
+<div style="background: #fff; border: 1px solid #E2E6EA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px">Diccionario de datos</h2>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{dict}}" as="d" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 160px 90px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid #EEF1F4; font-size: 13.5px">
+<span style="font-family: ui-monospace, Consolas, monospace; font-size: 12.5px">{{d.key}}</span>
+<span style="color: #5A6772">{{d.type}}</span>
+<span>{{d.desc}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+<span style="font-size: 12.5px; color: #5A6772">Datos de ejemplo.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { set: 'casos', lvl: 'int', fmt: 'csv', sep: ';', off: {}, mot: '', done: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const L = { pub: 0, int: 1, res: 2 };
+    const SETS = {
+      casos: { name: 'Casos', desc: 'Un registro por problema reportado', rows: 252, file: 'casos',
+        cols: [
+          ['folio', 'texto', 'Identificador del caso', 0, ['FV-2026-00437', 'FV-2026-00481', 'FV-2026-00490']],
+          ['fecha_ingreso', 'fecha-hora', 'Cuándo se tomó la foto', 0, ['2026-11-28T08:40:12-03:00', '2026-12-02T09:14:03-03:00', '2026-12-03T15:12:44-03:00']],
+          ['categoria', 'texto', 'Tipo de problema', 0, ['basura', 'plagas', 'areas_verdes']],
+          ['uv', 'número', 'Unidad vecinal', 0, [12, 12, 11]],
+          ['estado', 'texto', 'Estado actual del caso', 0, ['derivado', 'en_ejecucion', 'verificado']],
+          ['dias_abierto', 'número', 'Días desde el ingreso', 0, [9, 5, 4]],
+          ['lat', 'decimal', 'Latitud, redondeada a 3 decimales salvo en nivel restringido', 1, [-33.452, -33.449, -33.458]],
+          ['lon', 'decimal', 'Longitud, ídem', 1, [-70.601, -70.598, -70.612]],
+          ['unidad', 'texto', 'Unidad municipal a cargo', 1, ['Aseo y Ornato', 'Medio Ambiente', 'Aseo y Ornato']],
+          ['inspector_id', 'texto', 'Código del inspector, sin nombre', 1, ['INS-07', 'INS-07', 'INS-11']],
+          ['vecino_nombre', 'texto', 'Nombre de quien reportó', 2, ['Vecino de ejemplo 1', 'Vecino de ejemplo 2', 'Vecino de ejemplo 3']],
+          ['vecino_rut', 'texto', 'RUT de quien reportó', 2, ['11.111.111-1', '22.222.222-2', '33.333.333-3']]
+        ] },
+      estados: { name: 'Historial de estados', desc: 'Cada cambio de estado, con quién y cuándo', rows: 1290, file: 'historial_estados',
+        cols: [
+          ['folio', 'texto', 'Caso al que pertenece', 0, ['FV-2026-00481', 'FV-2026-00481', 'FV-2026-00481']],
+          ['estado', 'texto', 'Estado al que pasó', 0, ['ingresado', 'asignado', 'verificado']],
+          ['fecha', 'fecha-hora', 'Momento del cambio', 0, ['2026-12-02T09:14:03-03:00', '2026-12-02T09:15:10-03:00', '2026-12-03T11:40:27-03:00']],
+          ['horas_en_estado', 'decimal', 'Horas que estuvo en el estado anterior', 0, [0, 0.02, 26.4]],
+          ['rol', 'texto', 'Rol de quien hizo el cambio', 1, ['vecino', 'sistema', 'inspector']],
+          ['usuario_id', 'texto', 'Código interno de quien hizo el cambio', 2, ['VEC-48112', 'SYS', 'INS-07']]
+        ] },
+      visitas: { name: 'Visitas a terreno', desc: 'Llegadas de inspectores con GPS', rows: 274, file: 'visitas_terreno',
+        cols: [
+          ['folio', 'texto', 'Caso visitado', 0, ['FV-2026-00470', 'FV-2026-00470', 'FV-2026-00481']],
+          ['fecha', 'fecha-hora', 'Hora sellada de llegada', 0, ['2026-12-04T16:12:00-03:00', '2026-12-04T17:40:05-03:00', '2026-12-03T11:40:27-03:00']],
+          ['resultado', 'texto', 'Aceptada o rechazada', 0, ['rechazada', 'aceptada', 'aceptada']],
+          ['distancia_m', 'número', 'Metros al punto del reporte', 1, [2400, 11, 12]],
+          ['gps_simulado', 'sí/no', 'El teléfono informó ubicación falsa', 1, [true, false, false]],
+          ['inspector_id', 'texto', 'Código del inspector', 1, ['INS-07', 'INS-07', 'INS-07']]
+        ] },
+      uv: { name: 'Indicadores por unidad vecinal', desc: 'Totales agregados, listos para mapas', rows: 19, file: 'indicadores_uv',
+        cols: [
+          ['uv', 'número', 'Unidad vecinal', 0, [1, 2, 3]],
+          ['sector', 'texto', 'Sector', 0, ['Sur', 'Sur', 'Sur']],
+          ['casos', 'número', 'Casos del periodo', 0, [14, 17, 11]],
+          ['pct_en_plazo', 'decimal', 'Porcentaje resuelto dentro de plazo', 0, [0.91, 0.86, 0.88]],
+          ['dias_promedio', 'decimal', 'Días promedio para resolver', 0, [4.2, 5.9, 5.1]],
+          ['reabiertos', 'número', 'Casos reabiertos por vecinos', 0, [2, 5, 1]]
+        ] }
+    };
+    const ds = SETS[s.set];
+    const sets = Object.entries(SETS).map(([k, d]) => ({ name: d.name, desc: d.desc,
+      style: 'text-align: left; border-radius: 12px; padding: 10px 12px; min-height: 64px; display: flex; flex-direction: column; gap: 2px; color: #14202B; ' +
+        (s.set === k ? 'background: #E6F0FA; border: 2px solid #0B5FA5' : 'background: #fff; border: 1px solid #E2E6EA'),
+      pick: () => this.setState({ set: k, off: {}, done: false }) }));
+    const LV = [['pub', 'Público', 'Solo totales y datos sin personas'], ['int', 'Interno', 'Sin nombres ni RUT'], ['res', 'Restringido', 'Con datos personales, exige motivo']];
+    const levels = LV.map(([k, name, desc]) => ({ name, desc,
+      style: 'text-align: left; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; color: #14202B; ' +
+        (s.lvl === k ? (k === 'res' ? 'background: #FDE8E7; border: 2px solid #B42318' : 'background: #E6F0FA; border: 2px solid #0B5FA5') : 'background: #fff; border: 1px solid #E2E6EA'),
+      pick: () => this.setState({ lvl: k, done: false, mot: '' }) }));
+    const allowed = (c) => c[3] <= L[s.lvl];
+    const cols = ds.cols.map((c) => {
+      const ok = allowed(c), on = ok && !s.off[c[0]];
+      return { label: c[0], on: on ? 'true' : 'false',
+        style: 'border-radius: 8px; padding: 6px 10px; min-height: 36px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; ' +
+          (!ok ? 'background: #F6F7F9; color: #6B7782; border: 1px dashed #D5DBE0; text-decoration: line-through; cursor: not-allowed'
+            : on ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+        toggle: () => { if (ok) this.setState({ off: { ...s.off, [c[0]]: !s.off[c[0]] }, done: false }); } };
+    });
+    const act = ds.cols.filter((c) => allowed(c) && !s.off[c[0]]);
+    const geoOk = act.some((c) => c[0] === 'lat') && act.some((c) => c[0] === 'lon');
+    const FM = [['csv', 'CSV'], ['json', 'JSON'], ['geojson', 'GeoJSON'], ['xlsx', 'Excel (XLSX)'], ['parquet', 'Parquet']];
+    const fmts = FM.map(([k, name]) => {
+      const dis = k === 'geojson' && !geoOk;
+      return { name: dis ? name + ' (requiere lat y lon)' : name,
+        style: 'border-radius: 10px; padding: 8px 14px; min-height: 40px; font-weight: 600; font-size: 14px; ' +
+          (dis ? 'background: #F6F7F9; color: #6B7782; border: 1px dashed #D5DBE0; cursor: not-allowed'
+            : s.fmt === k ? 'background: #0B5FA5; color: #fff; border: 1px solid #0B5FA5' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+        pick: () => { if (!dis) this.setState({ fmt: k, done: false }); } };
+    });
+    const fmt = (s.fmt === 'geojson' && !geoOk) ? 'json' : s.fmt;
+    const NOTES = {
+      csv: 'Texto plano separado por columnas. Se abre en Excel, R, Python o Power BI.',
+      json: 'Lista de objetos. Útil para programas y para cargar en otra base de datos.',
+      geojson: 'Puntos con sus atributos. Se abre directo en QGIS, ArcGIS o en un mapa web.',
+      xlsx: 'Planilla con una hoja de datos y otra con el diccionario de columnas.',
+      parquet: 'Formato columnar comprimido, para volúmenes grandes en Python, R o Spark.'
+    };
+    const q = (v) => typeof v === 'string' ? '"' + v + '"' : String(v);
+    const n = 3;
+    let preview = '';
+    if (fmt === 'csv' || fmt === 'xlsx' || fmt === 'parquet') {
+      const sep = fmt === 'csv' ? s.sep : '│';
+      const lines = [act.map((c) => c[0]).join(sep)];
+      for (let i = 0; i < n; i++) lines.push(act.map((c) => {
+        const v = c[4][i];
+        return fmt === 'csv' && s.sep === ';' && typeof v === 'number' ? String(v).replace('.', ',') : String(v);
+      }).join(sep));
+      if (fmt !== 'csv') lines.unshift(fmt === 'xlsx' ? '[Hoja "datos"]' : '[Vista tabular del archivo Parquet]');
+      lines.push('…');
+      preview = lines.join('\n');
+    } else if (fmt === 'json') {
+      const objs = [];
+      for (let i = 0; i < 2; i++) objs.push('  {\n' + act.map((c) => '    "' + c[0] + '": ' + q(c[4][i])).join(',\n') + '\n  }');
+      preview = '[\n' + objs.join(',\n') + ',\n  …\n]';
+    } else {
+      const lat = ds.cols.find((c) => c[0] === 'lat'), lon = ds.cols.find((c) => c[0] === 'lon');
+      const props = act.filter((c) => c[0] !== 'lat' && c[0] !== 'lon');
+      preview = '{\n  "type": "FeatureCollection",\n  "features": [\n    {\n      "type": "Feature",\n      "geometry": { "type": "Point", "coordinates": [' + lon[4][0] + ', ' + lat[4][0] + '] },\n      "properties": {\n' +
+        props.map((c) => '        "' + c[0] + '": ' + q(c[4][0])).join(',\n') + '\n      }\n    },\n    …\n  ]\n}';
+    }
+    const ext = { csv: 'csv', json: 'json', geojson: 'geojson', xlsx: 'xlsx', parquet: 'parquet' }[fmt];
+    const fileName = ds.file + '_2026-11.' + ext;
+    const isRes = s.lvl === 'res';
+    const blocked = (isRes && !s.mot) || act.length === 0;
+    const lvlName = { pub: 'público', int: 'interno', res: 'restringido' }[s.lvl];
+    const dict = act.map((c) => ({ key: c[0], type: c[1], desc: c[2] }));
+    const ANON = { lat: 'redondeada a ~100 m', lon: 'redondeada a ~100 m', inspector_id: 'código en vez de nombre', usuario_id: 'código en vez de nombre' };
+    const anon = s.lvl === 'res' ? [] : act.filter((c) => ANON[c[0]]);
+    const tag = (bg, ink) => 'display: inline-block; min-width: 96px; font-size: 12px; font-weight: 700; border-radius: 20px; padding: 2px 8px; margin-right: 6px; background: ' + bg + '; color: ' + ink;
+    const outCols = ds.cols.filter((c) => !allowed(c)).map((c) => c[0] + ' (no permitido en este nivel)').concat(ds.cols.filter((c) => allowed(c) && s.off[c[0]]).map((c) => c[0] + ' (quitada por ti)'));
+    const MOT = { '1': 'Solicitud de Contraloría', '2': 'Sumario administrativo', '3': 'Requerimiento judicial' };
+    return {
+      sets, levels, cols, fmts, dict, preview, fileName,
+      lvlName, lvlCap: lvlName.charAt(0).toUpperCase() + lvlName.slice(1), setName: ds.name,
+      motText: isRes && s.mot ? ' · motivo: ' + (MOT[s.mot] || 'registrado') : '',
+      tagIn: tag('#E6F0FA', '#0B4F8A'), tagAnon: tag('#FFF1E6', '#9A3412'), tagOut: tag('#EEF2F6', '#3D4852'),
+      colsIn: act.filter((c) => !anon.includes(c)).map((c) => c[0]).join(', ') || 'ninguna',
+      colsAnon: anon.map((c) => c[0] + ' (' + ANON[c[0]] + ')').join(', ') || (s.lvl === 'res' ? 'ninguna: el nivel restringido entrega el dato exacto' : 'ninguna'),
+      colsOut: outCols.join(', ') || 'ninguna',
+      done: s.done, expId: 'EXP-2026-0412', logId: 'BIT-88213',
+      again: () => this.setState({ done: false, off: {}, mot: '', lvl: 'int' }),
+      isRes, isCsv: fmt === 'csv',
+      setMot: (e) => this.setState({ mot: e && e.target ? e.target.value : '1', done: false }),
+      fmtNote: NOTES[fmt],
+      semiStyle: 'border-radius: 8px; padding: 6px 10px; min-height: 36px; font-size: 13px; ' + (s.sep === ';' ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+      commaStyle: 'border-radius: 8px; padding: 6px 10px; min-height: 36px; font-size: 13px; ' + (s.sep === ',' ? 'background: #14202B; color: #fff; border: 1px solid #14202B' : 'background: #fff; color: #14202B; border: 1px solid #C9D1D8'),
+      sepSemi: () => this.setState({ sep: ';' }), sepComma: () => this.setState({ sep: ',' }),
+      rowsText: ds.rows.toLocaleString('es-CL') + ' filas', colCount: act.length,
+      download: () => { if (!blocked) this.setState({ done: true }); },
+      dlStyle: 'border: 0; border-radius: 12px; color: #fff; font-weight: 700; padding: 12px 20px; min-height: 48px; font-size: 15px; background: ' + (blocked ? '#6B7782' : s.done ? '#1E7A45' : '#0B5FA5'),
+      dlLabel: act.length === 0 ? 'Elige al menos una columna' : (isRes && !s.mot) ? 'Falta el motivo' : s.done ? 'Descargado: ' + fileName : 'Descargar ' + fileName,
+      dlNote: s.done ? 'Registrado en la bitácora: tu usuario, nivel ' + lvlName + ', filtros, columnas y hora.' : 'La descarga queda registrada en la bitácora con nivel ' + lvlName + '.',
+      api: 'GET https://fichavecino.municipio.cl/api/v1/export/' + ds.file + '\n    ?desde=2026-11-01&hasta=2026-11-30\n    &nivel=' + s.lvl + '&formato=' + fmt + '\n    &columnas=' + act.map((c) => c[0]).join(',') + '\nAuthorization: Bearer <tu llave personal>'
+    };
+  }
+}
+</script>
+</body>
+</html>
