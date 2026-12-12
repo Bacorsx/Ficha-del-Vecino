@@ -85,6 +85,7 @@ details.bpd>p:first-of-type{margin-top:10px}
 .dg.bp .bpband{fill:var(--bg);opacity:.45}
 .dg.bp .bpsvc{stroke-dasharray:5 3}
 .dg.bp .bpi{fill:none;stroke:currentColor;stroke-width:1.1}
+#transiciones td code{white-space:nowrap;font-size:12px}
 .review td:first-child{font-weight:700;white-space:nowrap}
 @media print{nav.scroll,.bptools{display:none}.wide{overflow:visible}.dg.bp{max-width:100%}details.bpd{break-inside:avoid}section{break-before:auto}}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
@@ -111,18 +112,18 @@ addEventListener("beforeprint",()=>document.querySelectorAll("details.bpd").forE
 <h1>Ficha del Vecino: diseño previo a codificar</h1>
 <p class="lead">Propuesta de INACAP para la unidad municipal que hoy registra los requerimientos en una planilla Excel. El vecino solo toma una foto; la foto lleva ubicación GPS y hora; un inspector la verifica en terreno y el caso se sigue hasta su solución.</p>
 <p>Este documento reúne todo el diseño de la aplicación para revisarlo <b>antes de escribir código</b>: casos de uso, dirección del dato, 27 procesos BPMN, estados del caso, reglas, modelo de datos, roles y arquitectura. <span class="key">Lo que se acuerde aquí es lo que se programa.</span></p>
-<div class="status"><b>Versión 3 · borrador para revisión</b> · 9 de diciembre de 2026 · <a href="#revision">Cómo revisar y qué necesitamos que respondan</a> · <a href="prototipo/index.html">Prototipo navegable</a></div>
+<div class="status"><b>Versión 4 · borrador para revisión</b> · 10 de diciembre de 2026 · <a href="#v4">Qué cambia en la v4</a> · <a href="#revision">Cómo revisar y qué necesitamos que respondan</a> · <a href="prototipo/index.html">Prototipo navegable</a></div>
 <p class="note">Propuesta inicial: los nombres de roles, categorías y plazos son de ejemplo y deben validarse con la unidad municipal.</p>
 </header>
 
 <nav class="scroll" aria-label="Secciones">
-<a href="#revision">Revisión</a><a href="#entregables">Entregables</a><a href="#dfd0">Contexto</a><a href="#dfd1">Dirección del dato</a><a href="#casos-uso">Casos de uso</a><a href="#proceso">Proceso del caso</a><a href="#bpmn">Procesos BPMN</a><a href="#estados">Estados</a><a href="#reglas">Reglas de negocio</a><a href="#datos">Modelo de datos</a><a href="#diccionario">Diccionario de datos</a><a href="#roles">Roles y vistas</a><a href="#arquitectura">Arquitectura</a><a href="bpmn.html">BPMN (27)</a><a href="#pendientes">Decisiones</a>
+<a href="#revision">Revisión</a><a href="#v4">Versión 4</a><a href="#entregables">Entregables</a><a href="#dfd0">Contexto</a><a href="#dfd1">Dirección del dato</a><a href="#casos-uso">Casos de uso</a><a href="#proceso">Proceso del caso</a><a href="#bpmn">Procesos BPMN</a><a href="#estados">Estados</a><a href="#transiciones">Transiciones</a><a href="#reglas">Reglas de negocio</a><a href="#datos">Modelo de datos</a><a href="#diccionario">Diccionario de datos</a><a href="#roles">Roles y vistas</a><a href="#arquitectura">Arquitectura</a><a href="#multicomuna">Comuna a región</a><a href="#interop">Interoperabilidad</a><a href="#integridad">Integridad de evidencia</a><a href="#analitica">Analítica e IA</a><a href="#indicadores">Indicadores</a><a href="#referentes">Referentes</a><a href="#hoja-ruta">Hoja de ruta</a><a href="bpmn.html">BPMN (27)</a><a href="#pendientes">Decisiones</a>
 </nav>
 
 
 <section id="revision"><div class="band">
 <h2>Revisión antes de codificar</h2>
-<p>Este borrador se presenta para recibir comentarios. Pedimos que cada área revise su parte y responda cada punto con una de tres opciones: <b>de acuerdo</b>, <b>cambiar</b> (diciendo qué) o <b>no sabemos</b> (diciendo quién sabe). Con esas respuestas se cierra la versión 4 y recién entonces se empieza a programar.</p>
+<p>Este borrador se presenta para recibir comentarios. Pedimos que cada área revise su parte y responda cada punto con una de tres opciones: <b>de acuerdo</b>, <b>cambiar</b> (diciendo qué) o <b>no sabemos</b> (diciendo quién sabe). Con esas respuestas se cierra la versión 5 y recién entonces se empieza a programar.</p>
 <div class="scroll"><table class="stack review">
 <thead><tr><th>Tema</th><th>Qué revisar</th><th>Quién revisa</th><th>Dónde</th></tr></thead>
 <tbody>
@@ -135,6 +136,9 @@ addEventListener("beforeprint",()=>document.querySelectorAll("details.bpd").forE
 <tr><td>Roles y permisos</td><td>Qué ve y qué puede hacer cada rol; quién será administrador y auditor</td><td>Jefatura, control interno</td><td><a href="#roles">Roles</a></td></tr>
 <tr><td>Indicadores</td><td>Qué cifras necesita la alcaldía y el concejo; meta de 85 % en plazo</td><td>Dirección, alcaldía</td><td><a href="#bpmn-10">BPMN 10</a>, prototipo de autoridades</td></tr>
 <tr><td>Infraestructura</td><td>Nube o servidores municipales, proveedor de SMS, quién mantiene el sistema</td><td>Informática municipal</td><td><a href="#arquitectura">Arquitectura</a>, <a href="#pendientes">Decisiones</a></td></tr>
+<tr><td>Escala regional</td><td>Si el piloto debe nacer preparado para varias comunas; quién sería el patrocinador regional</td><td>Dirección, informática municipal, gobierno regional</td><td><a href="#multicomuna">Comuna a región</a>, <a href="#hoja-ruta">Hoja de ruta</a></td></tr>
+<tr><td>Analítica e IA</td><td>Qué automatizaciones se aceptan y cuáles requieren siempre una persona</td><td>Jefatura, jurídico, control interno</td><td><a href="#analitica">Analítica e IA</a></td></tr>
+<tr><td>Indicadores</td><td>Fórmulas, metas y línea base de cada indicador</td><td>Dirección, jefatura</td><td><a href="#indicadores">Indicadores</a></td></tr>
 <tr><td>Pantallas</td><td>Probar el prototipo con 2 o 3 inspectores y 5 vecinos; anotar dónde dudan</td><td>Equipo INACAP con la unidad</td><td><a href="prototipo/index.html">Prototipo</a></td></tr>
 </tbody>
 </table></div>
@@ -145,6 +149,22 @@ addEventListener("beforeprint",()=>document.querySelectorAll("details.bpd").forE
 <li>El diccionario de datos está aprobado por jurídico en lo que toca a datos personales.</li>
 <li>El prototipo se probó con usuarios reales y sus hallazgos están incorporados.</li>
 </ul>
+</div></section>
+
+<section id="v4"><div class="band">
+<h2>Versión 4: de una comuna a una región</h2>
+<p>La versión 4 incorpora una revisión técnica externa. Su idea central: <b>el piloto sigue siendo una sola comuna</b>, pero se diseña desde el primer día para que varias comunas compartan la plataforma, se conecte con otros sistemas por estándares abiertos y alimente una capa de análisis separada. Lo que es barato decidir ahora (identificador de comuna en cada tabla, catálogo común, eventos, huella de la evidencia) se decide ahora; lo que cuesta (lago de datos, modelos predictivos) queda en fases posteriores.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Observación de la revisión</th><th>Qué ya cubría la versión 3</th><th>Qué agrega la versión 4</th></tr></thead>
+<tbody>
+<tr><td><b>Acoplamiento a un solo municipio</b></td><td>Nada: catálogos, roles y plazos suponían una sola comuna</td><td><a href="#multicomuna">Municipio como inquilino</a> en todas las tablas, aislamiento por fila en PostgreSQL, catálogo común de categorías y estados, rol regional que solo ve agregados</td></tr>
+<tr><td><b>Modelo y transiciones implícitos</b></td><td>Modelo de datos, diccionario v1, diagrama de estados, <code>client_uuid</code> y <code>version</code> para sincronizar (la revisión leyó una copia cortada en el BPMN 17)</td><td><a href="#transiciones">Tabla formal de transiciones</a> con quién, condición y efecto; regla de idempotencia escrita; <a href="#interop">contrato de eventos</a> versionado</td></tr>
+<tr><td><b>Evidencia verificable</b></td><td>SHA-256 de cada archivo, GPS a ≤ 50 m, detección de GPS simulado, desfase de reloj, URL firmada de 5 min, bitácora encadenada por hash</td><td><a href="#integridad">Huella calculada en el teléfono</a> y comparada en el servidor, contraste con EXIF, detección de foto repetida o captura de pantalla, registro de cada acceso al original</td></tr>
+<tr><td><b>Analítica solo descriptiva</b></td><td>Indicadores de plazo, exportes y mapa público</td><td><a href="#analitica">Capa analítica separada</a> (bronce, plata, oro), grupos de reportes repetidos, minería de procesos, triaje asistido con revisión humana, automatizaciones por eventos, <a href="#indicadores">indicadores con fórmula</a></td></tr>
+<tr><td><b>Falta comparación con soluciones existentes</b></td><td>No había</td><td><a href="#referentes">Referentes</a> nacionales e internacionales y qué se toma de cada uno</td></tr>
+</tbody>
+</table></div>
+<p class="note">Lo agregado en la versión 4 es una propuesta: igual que el resto del documento, se valida con la unidad municipal antes de programar. Ninguna de las fases 2 y 3 es requisito del piloto.</p>
 </div></section>
 
 <section id="entregables"><div class="band">
@@ -566,6 +586,42 @@ addEventListener("beforeprint",()=>document.querySelectorAll("details.bpd").forE
 </ul>
 </div></section>
 
+<section id="transiciones"><div class="band">
+<h2>Transiciones del caso (tabla formal)</h2>
+<p>El diagrama de estados dice qué caminos existen; esta tabla dice <b>quién</b> puede mover el caso, <b>con qué condición</b> y <b>qué pasa después</b>. Cualquier transición que no esté en la tabla es rechazada por el servidor. Los estados son los mismos en todas las comunas; lo que cada comuna configura son las categorías, los plazos y quién ocupa cada rol.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Desde</th><th>Hacia</th><th>Quién</th><th>Condición</th><th>Efecto</th></tr></thead>
+<tbody>
+<tr><td><code>—</code></td><td><code>INGRESADO</code></td><td>Vecino, mesón, inspector (de oficio)</td><td>Foto con GPS (vecino) o dirección (mesón); bajo el límite diario; sin caso igual abierto a menos del radio de la categoría, o el vecino dijo "es otro"</td><td>Crea folio, calcula plazo, asigna sector por polígono</td></tr>
+<tr><td><code>INGRESADO</code></td><td><code>DUPLICADO</code></td><td>Vecino al confirmar, supervisor</td><td>Caso abierto de la misma categoría dentro del radio</td><td>Se suma como adhesión al caso existente</td></tr>
+<tr><td><code>INGRESADO</code></td><td><code>CRITICO</code></td><td>Sistema, mesón</td><td>Categoría con riesgo vital o palabra clave URGENTE</td><td>Alerta urgente; escala si nadie la toma en 10 min</td></tr>
+<tr><td><code>CRITICO</code></td><td><code>EN_EJECUCION</code></td><td>Central de turno</td><td>Alerta tomada</td><td>Despacha de inmediato; la verificación va en paralelo</td></tr>
+<tr><td><code>INGRESADO</code></td><td><code>ASIGNADO</code></td><td>Sistema</td><td>Sector con inspector disponible</td><td>Aviso al inspector</td></tr>
+<tr><td><code>ASIGNADO</code></td><td><code>EN_VERIFICACION</code></td><td>Inspector</td><td>Check-in a ≤ 50 m, o guardado con advertencia de GPS</td><td>Registra evidencia CHECKIN</td></tr>
+<tr><td><code>EN_VERIFICACION</code></td><td><code>VERIFICADO</code></td><td>Inspector</td><td>Al menos 1 foto y observación</td><td>Pasa a la bandeja del supervisor</td></tr>
+<tr><td><code>EN_VERIFICACION</code></td><td><code>NO_PROCEDE</code></td><td>Inspector</td><td>Motivo obligatorio</td><td>Aviso al vecino; puede pedir revisión</td></tr>
+<tr><td><code>VERIFICADO</code></td><td><code>DERIVADO</code></td><td>Supervisor</td><td>Unidad destino elegida</td><td>Aviso a la unidad</td></tr>
+<tr><td><code>DERIVADO</code></td><td><code>VERIFICADO</code></td><td>Funcionario de unidad</td><td>Motivo obligatorio (ANTECEDENTES, OTRA_UNIDAD, RECHAZO)</td><td>Vuelve al supervisor con el motivo</td></tr>
+<tr><td><code>DERIVADO</code></td><td><code>EN_EJECUCION</code></td><td>Funcionario de unidad</td><td>Orden de trabajo; empresa con contrato vigente si corresponde</td><td>Hito público "en ejecución"</td></tr>
+<tr><td><code>EN_EJECUCION</code></td><td><code>EN_PAUSA</code></td><td>Contratista, unidad</td><td>Impedimento con motivo</td><td>Se suspende el plazo</td></tr>
+<tr><td><code>EN_PAUSA</code></td><td><code>EN_EJECUCION</code></td><td>Funcionario de unidad</td><td>Nuevo plazo</td><td>El plazo vuelve a correr</td></tr>
+<tr><td><code>EN_EJECUCION</code></td><td><code>POR_VALIDAR</code></td><td>Contratista, unidad</td><td>Fotos del después y comentario</td><td>Evidencia queda POR_VALIDAR</td></tr>
+<tr><td><code>POR_VALIDAR</code></td><td><code>EN_EJECUCION</code></td><td>Funcionario de unidad</td><td>Motivo FOTO o UBICACION</td><td>Se devuelve a quien ejecutó</td></tr>
+<tr><td><code>POR_VALIDAR</code></td><td><code>RESUELTO</code></td><td>Funcionario de unidad</td><td>Evidencia APROBADA</td><td>Aviso al vecino; programa revisitas a 7 y 30 días</td></tr>
+<tr><td><code>RESUELTO</code></td><td><code>CERRADO</code></td><td>Vecino o sistema</td><td>Vecino confirma, o pasan 7 días sin reclamo</td><td>Encuesta</td></tr>
+<tr><td><code>RESUELTO / CERRADO</code></td><td><code>REABIERTO</code></td><td>Vecino (≤ 7 días), inspector en revisita</td><td>Motivo y foto</td><td>Conserva el historial</td></tr>
+<tr><td><code>REABIERTO</code></td><td><code>ASIGNADO</code></td><td>Sistema</td><td>—</td><td>Vuelve a verificación</td></tr>
+</tbody>
+</table></div>
+<h3>Regla de idempotencia</h3>
+<ul>
+<li>Cada pedido de cambio trae un <code>client_uuid</code> (único) y la <code>version</code> del caso que vio quien lo pide.</li>
+<li>Si el <code>client_uuid</code> ya existe, el servidor devuelve el mismo resultado de la primera vez y no hace nada más: reintentar sin señal nunca duplica un cambio.</li>
+<li>Se aplica solo si el estado actual es el "desde" de la tabla y la versión coincide. Si no, se guarda con <code>aplicada = false</code> y el motivo, y la app muestra el conflicto sin perder lo capturado.</li>
+<li>Cambio de estado, registro en <code>transicion_estado</code>, bitácora y evento de salida se guardan en <b>una sola transacción</b>.</li>
+</ul>
+</div></section>
+
 <section id="reglas"><div class="band">
 <h2>Reglas de negocio</h2>
 <p>Lo que el sistema hace siempre, sin que nadie lo decida caso a caso. Los números son de partida y el administrador los cambia en <i>Reglas de uso</i>.</p>
@@ -597,9 +653,12 @@ El vecino ve esos casos y elige <i>Es el mismo: sumarme</i> (crea una adhesión)
 </div></section>
 
 <section id="datos"><div class="band">
-<h2>Modelo de datos (versión 3)</h2>
+<h2>Modelo de datos (versión 4)</h2>
 <p>Usa <b>roles por asignación</b> (Usuario + AsignacionRol): una persona puede tener varios roles, cada uno limitado a un territorio, una unidad o una empresa. Todas las tablas llevan <code>is_active</code>, <code>created_at</code> y <code>updated_at</code>. El código PlantUML está en <a href="diagramas/clases.puml"><code>diagramas/clases.puml</code></a>.</p>
 <div class="grid">
+<div class="cls"><h4>Municipio · Region <small>inquilino (v4)</small></h4><ul><li>Municipio: codigo_cut <i>(único)</i>, nombre, region, zona_horaria, limite: geometry(MultiPolygon)</li><li>Region: codigo, nombre</li><li><b>Todas las tablas</b> llevan <code>municipio_id</code> con aislamiento por fila</li></ul><div class="rel">1 — 0..* todo lo demás</div></div>
+<div class="cls"><h4>CategoriaCanonica · DerivacionIntercomunal <small>v4</small></h4><ul><li>CategoriaCanonica: codigo regional (ALUMBRADO.LUMINARIA_APAGADA), nombre</li><li>DerivacionIntercomunal: caso, municipio_origen, municipio_destino, estado (PROPUESTA | ACEPTADA | DEVUELTA), motivo</li></ul><div class="rel">Categoria local 0..* — 1 CategoriaCanonica</div></div>
+<div class="cls"><h4>EventoSalida · SuscripcionWebhook <small>integración (v4)</small></h4><ul><li>EventoSalida: evento_id (uuid), tipo, version_esquema, datos jsonb sin datos personales, ocurrido_en, publicado_en</li><li>SuscripcionWebhook: url, tipos, secreto (en Secrets Manager), activo</li></ul><div class="rel">Se escribe en la misma transacción que el cambio</div></div>
 <div class="cls"><h4>Usuario <small>entidad</small></h4><ul><li>rut_hmac + rut_hmac_version <i>(único)</i></li><li>rut_cifrado <i>(KMS)</i></li><li>nombre, celular, email</li><li>verificado_por: SMS | CLAVEUNICA | MESON</li><li>tipo_cuenta: APP | SIN_APP · canal_aviso</li><li>restriccion, restriccion_hasta</li><li>anonimizado_en</li></ul><div class="rel">1 — 0..* AsignacionRol · 1 — 0..* Caso (reportante) · 1 — 0..* SolicitudDerechos</div></div>
 <div class="cls"><h4>Rol <small>catálogo</small></h4><ul><li>codigo: VECINO, DIRIGENTE, INSPECTOR, SUPERVISOR, JEFATURA, FUNCIONARIO_UNIDAD, MESON, CONTRATISTA, DIRECTIVO, ADMIN, AUDITOR</li><li>es_interno</li></ul><div class="rel">1 — 0..* AsignacionRol</div></div>
 <div class="cls"><h4>AsignacionRol <small>relación</small></h4><ul><li>usuario, rol</li><li>sector, unidad, empresa <i>(opcionales: limitan lo que ve)</i></li><li>desde, hasta</li></ul><div class="rel">Una persona puede ser vecina y además inspectora; cada rol ve solo su territorio</div></div>
@@ -646,7 +705,7 @@ El vecino ve esos casos y elige <i>Es el mismo: sumarme</i> (crea una adhesión)
 <div class="scroll"><table class="stack">
 <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Índice</th><th>Personal</th><th>Notas</th></tr></thead>
 <tbody>
-<tr><td><code>folio</code></td><td>varchar(20)</td><td>no</td><td>UNIQUE</td><td></td><td>FV-AAAA-NNNNN</td></tr>
+<tr><td><code>folio</code></td><td>varchar(20)</td><td>no</td><td>UNIQUE</td><td></td><td>FV-AAAA-NNNNN (v4: FV-&lt;CUT&gt;-AAAA-NNNNN)</td></tr>
 <tr><td><code>estado</code></td><td>varchar(20)</td><td>no</td><td>B-tree</td><td></td><td>INGRESADO … CERRADO, POR_VALIDAR, CRITICO</td></tr>
 <tr><td><code>prioridad</code></td><td>smallint</td><td>no</td><td></td><td></td><td>1 crítica a 4 baja</td></tr>
 <tr><td><code>es_critico</code></td><td>boolean</td><td>no</td><td>parcial (true)</td><td></td><td>Activa la alerta urgente</td></tr>
@@ -703,11 +762,34 @@ El vecino ve esos casos y elige <i>Es el mismo: sumarme</i> (crea una adhesión)
 <tr><td><code>mime</code></td><td>varchar(40)</td><td>no</td><td></td><td></td><td></td></tr>
 <tr><td><code>bytes</code></td><td>integer</td><td>no</td><td></td><td></td><td></td></tr>
 <tr><td><code>duracion_s</code></td><td>smallint</td><td>sí</td><td></td><td></td><td>Video y audio</td></tr>
-<tr><td><code>sha256</code></td><td>char(64)</td><td>no</td><td>B-tree</td><td></td><td></td></tr>
+<tr><td><code>sha256</code></td><td>char(64)</td><td>no</td><td>B-tree</td><td></td><td>Calculado por el servidor</td></tr>
+<tr><td><code>sha256_dispositivo</code></td><td>char(64)</td><td>sí</td><td></td><td></td><td>v4: calculado por la app al capturar</td></tr>
+<tr><td><code>integridad_ok</code></td><td>boolean</td><td>no</td><td></td><td></td><td>v4: <code>sha256 = sha256_dispositivo</code></td></tr>
+<tr><td><code>phash</code></td><td>bigint</td><td>sí</td><td>B-tree</td><td></td><td>v4: huella perceptual para detectar foto repetida</td></tr>
+<tr><td><code>exif_hora, exif_ubicacion</code></td><td>timestamptz, geometry(Point,4326)</td><td>sí</td><td></td><td>ind.</td><td>v4: para contrastar con la app; no se publican</td></tr>
 <tr><td><code>ruta_privada</code></td><td>varchar(255)</td><td>no</td><td></td><td>sí</td><td>Solo con URL firmada de 5 min</td></tr>
 <tr><td><code>ruta_publica</code></td><td>varchar(255)</td><td>sí</td><td></td><td></td><td>Solo si publicacion = APROBADA</td></tr>
 <tr><td><code>publicacion</code></td><td>varchar(10)</td><td>no</td><td>parcial (PENDIENTE)</td><td></td><td>NO | PENDIENTE | APROBADA | RECHAZADA</td></tr>
 <tr><td><code>aprobada_por_id, aprobada_en</code></td><td>bigint FK, timestamptz</td><td>sí</td><td></td><td></td><td></td></tr>
+</tbody>
+</table></div>
+<h3>Tablas nuevas de la versión 4</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Índice</th><th>Personal</th><th>Notas</th></tr></thead>
+<tbody>
+<tr><td><code>*.municipio_id</code></td><td>bigint FK</td><td>no</td><td>B-tree, primero en los índices compuestos</td><td></td><td>En todas las tablas; política RLS <code>municipio_id = current_setting('app.municipio_id')</code></td></tr>
+<tr><td><code>municipio.codigo_cut</code></td><td>char(5)</td><td>no</td><td>UNIQUE</td><td></td><td>Código Único Territorial</td></tr>
+<tr><td><code>municipio.limite</code></td><td>geometry(MultiPolygon,4326)</td><td>no</td><td>GIST</td><td></td><td>Detecta casos de otra comuna</td></tr>
+<tr><td><code>categoria_canonica.codigo</code></td><td>varchar(60)</td><td>no</td><td>UNIQUE</td><td></td><td>Común a la región</td></tr>
+<tr><td><code>categoria.canonica_id</code></td><td>bigint FK</td><td>no</td><td>B-tree</td><td></td><td>Toda categoría local apunta a una canónica</td></tr>
+<tr><td><code>caso.folio</code></td><td>varchar(24)</td><td>no</td><td>UNIQUE</td><td></td><td>v4: FV-&lt;CUT&gt;-AAAA-NNNNN</td></tr>
+<tr><td><code>caso.h3_r9</code></td><td>char(15)</td><td>no</td><td>B-tree</td><td></td><td>Celda H3 (resolución 9) para análisis sin coordenadas exactas</td></tr>
+<tr><td><code>derivacion_intercomunal.estado</code></td><td>varchar(9)</td><td>no</td><td></td><td></td><td>PROPUESTA | ACEPTADA | DEVUELTA</td></tr>
+<tr><td><code>evento_salida.evento_id</code></td><td>uuid</td><td>no</td><td>UNIQUE</td><td></td><td>Para descartar repetidos</td></tr>
+<tr><td><code>evento_salida.tipo, version_esquema</code></td><td>varchar(40), smallint</td><td>no</td><td>B-tree</td><td></td><td>caso.ingresado, caso.transicion …</td></tr>
+<tr><td><code>evento_salida.datos</code></td><td>jsonb</td><td>no</td><td></td><td></td><td>Sin RUT, nombre, teléfono ni texto libre</td></tr>
+<tr><td><code>evento_salida.publicado_en</code></td><td>timestamptz</td><td>sí</td><td>parcial (nulo)</td><td></td><td>Nulo = pendiente de publicar</td></tr>
+<tr><td><code>sugerencia_ia.modelo, version, aceptada</code></td><td>varchar(40), varchar(20), boolean</td><td>no / no / sí</td><td></td><td></td><td>Fase 2: trazabilidad de cada sugerencia</td></tr>
 </tbody>
 </table></div>
 <h3>Otras tablas</h3>
@@ -817,6 +899,230 @@ El vecino ve esos casos y elige <i>Es el mismo: sumarme</i> (crea una adhesión)
 </figure>
 </div></section>
 
+<section id="multicomuna"><div class="band">
+<h2>De una comuna a una región</h2>
+<p>Varias municipalidades usan la misma plataforma con su propia autonomía: cada una define sus sectores, unidades, plazos y personas. El nivel regional obtiene una visión consolidada y comparable, y coordina problemas que cruzan límites comunales (cuencas, rutas, alumbrado de borde, residuos o emergencias).</p>
+<figure class="wide">
+<svg class="dg" viewBox="0 0 1180 360" role="img" aria-label="Arquitectura de referencia por capas: canales de ingreso, núcleo transaccional con PostGIS y aislamiento por comuna, bus de eventos, servicios de automatización e inteligencia artificial, y capa analítica bronce, plata y oro con tableros.">
+<defs><marker id="m9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<text x="90" y="22" text-anchor="middle" class="t">Canales</text>
+<text x="380" y="22" text-anchor="middle" class="t">Núcleo transaccional</text>
+<text x="640" y="22" text-anchor="middle" class="t">Eventos</text>
+<text x="1000" y="22" text-anchor="middle" class="t">Procesamiento y análisis</text>
+<g>
+<rect class="box" x="10" y="40" width="160" height="40" rx="8"/><text x="90" y="65" text-anchor="middle">App vecino</text>
+<rect class="box" x="10" y="90" width="160" height="40" rx="8"/><text x="90" y="115" text-anchor="middle">App de terreno (offline)</text>
+<rect class="box" x="10" y="140" width="160" height="40" rx="8"/><text x="90" y="165" text-anchor="middle">Web interna y mesón</text>
+<rect class="box" x="10" y="190" width="160" height="40" rx="8"/><text x="90" y="215" text-anchor="middle">Portal contratistas</text>
+<rect class="box dash" x="10" y="240" width="160" height="50" rx="8"/><text x="90" y="262" text-anchor="middle">Open311 · WhatsApp</text><text x="90" y="279" text-anchor="middle" class="s">tótem, otros sistemas</text>
+<rect class="box" x="250" y="40" width="260" height="56" rx="8"/><text x="380" y="64" text-anchor="middle" class="t">API versionada /v1</text><text x="380" y="82" text-anchor="middle" class="s">RBAC + territorio · ClaveÚnica · OIDC</text>
+<rect class="box" x="250" y="110" width="260" height="56" rx="8"/><text x="380" y="134" text-anchor="middle" class="t">Reglas de transición</text><text x="380" y="152" text-anchor="middle" class="s">tabla formal · idempotencia · versión</text>
+<rect class="box" x="250" y="180" width="260" height="70" rx="8" style="stroke-width:3"/><text x="380" y="205" text-anchor="middle" class="t">PostgreSQL + PostGIS</text><text x="380" y="223" text-anchor="middle" class="s">municipio_id en cada tabla</text><text x="380" y="239" text-anchor="middle" class="s">aislamiento por fila (RLS)</text>
+<rect class="box" x="250" y="264" width="125" height="50" rx="8"/><text x="312" y="286" text-anchor="middle">Evidencias</text><text x="312" y="303" text-anchor="middle" class="s">privado · hash</text>
+<rect class="box" x="385" y="264" width="125" height="50" rx="8"/><text x="447" y="286" text-anchor="middle">Bitácora</text><text x="447" y="303" text-anchor="middle" class="s">cadena de hash</text>
+<rect class="hotb" x="570" y="110" width="140" height="70" rx="8"/><text x="640" y="136" text-anchor="middle" class="t hott">Outbox</text><text x="640" y="154" text-anchor="middle" class="s">eventos v1 sin datos</text><text x="640" y="169" text-anchor="middle" class="s">personales</text>
+<rect class="box" x="570" y="210" width="140" height="56" rx="8"/><text x="640" y="234" text-anchor="middle">Webhooks firmados</text><text x="640" y="251" text-anchor="middle" class="s">HMAC · reintentos</text>
+<rect class="box" x="790" y="40" width="180" height="56" rx="8"/><text x="880" y="64" text-anchor="middle" class="t">Automatizaciones</text><text x="880" y="82" text-anchor="middle" class="s">plazos, reaperturas, alertas</text>
+<rect class="box dash" x="790" y="110" width="180" height="56" rx="8"/><text x="880" y="134" text-anchor="middle" class="t">IA asistida</text><text x="880" y="152" text-anchor="middle" class="s">triaje, calidad de foto · humano</text>
+<rect class="box" x="1000" y="40" width="170" height="40" rx="8"/><text x="1085" y="65" text-anchor="middle">Bronce: crudo</text>
+<rect class="box" x="1000" y="100" width="170" height="40" rx="8"/><text x="1085" y="125" text-anchor="middle">Plata: limpio, H3</text>
+<rect class="box" x="1000" y="160" width="170" height="40" rx="8"/><text x="1085" y="185" text-anchor="middle">Oro: marts sin RUT</text>
+<rect class="box" x="790" y="230" width="180" height="56" rx="8"/><text x="880" y="254" text-anchor="middle" class="t">Tableros BI</text><text x="880" y="272" text-anchor="middle" class="s">operativo · comunal · regional</text>
+<rect class="box" x="1000" y="230" width="170" height="56" rx="8"/><text x="1085" y="254" text-anchor="middle" class="t">Datos abiertos</text><text x="1085" y="272" text-anchor="middle" class="s">agregados, anónimos</text>
+</g>
+<g class="ln">
+<path d="M170,60H210M170,110H210M170,160H210M170,210H210M170,265H210M210,60V265"/><path d="M210,68H248" marker-end="url(#m9)"/>
+<path d="M380,96V108M380,166V178M330,250V262M440,250V262" marker-end="url(#m9)"/>
+<path d="M510,145H568" marker-end="url(#m9)"/>
+<path d="M640,180V208" marker-end="url(#m9)"/>
+<path d="M710,130H750V68H788M750,138H788" marker-end="url(#m9)"/>
+<path d="M710,174H985V60H998" marker-end="url(#m9)"/>
+<path d="M1085,80V98M1085,140V158" marker-end="url(#m9)"/>
+<path d="M1085,200V228M1040,200V215H880V228" marker-end="url(#m9)"/>
+</g>
+<g class="ln dash"><path d="M790,90H550V125H512" marker-end="url(#m9)"/></g>
+<text x="650" y="84" text-anchor="middle" class="lbl">acciones vuelven por la API</text>
+<text x="380" y="345" text-anchor="middle" class="lbl">Fase 1: piloto en una comuna (borde continuo)</text>
+<text x="880" y="345" text-anchor="middle" class="lbl">Borde punteado: fases 2 y 3</text>
+</svg>
+<figcaption>La capa analítica nunca escribe en la base transaccional: lee eventos. Las automatizaciones y la IA proponen acciones que vuelven por la misma API y pasan por la tabla de transiciones, con un usuario de sistema identificado en la bitácora.</figcaption>
+</figure>
+
+<h3>Decisiones de diseño</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tema</th><th>Decisión propuesta</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><td><b>Aislamiento</b></td><td>Una base compartida con <code>municipio_id</code> obligatorio en cada tabla y <b>Row Level Security</b> de PostgreSQL: cada conexión fija la comuna y la base filtra sola. Una comuna grande puede pasar a base propia sin cambiar el código.</td><td>Un error en una consulta no expone datos de otra comuna; mantener una base por comuna es caro para un piloto</td></tr>
+<tr><td><b>Identificador territorial</b></td><td><code>municipio.codigo_cut</code> con el Código Único Territorial de SUBDERE; región con su código oficial; límites comunales desde fuentes oficiales</td><td>Permite cruzar con indicadores municipales y datos del INE</td></tr>
+<tr><td><b>Catálogo común</b></td><td><code>categoria_canonica</code> regional (por ejemplo <code>ALUMBRADO.LUMINARIA_APAGADA</code>); cada comuna crea sus categorías locales enlazadas a una canónica, con sus propios plazos y nombres</td><td>Cada comuna habla como quiera, pero la región compara lo mismo</td></tr>
+<tr><td><b>Estados</b></td><td>Fijos y comunes (la <a href="#transiciones">tabla de transiciones</a>); no se configuran por comuna</td><td>Sin estados iguales no hay indicadores comparables</td></tr>
+<tr><td><b>Folio</b></td><td><code>FV-&lt;CUT&gt;-AAAA-NNNNN</code>, único en la región</td><td>Un vecino de borde puede consultar en cualquier comuna</td></tr>
+<tr><td><b>Casos en el límite</b></td><td>Si el punto cae en otra comuna, el sistema lo deriva a ella con <code>derivacion_intercomunal</code> (aceptar o devolver con motivo); el vecino conserva su folio</td><td>Hoy esos casos se pierden entre municipios</td></tr>
+<tr><td><b>Rol regional</b></td><td>Nuevo rol <code>REGIONAL</code>: solo ve la capa oro (agregados sin datos personales) y los casos intercomunales</td><td>La región coordina sin acceder a datos personales de vecinos de otras comunas</td></tr>
+<tr><td><b>Identidad</b></td><td>Vecinos con RUT + SMS y ClaveÚnica; funcionarios con inicio de sesión único (OIDC) del municipio cuando exista; permisos por rol y por atributo (comuna, sector, unidad, empresa)</td><td>Cada municipio administra a su personal</td></tr>
+<tr><td><b>Datos personales</b></td><td>RUT seudonimizado con HMAC (ya en v3) y clave distinta por comuna; los eventos y la capa analítica no llevan RUT, nombre, teléfono ni texto libre</td><td>Ley 21.719: minimización y separación; cada municipio es responsable de sus datos</td></tr>
+<tr><td><b>Ciberseguridad</b></td><td>Registro de accesos, respaldo cifrado, plan de respuesta a incidentes y aviso en los plazos legales</td><td>Ley 21.663 (marco de ciberseguridad); confirmar con jurídico qué obligaciones aplican al municipio</td></tr>
+</tbody>
+</table></div>
+</div></section>
+
+<section id="interop"><div class="band">
+<h2>Interoperabilidad: API, Open311 y eventos</h2>
+<p>El núcleo de casos no depende del canal: la app, el mesón, un tótem, WhatsApp u otro sistema municipal entran por la misma API. Para no inventar un formato propio, la entrada y consulta pública siguen <b>Open311 GeoReport v2</b>, el estándar abierto de reporte ciudadano.</p>
+<h3>Equivalencia con Open311 GeoReport v2</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Open311</th><th>En Ficha del Vecino</th><th>Nota</th></tr></thead>
+<tbody>
+<tr><td><code>jurisdiction_id</code></td><td>Código CUT del municipio</td><td>Una sola URL sirve a toda la región</td></tr>
+<tr><td><code>GET services</code></td><td>Categorías locales activas, con su canónica</td><td>Público</td></tr>
+<tr><td><code>POST requests</code></td><td>Crea un caso <code>INGRESADO</code> con origen <code>API</code></td><td>Requiere llave por canal; aplica límite diario y duplicados</td></tr>
+<tr><td><code>GET requests/{id}</code></td><td>Consulta por folio</td><td>Sin datos personales</td></tr>
+<tr><td><code>status</code>: <code>open</code> / <code>closed</code></td><td><code>closed</code> = CERRADO, NO_PROCEDE o DUPLICADO; el resto es <code>open</code></td><td>El estado detallado va en <code>status_notes</code> con el hito público</td></tr>
+<tr><td><code>media_url</code></td><td>Solo fotos con publicación APROBADA</td><td>Nunca la ruta privada</td></tr>
+</tbody>
+</table></div>
+<h3>Contrato de eventos (versión 1)</h3>
+<p>Cada cambio importante deja un evento en la tabla <code>evento_salida</code> (patrón <i>outbox</i>), en la misma transacción que el cambio. Un proceso aparte los publica a la capa analítica y a los suscriptores externos. Los eventos <b>no llevan datos personales</b>: solo folio, comuna, categoría canónica, celda H3 y tiempos.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Evento</th><th>Cuándo</th><th>Campos principales</th></tr></thead>
+<tbody>
+<tr><td><code>caso.ingresado.v1</code></td><td>Nuevo caso</td><td>folio, codigo_cut, categoria_canonica, h3_r9, origen, prioridad, es_critico, vence_en</td></tr>
+<tr><td><code>caso.transicion.v1</code></td><td>Cualquier fila de la tabla de transiciones</td><td>folio, desde, hacia, rol_actor, motivo_codigo, ocurrido_en</td></tr>
+<tr><td><code>evidencia.registrada.v1</code></td><td>Foto o check-in</td><td>folio, tipo, distancia_al_caso_m, integridad_ok, advertencias</td></tr>
+<tr><td><code>evidencia.validada.v1</code></td><td>Aprobada o devuelta</td><td>folio, resultado, motivo</td></tr>
+<tr><td><code>revisita.realizada.v1</code></td><td>Revisita a 7 o 30 días</td><td>folio, dias, resultado</td></tr>
+<tr><td><code>alerta.urgente.v1</code></td><td>Caso crítico</td><td>folio, h3_r9, tomada_en</td></tr>
+<tr><td><code>plazo.por_vencer.v1</code></td><td>Queda el 20 % del plazo</td><td>folio, unidad, vence_en</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Sobre:</b> <code>evento_id</code> (UUID, para descartar repetidos), <code>tipo</code>, <code>version_esquema</code>, <code>codigo_cut</code>, <code>ocurrido_en</code>, <code>datos</code>.</li>
+<li><b>Webhooks:</b> cada suscriptor recibe sus eventos firmados con HMAC-SHA256 en la cabecera <code>X-FV-Firma</code>; reintentos con espera creciente durante 24 h; puede pedir de nuevo un rango de eventos.</li>
+<li><b>Versiones:</b> un cambio que rompe el formato crea <code>.v2</code>; la <code>.v1</code> se mantiene al menos 6 meses. La API REST también va versionada (<code>/api/v1</code>).</li>
+</ul>
+</div></section>
+
+<section id="integridad"><div class="band">
+<h2>Integridad de la evidencia y cadena de custodia</h2>
+<p>La foto es la prueba de que el problema existía y de que se resolvió. La versión 3 ya guarda la huella SHA-256 de cada archivo, valida el GPS a 50 m, detecta GPS simulado y desfase de reloj, y encadena la bitácora. La versión 4 cierra los huecos que quedaban entre el teléfono y el servidor.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Control</th><th>Cómo funciona</th><th>Qué pasa si falla</th></tr></thead>
+<tbody>
+<tr><td><b>Huella desde el teléfono</b></td><td>La app calcula el SHA-256 del archivo final al capturarlo y lo guarda en la cola local; el servidor lo recalcula al recibirlo</td><td>Si no coincide: <code>integridad_ok = false</code>, la evidencia no sirve para cerrar y se pide otra foto</td></tr>
+<tr><td><b>Solo cámara de la app</b></td><td>Inspector y contratista no pueden subir desde la galería</td><td>—</td></tr>
+<tr><td><b>EXIF contra la app</b></td><td>El servidor compara la hora y el GPS del EXIF con los que informó la app</td><td>Diferencia mayor a 5 min o 100 m: advertencia para quien valida</td></tr>
+<tr><td><b>Foto repetida</b></td><td>Huella perceptual (pHash) de cada foto; se busca la misma imagen en otros casos de la comuna</td><td>Coincidencia: la evidencia queda POR_VALIDAR con aviso "foto ya usada en FV-…"</td></tr>
+<tr><td><b>Captura de pantalla o foto borrosa</b></td><td>Revisión automática de nitidez, proporciones y metadatos</td><td>Se pide repetir en el momento, antes de enviar</td></tr>
+<tr><td><b>Original inmutable</b></td><td>El original se guarda en almacenamiento privado con bloqueo de escritura (<i>object lock</i>) durante el plazo de conservación; las copias públicas van sin EXIF y difuminadas</td><td>Una supresión legal se hace con procedimiento documentado y queda en bitácora</td></tr>
+<tr><td><b>Cadena de custodia</b></td><td>Cada vista o descarga del original queda en la bitácora encadenada (quién, cuándo, motivo)</td><td>El auditor ve la cadena completa de cada foto</td></tr>
+<tr><td><b>Paquete de evidencia</b> (fase 2)</td><td>Para reclamos o sumarios: PDF con fotos, huellas y bitácora del caso, con sello de tiempo</td><td>—</td></tr>
+</tbody>
+</table></div>
+</div></section>
+
+<section id="analitica"><div class="band">
+<h2>Analítica, IA, automatizaciones e inteligencia de negocios</h2>
+<p>La analítica es una capa separada de la base del día a día: así un informe pesado no frena al inspector en terreno, y los datos personales no salen del núcleo. Se construye por fases; el piloto parte con lo mínimo.</p>
+<h3>Datos: bronce, plata y oro</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Capa</th><th>Qué contiene</th><th>Piloto (fase 1)</th><th>Región (fases 2 y 3)</th></tr></thead>
+<tbody>
+<tr><td><b>Bronce</b></td><td>Eventos tal como llegaron, sin modificar</td><td>La tabla <code>evento_salida</code></td><td>Archivos Parquet en almacenamiento de objetos, por comuna y fecha</td></tr>
+<tr><td><b>Plata</b></td><td>Datos limpios: sin repetidos, horas normalizadas, puntos llevados a celdas H3 y a sector</td><td>Vistas materializadas en una réplica de lectura</td><td>Transformaciones programadas (por ejemplo dbt) sobre DuckDB o un almacén en la nube</td></tr>
+<tr><td><b>Oro</b></td><td>Tablas para tableros y modelos; agregadas y sin datos personales</td><td>5 o 6 vistas para los tableros del piloto</td><td>Marts regionales y variables por territorio para los modelos</td></tr>
+</tbody>
+</table></div>
+<h3>Minería de datos</h3>
+<ul>
+<li><b>Reportes repetidos:</b> hoy se agrupa por radio fijo (30 m). Fase 2: grupos en espacio y tiempo (ST-DBSCAN o HDBSCAN) más parecido de texto y de imagen, para juntar los reportes de un mismo bache o microbasural y medir la presión vecinal real.</li>
+<li><b>Minería de procesos:</b> con <code>transicion_estado</code> se reconstruye el camino real de cada caso y se ven los cuellos de botella: unidades o contratistas con más devoluciones, reaperturas a 7 y 30 días o plazos vencidos.</li>
+<li><b>Puntos calientes:</b> celdas H3 con reaperturas repetidas o alta recurrencia, para inspección preventiva.</li>
+</ul>
+<h3>IA, siempre con una persona al final</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Uso</th><th>Qué hace</th><th>Límite</th><th>Fase</th></tr></thead>
+<tbody>
+<tr><td><b>Calidad de la foto</b></td><td>Detecta foto borrosa, captura de pantalla o foto repetida antes de enviar</td><td>Solo pide repetir; nunca rechaza un reporte</td><td>2</td></tr>
+<tr><td><b>Triaje asistido</b></td><td>Sugiere categoría, urgencia y unidad a partir del texto y la foto</td><td>Quien recibe confirma; los casos críticos o dudosos siempre los decide una persona. Se activa solo si en prueba acierta ≥ 80 %</td><td>2</td></tr>
+<tr><td><b>Coherencia de ubicación</b></td><td>Compara el GPS con la dirección escrita y con el sector</td><td>Advertencia, no bloqueo</td><td>2</td></tr>
+<tr><td><b>Predicción de demanda</b></td><td>Anticipa picos por temporada (lluvias, poda, alumbrado, residuos) por sector</td><td>Apoyo a la planificación; no asigna casos solo</td><td>3</td></tr>
+<tr><td><b>Riesgo territorial</b></td><td>Prioriza zonas para inspección preventiva</td><td>Revisar sesgos: los barrios que reportan menos no deben quedar desatendidos</td><td>3</td></tr>
+</tbody>
+</table></div>
+<p class="note">Los modelos corren con datos de la capa oro, sin datos personales, y de preferencia en infraestructura controlada por el municipio. Cada sugerencia guarda el modelo y la versión que la produjo, y si la persona la aceptó o la cambió.</p>
+<h3>Automatizaciones por eventos</h3>
+<ul>
+<li>Plazo al 80 %: aviso a la unidad; vencido: aviso a la jefatura.</li>
+<li>Dos reaperturas en 60 días a menos de 50 m: propone revisar la solución de fondo y avisa al supervisor.</li>
+<li>Pausa de contratista mayor a 5 días hábiles: escala al administrador del contrato.</li>
+<li>Más de 10 casos de una categoría en una celda H3 en 24 h: alerta de posible evento masivo (corte de luz, anegamiento).</li>
+<li>Inspector con 8 casos o más en un sector: propone una ruta del día.</li>
+</ul>
+<h3>Tableros por nivel de decisión</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Nivel</th><th>Quién</th><th>Qué ve</th></tr></thead>
+<tbody>
+<tr><td><b>Operativo</b></td><td>Supervisor, jefatura, administrador de contrato</td><td>Pendientes, carga por inspector y empresa, plazos por vencer, devoluciones</td></tr>
+<tr><td><b>Comunal</b></td><td>Dirección, alcaldía, concejo</td><td>Cobertura por sector, resolución efectiva tras revisita, satisfacción, evolución mensual</td></tr>
+<tr><td><b>Regional</b></td><td>Gobierno regional, asociación de municipios</td><td>Comparación entre comunas por categoría canónica, brechas por territorio, casos intercomunales</td></tr>
+<tr><td><b>Público</b></td><td>Cualquier persona</td><td>Cifras por celda H3 y comuna; una celda con menos de 5 casos no se muestra</td></tr>
+</tbody>
+</table></div>
+</div></section>
+
+<section id="indicadores"><div class="band">
+<h2>Indicadores y metas</h2>
+<p>Cada indicador sale de datos que el sistema ya registra. La línea base se mide con la copia anonimizada del Excel actual; las metas son propuestas para acordar con la unidad.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Indicador</th><th>Fórmula</th><th>Meta propuesta</th></tr></thead>
+<tbody>
+<tr><td><b>Primera respuesta</b></td><td>Mediana de horas entre INGRESADO y el primer hito visible al vecino</td><td>≤ 1 día hábil</td></tr>
+<tr><td><b>Resueltos en plazo</b></td><td>Casos que llegan a RESUELTO antes de <code>vence_en</code> (sin contar pausas) / casos resueltos</td><td>≥ 85 %</td></tr>
+<tr><td><b>Cierre efectivo a 7 y 30 días</b></td><td>Resueltos sin reapertura ni caso vinculado en las revisitas / resueltos con revisita hecha</td><td>≥ 90 % a 7 días, ≥ 85 % a 30</td></tr>
+<tr><td><b>Devoluciones</b></td><td>Devoluciones de la unidad y de evidencia / casos derivados, por unidad y empresa</td><td>Bajar mes a mes; sobre 15 % se revisa</td></tr>
+<tr><td><b>Evidencia válida</b></td><td>Evidencias con GPS ≤ 50 m, <code>integridad_ok</code> y sin advertencia / evidencias</td><td>≥ 95 %</td></tr>
+<tr><td><b>Alerta urgente tomada</b></td><td>Percentil 95 de minutos hasta <code>tomada_en</code></td><td>≤ 10 min</td></tr>
+<tr><td><b>Acierto del triaje</b> (fase 2)</td><td>Sugerencias aceptadas sin cambio / sugerencias</td><td>≥ 80 % antes de usarlo en producción</td></tr>
+<tr><td><b>Precisión de duplicados</b> (fase 2)</td><td>Precisión y exhaustividad sobre una muestra revisada a mano</td><td>≥ 90 % de precisión</td></tr>
+<tr><td><b>Satisfacción</b></td><td>Promedio de la encuesta de cierre</td><td>≥ 4 de 5</td></tr>
+</tbody>
+</table></div>
+</div></section>
+
+<section id="referentes"><div class="band">
+<h2>Referentes nacionales e internacionales</h2>
+<p>Sirven para decidir qué estándares reutilizar y qué construir a la medida.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Referente</th><th>Qué es</th><th>Qué tomamos</th></tr></thead>
+<tbody>
+<tr><td><b>Open311 GeoReport v2</b></td><td>Estándar abierto para reportar y consultar problemas urbanos</td><td>Formato de la API pública y separación entre canal y gestión interna</td></tr>
+<tr><td><b>FixMyStreet</b> (mySociety, Reino Unido)</td><td>Plataforma de código abierto de reporte en mapa que envía cada caso a la autoridad según el límite territorial</td><td>Envío automático por polígono (útil para casos en el límite comunal) y reporte en pocos pasos</td></tr>
+<tr><td><b>SeeClickFix</b> (CivicPlus, Estados Unidos)</td><td>Gestión de solicitudes ciudadanas para gobiernos locales, con flujos internos y acceso de contratistas</td><td>Bandejas por unidad, flujos configurables y vistas para varias jurisdicciones</td></tr>
+<tr><td><b>Mark-a-Spot</b> (Alemania)</td><td>Plataforma de código abierto compatible con Open311</td><td>Ejemplo de servidor Open311 y de mapas públicos</td></tr>
+<tr><td><b>ClaveÚnica</b> (Gobierno de Chile)</td><td>Identidad digital del Estado</td><td>Inicio de sesión del vecino sin crear otra clave</td></tr>
+<tr><td><b>Ley 21.180</b> de Transformación Digital del Estado</td><td>Obliga a los órganos del Estado a tramitar en forma digital e interoperar</td><td>Expediente digital, interoperabilidad y no pedir al vecino datos que el Estado ya tiene</td></tr>
+<tr><td><b>SINIM</b> (SUBDERE)</td><td>Sistema Nacional de Información Municipal</td><td>Códigos territoriales y variables municipales para comparar comunas</td></tr>
+<tr><td><b>Plataformas vecinales chilenas</b></td><td>Aplicaciones para juntas de vecinos (registros, certificados, avisos)</td><td>Por verificar cuáles operan en la región; posible canal de ingreso vía API</td></tr>
+</tbody>
+</table></div>
+<p><b>Diferencia de Ficha del Vecino:</b> evidencia verificable en terreno con doble control (cierre aprobado más revisita a 7 y 30 días), núcleo que escala de comuna a región, privacidad desde el diseño según la ley chilena y una capa analítica que mira procesos y territorio, no solo cantidades.</p>
+</div></section>
+
+<section id="hoja-ruta"><div class="band">
+<h2>Hoja de ruta</h2>
+<ol class="steps">
+<li><b>Fase 1 · Piloto en una comuna.</b> Todo lo de la versión 3, más lo que es barato hacer desde el inicio: <code>municipio_id</code> con aislamiento por fila, catálogo canónico, tabla formal de transiciones, <code>evento_salida</code>, huella de la evidencia desde el teléfono y tableros operativos sobre vistas. Medir la línea base del Excel.</li>
+<li><b>Fase 2 · Dos o tres comunas.</b> API Open311 y webhooks firmados, rol regional, casos intercomunales, capa bronce y plata, grupos de reportes repetidos, minería de procesos, calidad de foto y triaje asistido en modo sugerencia.</li>
+<li><b>Fase 3 · Región.</b> Capa oro regional, tableros comparativos, datos abiertos, predicción de demanda y priorización preventiva, con revisión de sesgos.</li>
+</ol>
+<h3>Para cerrar la versión 5</h3>
+<ul>
+<li>Formalizar el modelo canónico: <code>municipio</code>, <code>caso</code>, <code>evidencia</code>, <code>transicion_estado</code>, <code>derivacion</code>, <code>revisita</code>, <code>evento_salida</code> (hecho en este borrador; falta validarlo).</li>
+<li>Acordar la arquitectura de referencia: núcleo, procesamiento y analítica (diagrama de arriba).</li>
+<li>Acordar fórmulas y metas de los <a href="#indicadores">indicadores</a> y medir la línea base.</li>
+</ul>
+</div></section>
+
 <section id="pendientes"><div class="band">
 <h2>Decisiones a cerrar con el municipio antes de codificar</h2>
 <table class="stack">
@@ -837,6 +1143,10 @@ El vecino ve esos casos y elige <i>Es el mismo: sumarme</i> (crea una adhesión)
 <tr><td><b>Motivos de devolución e impedimento</b></td><td>Lista fija o texto libre</td><td>Lista fija corta (3 motivos para devolver, 3 para impedimento) más un detalle opcional: así se pueden contar en los indicadores</td></tr>
 <tr><td><b>Quién aprueba la evidencia</b></td><td>Funcionario de la unidad o jefatura</td><td>El funcionario aprueba; la jefatura revisa al azar y los casos con GPS lejano o con advertencia</td></tr>
 <tr><td><b>Plazo para reabrir</b></td><td>7, 15 o 30 días</td><td>7 días para el vecino; después, la revisita decide si reabrir o crear un caso vinculado</td></tr>
+<tr><td><b>Preparar el piloto para varias comunas</b></td><td>Solo una comuna, o una comuna con <code>municipio_id</code> desde el inicio</td><td>Con <code>municipio_id</code> y aislamiento por fila desde el inicio: cuesta poco ahora y mucho después</td></tr>
+<tr><td><b>Patrocinador regional</b></td><td>Gobierno regional, asociación de municipios o ninguno por ahora</td><td>Conversarlo durante el piloto; no bloquea la fase 1</td></tr>
+<tr><td><b>Conservación del original con bloqueo</b></td><td>Bloqueo de escritura durante el plazo de conservación o borrado normal</td><td>Bloqueo con modo que permita una supresión legal documentada; confirmar con jurídico</td></tr>
+<tr><td><b>Uso de IA</b></td><td>No usar, solo sugerencias o decisiones automáticas</td><td>Solo sugerencias, desde la fase 2, con una persona que confirma y registro del modelo</td></tr>
 <tr><td><b>Mantención después del piloto</b></td><td>Convenio INACAP, equipo municipal o proveedor</td><td>Convenio de vinculación con el medio, con un docente responsable</td></tr>
 </tbody>
 </table>

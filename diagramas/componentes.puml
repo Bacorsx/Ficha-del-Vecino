@@ -1,5 +1,5 @@
 @startuml
-title Ficha del Vecino - Diagrama de Componentes (Vista de Desarrollo 4+1) v3
+title Ficha del Vecino - Diagrama de Componentes (Vista de Desarrollo 4+1) v4
 package "Clientes" {
   [App vecino (PWA)] as PWA
   package "App terreno (Android, offline)" {
@@ -11,6 +11,7 @@ package "Clientes" {
   [Mesón OIRS (web)] as MESON
   [Portal contratistas (móvil web)] as CONTR
   [Vista pública (solo puntos y cifras)] as PUB
+  [Canales externos (Open311, WhatsApp, tótem)] as EXT
 }
 package "Backend Django" {
   [API REST (DRF)] as API
@@ -29,6 +30,19 @@ package "Backend Django" {
   [Derechos ARCO y anonimización] as ARCO
   [Auditoría (cadena de hash)] as AUD
   [Worker Celery] as WRK
+  [API Open311 GeoReport v2] as O311
+  [Reglas de transición (tabla formal)] as TRANS
+  [Outbox de eventos v1] as OUT
+  [Webhooks firmados (HMAC)] as WH
+  [Aislamiento por municipio (RLS)] as TEN
+}
+package "Analítica (fases 2 y 3)" {
+  [Bronce: eventos crudos] as BRO
+  [Plata: limpio, H3] as PLA
+  [Oro: marts sin datos personales] as ORO
+  [Tableros BI (operativo, comunal, regional)] as BI
+  [IA asistida: triaje y calidad de foto] as IA
+  [Automatizaciones por eventos] as AUTO
 }
 package "Infraestructura" {
   database "PostgreSQL + PostGIS" as DB
@@ -85,4 +99,19 @@ NOTI --> IDP
 NOTI --> VOZ
 WRK --> S3 : difumina rostros y patentes
 PANEL ..> OSM
+EXT --> O311 : HTTPS + llave por canal
+O311 --> CASOS
+CASOS --> TRANS
+TRANS --> OUT : misma transacción
+API --> TEN
+TEN --> DB
+OUT --> WH
+OUT --> BRO
+BRO --> PLA
+PLA --> ORO
+ORO --> BI
+ORO --> IA
+OUT --> AUTO
+IA ..> API : sugerencias (una persona confirma)
+AUTO ..> API : acciones por la misma API
 @enduml

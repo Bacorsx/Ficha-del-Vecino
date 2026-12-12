@@ -1,8 +1,43 @@
 @startuml
-title Ficha del Vecino - Diagrama de Clases (UML) v2
+title Ficha del Vecino - Diagrama de Clases (UML) v4
 skinparam classAttributeIconSize 0
 ' Todas las clases incluyen: id bigint, is_active bool, created_at timestamptz, updated_at timestamptz
 ' Diccionario de datos completo (tipos, largos, índices) en index.html#diccionario
+' v4: TODAS las tablas llevan municipio_id (FK a Municipio) con Row Level Security en PostgreSQL
+class Region <<catalogo>> {
+  +codigo: varchar(2) [unique]
+  +nombre: varchar(80)
+}
+class Municipio <<tenant>> {
+  +codigo_cut: char(5) [unique]  ' Código Único Territorial
+  +nombre: varchar(80)
+  +zona_horaria: varchar(40)
+  +limite: geometry(MultiPolygon,4326) [GIST]
+}
+class CategoriaCanonica <<catalogo>> {
+  +codigo: varchar(60) [unique]  ' ALUMBRADO.LUMINARIA_APAGADA
+  +nombre: varchar(80)
+}
+class DerivacionIntercomunal <<evento>> {
+  +caso_id: bigint
+  +municipio_origen_id: bigint
+  +municipio_destino_id: bigint
+  +estado: varchar(9)  ' PROPUESTA | ACEPTADA | DEVUELTA
+  +motivo: varchar(300)?
+}
+class EventoSalida <<outbox>> {
+  +evento_id: uuid [unique]
+  +tipo: varchar(40)  ' caso.ingresado, caso.transicion, evidencia.registrada ...
+  +version_esquema: smallint
+  +datos: jsonb  ' sin datos personales
+  +ocurrido_en: timestamptz
+  +publicado_en: timestamptz?
+}
+class SuscripcionWebhook <<integracion>> {
+  +url: varchar(255)
+  +tipos: text[]
+  +secreto_ref: varchar(80)  ' en Secrets Manager
+}
 class Usuario <<entity>> {
   +rut_hmac: char(64) [unique]  ' HMAC-SHA256 con clave en Secrets Manager
   +rut_hmac_version: smallint
@@ -81,7 +116,8 @@ class PalabraClave <<catalogo>> {
   +categoria_id: bigint?
 }
 class Caso <<entity>> {
-  +folio: varchar(20) [unique]
+  +folio: varchar(24) [unique]  ' FV-<CUT>-AAAA-NNNNN
+  +h3_r9: char(15)
   +estado: varchar(20)
   +prioridad: smallint  ' 1 crítica .. 4 baja
   +es_critico: bool
@@ -145,6 +181,9 @@ class ArchivoEvidencia <<evento>> {
   +aprobada_por_id: bigint?
   +aprobada_en: timestamptz?
   +evidencia_id: bigint
+  +sha256_dispositivo: char(64)?  ' v4
+  +integridad_ok: bool  ' v4
+  +phash: bigint?  ' v4 foto repetida
 }
 class TransicionEstado <<evento>> {
   +estado_de: varchar(20)
@@ -235,6 +274,13 @@ class Exportacion <<auditoria>> {
   +motivo: varchar(500)?
   +usuario_id: bigint
 }
+Region "1" -- "1..*" Municipio
+Municipio "1" -- "0..*" Caso : inquilino
+Municipio "1" -- "0..*" Usuario : inquilino
+CategoriaCanonica "1" -- "0..*" Categoria : homologa
+Caso "1" -- "0..*" DerivacionIntercomunal
+Municipio "1" -- "0..*" EventoSalida
+Municipio "1" -- "0..*" SuscripcionWebhook
 Usuario "1" -- "0..*" AsignacionRol : tiene
 Rol "1" -- "0..*" AsignacionRol : asigna
 Sector "0..1" -- "0..*" AsignacionRol : limita
